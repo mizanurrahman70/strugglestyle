@@ -1,0 +1,33 @@
+/* ==========================================================================
+   Lighter headings for the order process section only
+   ("From purchase order to shipped cartons", .po-sec).
+   Linked from index.html and manufacturing.html, the two pages that have it.
+
+   Why 500: the heading stack is Futura, "Futura PT", "Century Gothic", Jost.
+   macOS Futura ships only Medium (500) and Bold (700); Century Gothic only
+   400/700. A requested 600 resolves to the Bold face on those machines.
+   500 maps to Futura Medium / Jost 500.
+
+   Weight, tracking and line height only. Sizes, colours, layout and animation
+   stay as they are. Labels, chips, step dots and the outline numerals
+   (.po-big) are left alone.
+   ========================================================================== */
+
+/* Section title: h2 on the home page, h1 on the manufacturing page */
+.po-sec .po-head h1,
+.po-sec .po-head h2{font-weight:500;letter-spacing:-.02em;line-height:1.1}
+
+/* Flow chart: lane titles, step titles, handoff gate */
+.po-sec .po-lane-h b,
+.po-sec .po-node b,
+.po-sec .po-gate b{font-weight:500}
+
+/* Step detail panel: step title and sub-headings (WHAT WE DO, YOUR SIGN-OFF) */
+.po-sec .po-body h3{font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.po-sec .po-body h4{font-weight:500}
+
+@media (max-width:640px){
+  .po-sec .po-head h1,
+  .po-sec .po-head h2,
+  .po-sec .po-body h3{letter-spacing:-.015em}
+}

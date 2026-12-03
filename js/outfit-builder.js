@@ -2,7 +2,7 @@
 // The catalogue, specs and image paths live in outfit-config.js (window.OUTFIT_CONFIG).
 (() => {
   const CSS = `
-    outfit-builder{--ob-sel:var(--green-600,#1F9457);--ob-dark:var(--green-800,#11402A);--ob-g2:#ECECEE;--ob-line:rgba(0,0,0,.08);--ob-ease:cubic-bezier(.23,1,.32,1);--ob-press:cubic-bezier(.66,0,.15,1);--ob-spring:cubic-bezier(.34,1.56,.64,1);--ob-cw:clamp(358px,calc(8.125vw + 254px),410px);display:flex;justify-content:center;align-items:center;gap:56px}
+    outfit-builder{--ob-sel:var(--green-600,#9A7530);--ob-dark:var(--green-800,#2B241C);--ob-g2:#ECECEE;--ob-line:rgba(0,0,0,.08);--ob-ease:cubic-bezier(.23,1,.32,1);--ob-press:cubic-bezier(.66,0,.15,1);--ob-spring:cubic-bezier(.34,1.56,.64,1);--ob-cw:clamp(358px,calc(8.125vw + 254px),410px);display:flex;justify-content:center;align-items:center;gap:56px}
 
     /* Entrance: the library unfolds in 3D, the avatar rises, the hangtag drops in on a spring */
     .ob-card{opacity:0;transform:perspective(1200px) translateX(-30px) rotateY(16deg);transform-origin:0 50%;transition:opacity .7s var(--ob-ease) .1s,transform 1s var(--ob-ease) .1s}
@@ -23,7 +23,7 @@
     .ob-tile{display:block;padding:4px;border-radius:8px;transform:perspective(500px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .3s var(--ob-press)}
     button.ob-tile:active{transform:perspective(500px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) scale(.96)}
     .ob-pic{position:relative;display:grid;place-items:center;aspect-ratio:76/62;overflow:hidden;border-radius:4px;background:var(--ob-g2);outline:2px solid transparent;outline-offset:3px;transition:outline-color .2s,box-shadow .3s}
-    .ob-tile:hover .ob-pic{box-shadow:0 12px 20px -12px rgba(15,31,23,.45)}
+    .ob-tile:hover .ob-pic{box-shadow:0 12px 20px -12px rgba(33,28,22,.45)}
     .ob-garments .ob-pic{aspect-ratio:76/101}
     .ob-tile[aria-pressed="true"] .ob-pic,.ob-tile[aria-checked="true"] .ob-pic{outline-color:var(--ob-sel)}
     button.ob-tile:focus-visible{outline:2px solid var(--ob-sel);outline-offset:2px}
@@ -55,22 +55,22 @@
     .ob-tagwrap.swing{animation:obSwing 1.7s ease-out}
     @keyframes obSwing{0%{transform:perspective(700px)}14%{transform:perspective(700px) rotate(-7deg) rotateY(22deg)}34%{transform:perspective(700px) rotate(5deg) rotateY(-14deg)}54%{transform:perspective(700px) rotate(-2.5deg) rotateY(7deg)}76%{transform:perspective(700px) rotate(1deg) rotateY(-2deg)}100%{transform:perspective(700px)}}
     .ob-string{display:block;width:60px;height:46px;margin:0 auto -14px;overflow:visible}
-    .ob-tag{position:relative;padding:30px 18px 16px;border-radius:16px 16px 12px 12px;background:#fff;box-shadow:0 2px 4px rgba(15,31,23,.05),0 22px 40px -18px rgba(15,31,23,.35);font-size:12.5px;color:#0F1F17}
-    .ob-hole{position:absolute;top:11px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#F0F2F1;box-shadow:inset 0 1px 2px rgba(15,31,23,.3)}
-    .ob-brand{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:1.5px dashed #DCEBE1;font-size:9.5px;letter-spacing:.12em;white-space:nowrap;color:var(--ob-dark)}
+    .ob-tag{position:relative;padding:30px 18px 16px;border-radius:16px 16px 12px 12px;background:#fff;box-shadow:0 2px 4px rgba(33,28,22,.05),0 22px 40px -18px rgba(33,28,22,.35);font-size:12.5px;color:#211C16}
+    .ob-hole{position:absolute;top:11px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#F0F2F1;box-shadow:inset 0 1px 2px rgba(33,28,22,.3)}
+    .ob-brand{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:1.5px dashed #ECE4D4;font-size:9.5px;letter-spacing:.12em;white-space:nowrap;color:var(--ob-dark)}
     .ob-brand b{font-weight:800}
-    .ob-brand span{color:#55665C;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+    .ob-brand span{color:#6B6357;font-variant-numeric:tabular-nums;letter-spacing:.08em}
     .ob-look{margin:12px 0 10px;font-family:var(--head,inherit);font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
     .ob-specs{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0 0 14px}
-    .ob-specs dt{color:#55665C}
+    .ob-specs dt{color:#6B6357}
     .ob-specs dd{margin:0;font-weight:600;text-align:right}
     .ob-specs .flip{animation:obFlip .5s var(--ob-ease)}
     @keyframes obFlip{from{opacity:0;transform:perspective(300px) rotateX(-80deg)}}
-    .ob-cta{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:999px;background:var(--green-700,#1A7F4B);color:#fff;font-size:13px;font-weight:600;transition:background .25s}
+    .ob-cta{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:999px;background:var(--green-700,#8C6B27);color:#fff;font-size:13px;font-weight:600;transition:background .25s}
     .ob-cta:hover{background:var(--ob-dark)}
     .ob-cta svg{width:14px;height:14px;transition:transform .25s}
     .ob-cta:hover svg{transform:translateX(3px)}
-    .ob-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:10px;color:#7A8A80}
+    .ob-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:10px;color:#8A8174}
     .ob-bars{display:flex;gap:1.5px;height:16px;opacity:.65}
     .ob-bars i{width:1.5px;background:var(--ob-dark)}
     .ob-bars i:nth-child(3n){width:3px}
@@ -89,7 +89,7 @@
   `;
   const PIN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2l8 8-2 2-1.5-1.5-4 4 .5 4.5-2 2-4.5-4.5L3 22l-1-1 5.5-5.5L3 11l2-2 4.5.5 4-4L12 4z"/></svg>';
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const STRING = '<svg class="ob-string" viewBox="0 0 60 46" aria-hidden="true"><circle cx="30" cy="4" r="4" fill="var(--green-700,#1A7F4B)"/><path d="M30 6C21 20 22 34 28 46M30 6C39 20 38 34 32 46" fill="none" stroke="var(--green-600,#1F9457)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const STRING = '<svg class="ob-string" viewBox="0 0 60 46" aria-hidden="true"><circle cx="30" cy="4" r="4" fill="var(--green-700,#8C6B27)"/><path d="M30 6C21 20 22 34 28 46M30 6C39 20 38 34 32 46" fill="none" stroke="var(--green-600,#9A7530)" stroke-width="1.6" stroke-linecap="round"/></svg>';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hover = matchMedia('(hover: hover)').matches;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);

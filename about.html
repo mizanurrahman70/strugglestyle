@@ -5,28 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Us | Struggle Style</title>
 <meta name="description" content="About Struggle Style Inc.: a message from our CEO on bringing together apparel and art, from Bangladesh to New York.">
-<meta name="theme-color" content="#11402A">
+<meta name="theme-color" content="#2B241C">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Palette from the Struggle Style Inc. logo (same tokens as the other pages) */
-    --green-900:#0C2A1B;
-    --green-800:#11402A;
-    --green-700:#1A7F4B;
-    --green-600:#1F9457;
-    --green-100:#DEF5E7;
-    --leaf:#3DDC84;
-    --orange:#F5A00F;
+    --green-900:#1E1915;
+    --green-800:#2B241C;
+    --green-700:#8C6B27;
+    --green-600:#9A7530;
+    --green-100:#F4EBD8;
+    --leaf:#D4AF5F;
+    --orange:#C9A24D;
     --bg:#FFFFFF;
-    --soft:#F0F8F3;
-    --text:#0F1F17;
-    --muted:#55665C;
-    --border:#DCEBE1;
-    --shadow:0 1px 2px rgba(15,31,23,.04),0 8px 24px -12px rgba(15,31,23,.12);
-    --shadow-lg:0 2px 4px rgba(15,31,23,.04),0 24px 48px -20px rgba(15,31,23,.25);
+    --soft:#F5F0E6;
+    --text:#211C16;
+    --muted:#6B6357;
+    --border:#ECE4D4;
+    --shadow:0 1px 2px rgba(33,28,22,.04),0 8px 24px -12px rgba(33,28,22,.12);
+    --shadow-lg:0 2px 4px rgba(33,28,22,.04),0 24px 48px -20px rgba(33,28,22,.25);
     --head:Futura,"Futura PT","Century Gothic","Jost",system-ui,sans-serif;
     --body:Futura,"Futura PT","Century Gothic","Jost",system-ui,sans-serif;
     --r-lg:28px;--r:20px;--r-sm:14px;
@@ -45,7 +45,7 @@
   section{padding:112px 0}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  h1,h2,h3,h4{font-family:var(--head);font-weight:600;letter-spacing:-.025em;line-height:1.1;color:var(--text)}
+  h1,h2,h3,h4,h5{font-family:var(--head);font-weight:500;letter-spacing:-.025em;line-height:1.1;color:var(--text)}
   h2{font-size:clamp(32px,3.6vw,48px)}
   .tag{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:var(--green-100);color:var(--green-700);font-size:13px;font-weight:600}
   .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green-600)}
@@ -54,10 +54,10 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;transition:background .25s,color .25s,border-color .25s,box-shadow .25s}
   .btn svg{width:16px;height:16px;transition:transform .25s var(--ease)}
   .btn:hover svg{transform:translateX(3px)}
-  .btn-primary{background:var(--green-700);color:#fff}
-  .btn-primary:hover{background:var(--green-800);box-shadow:0 10px 24px -10px rgba(26,127,75,.6)}
-  .btn-glass{border:1px solid rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.08);backdrop-filter:blur(8px)}
-  .btn-glass:hover{background:rgba(255,255,255,.18)}
+  .btn-primary{background:linear-gradient(180deg,#D6B262,#C49B45);color:var(--green-900)}
+  .btn-primary:hover{background:linear-gradient(180deg,#CBA552,#B58C38);box-shadow:0 10px 24px -10px rgba(140,107,39,.6)}
+  .btn-glass{border:0;color:#fff;background:rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+  .btn-glass:hover{background:rgba(255,255,255,.28)}
   .btn-sm{height:44px;padding:0 20px;font-size:14px}
 
   /* Header: transparent over the hero, solid once scrolled */
@@ -77,30 +77,33 @@
   header.scrolled::before,header.open::before{opacity:0}
   header .nav ul a{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);transition:color .35s}
   header .nav > .btn{background:var(--leaf);color:var(--green-900)}
-  header .nav > .btn:hover{background:#fff}
-  header .burger{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+  header .nav > .btn:hover{background:#F0D9A0}
+  header .burger{background:rgba(255,255,255,.18)}
   header .burger span{background:#fff}
-  header.scrolled,header.open{background:rgba(251,252,248,.92);backdrop-filter:blur(16px) saturate(1.4);border-color:var(--border)}
+  header.scrolled,header.open{background:rgba(252,250,245,.92);backdrop-filter:blur(16px) saturate(1.4);border-color:var(--border)}
   header.scrolled .nav ul a,header.open .nav ul a{color:var(--green-800);text-shadow:none}
   header.scrolled .nav ul a:hover{color:var(--green-700)}
-  header.scrolled .nav > .btn,header.open .nav > .btn{background:var(--green-700);color:#fff}
-  header.scrolled .burger,header.open .burger{background:#fff;border-color:var(--border)}
+  header.scrolled .nav > .btn,header.open .nav > .btn{background:linear-gradient(180deg,#D6B262,#C49B45);color:var(--green-900)}
+  header.scrolled .burger,header.open .burger{background:var(--green-100)}
   header.scrolled .burger span,header.open .burger span{background:var(--text)}
   .nav{height:84px;display:flex;align-items:center;justify-content:space-between;gap:24px}
   .nav ul{display:flex;gap:4px;list-style:none}
   .nav ul a{position:relative;display:block;padding:10px 16px;font-size:15px;font-weight:500}
   .nav ul a::after{content:"";position:absolute;left:16px;right:16px;bottom:4px;height:2px;border-radius:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
   .nav ul a:hover::after,.nav ul a[aria-current="page"]::after{transform:scaleX(1)}
-  .burger{flex:none;display:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--border)}
+  .burger{flex:none;display:none;width:46px;height:46px;border-radius:50%;background:var(--green-100);border:0}
   .burger span{display:block;width:18px;height:2px;margin:4px auto;border-radius:2px}
-  .mnav{display:none;background:rgba(251,252,248,.97)}
+  .mnav{display:none;background:rgba(252,250,245,.97)}
 
   /* 1. Page title */
-  .page-title{padding:136px 0 64px;background:var(--soft);border-bottom:1px solid var(--border)}
+  .page-title{padding:100px 0 64px;background:var(--soft);border-bottom:1px solid var(--border)}
   .page-title{text-align:center}
-  .page-title h1{font-size:clamp(34px,4.4vw,56px);letter-spacing:-.03em;line-height:1.12;margin:0 auto;max-width:22ch;text-wrap:balance}
+  .page-title h1{font-size:clamp(32px,3.6vw,48px);letter-spacing:-.03em;line-height:1.12;margin:0 auto;max-width:22ch;text-wrap:balance}
   .page-title h1 em{font-style:normal;color:var(--green-700)}
   .pt-rule{display:block;width:96px;height:6px;border-radius:3px;background:var(--orange);margin:28px auto 0}
+  @media (min-width:1200px) and (min-height:760px) and (max-height:1100px){
+    .page-title h1{font-size:clamp(28px,3vw,40px)}
+  }
 
   /* 2. Message from the CEO */
   section[aria-labelledby="ceo-title"]{padding-top:72px}
@@ -125,19 +128,16 @@
   .ceo-quote{position:relative;margin:40px 0;padding:44px 0 0 0;color:var(--green-800);font-family:var(--head);font-size:clamp(22px,2.2vw,30px);font-weight:500;line-height:1.35;letter-spacing:-.015em;max-width:680px}
   .ceo-quote::before{content:"“";position:absolute;left:-4px;top:-6px;font-family:Georgia,serif;font-size:96px;line-height:1;color:var(--leaf)}
   .ceo-quote span{color:var(--green-600)}
-  /* See more: the rest of the letter opens on click (fully open without JS) */
-  .ceo-more{display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s var(--ease)}
-  .js .ceo-more{grid-template-rows:0fr;overflow:hidden}
-  .js .ceo-more.open{grid-template-rows:1fr}
-  .ceo-more-in{min-height:0}
-  .js .ceo-more:not(.open) .ceo-more-in{visibility:hidden;transition:visibility 0s .5s}
-  .ceo-more-in > p:first-child{margin-top:20px}
-  /* Same look as the "See more" link on the sustainability page */
-  .ceo-toggle{display:none;margin-top:24px;cursor:pointer}
-  .js .ceo-toggle{display:inline-flex;align-items:center;gap:6px;padding:4px 0;font-size:15px;font-weight:600;color:var(--green-700);border-bottom:2px solid var(--orange)}
-  .js .ceo-toggle:hover{color:var(--green-800);border-color:var(--orange)}
-  .ceo-toggle svg{width:14px;height:14px;transition:transform .3s var(--ease)}
-  .ceo-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+  /* Letter text: gold + serif capitals, matching the "STRUGGLE STYLE" logotype */
+  .ceo-letter{margin-top:20px}
+  /* Font only: the logo's light roman serif, in normal upper/lower case (colors unchanged) */
+  .ceo-letter p,.ceo-letter .ceo-quote{font-family:"Cormorant Garamond","Trajan Pro",Georgia,serif;font-weight:500;letter-spacing:.01em}
+  .ceo-letter p{font-size:20px;line-height:1.7}
+  .ceo-letter p + p{margin-top:20px}
+  /* Only the first paragraph shows at first; the rest appears as you scroll (all visible without JS) */
+  .js .ceo-read:not(.in){display:none}
+  .js .ceo-read.in{animation:ceoIn .9s var(--ease) both}
+  @keyframes ceoIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
   .ceo-sign{margin-top:40px;padding-top:28px;border-top:1px solid var(--border);max-width:680px}
   .ceo-sign b{display:block;font-family:var(--head);font-size:22px;font-weight:600}
   .ceo-sign span{font-size:15px;color:var(--muted)}
@@ -184,7 +184,7 @@
   .j-btn{display:inline-flex;align-items:center;gap:16px;height:60px;padding:0 10px 0 30px;border-radius:999px;background:var(--green-700);color:#fff;font-size:15.5px;font-weight:600;transition:background .3s,box-shadow .3s}
   .j-btn i{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--green-700);display:grid;place-items:center;transition:transform .35s var(--ease),background .3s}
   .j-btn i svg{width:18px;height:18px}
-  .j-btn:hover{background:var(--green-800);box-shadow:0 14px 34px -12px rgba(26,127,75,.5)}
+  .j-btn:hover{background:var(--green-800);box-shadow:0 14px 34px -12px rgba(140,107,39,.5)}
   .j-btn:hover i{transform:rotate(-45deg)}
   .j-link{font-size:15px;font-weight:500;color:var(--green-800);border-bottom:2px solid var(--orange);padding-bottom:3px;transition:color .2s,border-color .2s}
   .j-link:hover{color:var(--green-700);border-color:var(--orange)}
@@ -198,12 +198,13 @@
   .j-badge i svg{width:22px;height:22px}
   .j-badge b{display:block;font-family:var(--head);font-size:16px;font-weight:600;line-height:1.2}
   .j-badge span{font-size:13px;color:var(--muted)}
-  .j-tagline{position:absolute;z-index:2;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:rgba(12,42,27,.55);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#fff}
+  .j-tagline{position:absolute;z-index:2;top:20px;left:20px;padding:8px 14px;border-radius:999px;background:rgba(30,25,21,.55);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#fff}
 
   /* Locations: office list + live map */
+  .loc-sec{background:var(--soft);border-top:1px solid var(--border)}
   .loc-head{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;margin-bottom:48px}
-  .loc-head h2{margin-top:16px}
-  .loc-head .lead{max-width:520px;margin-inline:auto}
+  .loc-head h2{margin-top:16px;color:var(--text)}
+  .loc-head .lead{max-width:520px;margin-inline:auto;color:#4A4237}
   .loc-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr);gap:32px;align-items:stretch}
   .loc-list{list-style:none;display:grid;gap:14px;align-content:start}
   .loc-item{width:100%;display:grid;grid-template-columns:44px 1fr;gap:4px 16px;text-align:left;padding:22px;border-radius:var(--r);background:#fff;border:0;transition:background .25s,box-shadow .25s,transform .25s var(--ease)}
@@ -211,7 +212,7 @@
   .loc-item i svg{width:20px;height:20px}
   .loc-item b{font-family:var(--head);font-size:18px;font-weight:600;letter-spacing:-.01em}
   .loc-item em{font-style:normal;font-size:13px;font-weight:600;color:var(--green-700)}
-  .loc-item span{font-size:14.5px;line-height:1.55;color:var(--muted)}
+  .loc-item span{font-size:14.5px;line-height:1.55;color:#4A4237}
   .loc-item b{position:relative;justify-self:start;padding-bottom:8px}
   .loc-item b::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;border-radius:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
   .loc-item:hover b::after,.loc-item[aria-pressed="true"] b::after{transform:scaleX(1)}
@@ -224,7 +225,7 @@
   /* 3. Closing call to action (same as the manufacturing page) */
   .po-cta{padding:112px 0;background:var(--bg)}
   .po-cta-box{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap;padding:56px;border-radius:var(--r-lg);background:var(--green-800);color:#fff;position:relative;overflow:hidden}
-  .po-cta-box::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;border:1px dashed rgba(61,220,132,.35)}
+  .po-cta-box::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;border:1px dashed rgba(212,175,95,.35)}
   .po-cta-box h2{color:#fff;font-size:clamp(28px,3vw,40px);margin-bottom:10px}
   .po-cta-box p{color:rgba(255,255,255,.75);max-width:520px}
   .po-cta-box .btn{position:relative;z-index:1;background:var(--leaf);color:var(--green-900)}
@@ -234,7 +235,7 @@
   footer{background:var(--green-900);color:rgba(255,255,255,.7);padding:80px 0 32px;font-size:15px}
   .f-grid{display:grid;grid-template-columns:1.3fr .8fr 1.2fr 1.5fr;gap:40px;padding-bottom:48px}
   .f-about p{margin:20px 0 24px;max-width:320px}
-  footer h5{color:#fff;font-size:15px;font-weight:600;margin-bottom:18px}
+  footer h5{color:#fff;font-size:15px;font-weight:500;margin-bottom:18px}
   footer ul{list-style:none;display:grid;gap:11px}
   footer a{transition:color .2s}
   footer a:hover{color:#fff}
@@ -282,7 +283,7 @@
     .nav{height:72px}
     header .logo-img{height:52px}
     .mnav.open{padding:8px 16px 24px}
-    .page-title{padding:108px 0 48px}
+    .page-title{padding:88px 0 48px}
     section[aria-labelledby="ceo-title"]{padding-top:56px}
     .ceo-card{grid-template-columns:1fr}
     .ceo-photo{max-width:280px}
@@ -301,6 +302,7 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none!important;animation:none!important}
     .rv{opacity:1;transform:none}
+    .js .ceo-read.in{animation:none}
   }
   @media print{body::after{display:none}}
 </style>
@@ -356,15 +358,12 @@
     <div class="ceo-copy rv" style="--d:.1s">
       <h2 id="ceo-title">Apparel and art, made for the world</h2>
       <p class="first">With global economic activity recovering, we have resumed our quest to become the No. 1 brand around the world.</p>
-      <p>In 2020, we started our global trading from Bangladesh with a focus on bringing together apparel and art. Economies and people grew insular during the COVID-19 pandemic, but we have the power to brighten customer mood by conducting our business with energy and enthusiasm. Opened in September 2023, our newly refurbished STRUGGLE Style Inc. started operation from New York, USA, to optimize our idea for our buyers and partners.</p>
-      <div class="ceo-more" id="ceo-more">
-        <div class="ceo-more-in">
-          <p>Our Struggle Style philosophy is to enrich the lives of people everywhere with simple, high-quality clothing. Struggle Style is the concrete expression of our commitment to reduce the environmental impact of our daily business activities, to help achieve sustainable growth for society, and to make the world a better place through our business and products. As society and Struggle Style evolve, affinity and support for Struggle Style is growing everywhere.</p>
-          <blockquote class="ceo-quote">Changing clothes. Changing commercial wisdom. <span>Changing the world.</span></blockquote>
-          <p>The unique concept of Struggle Style is the foundation on which we continue to expand our business internationally as we pursue our corporate commitment. I am keen to join forces with enterprising individuals and companies worldwide to build a framework for sustainable growth.</p>
-        </div>
+      <div class="ceo-letter">
+        <p>In 2020, we started our global trading from Bangladesh with a focus on bringing together apparel and art. Economies and people grew insular during the COVID-19 pandemic, but we have the power to brighten customer mood by conducting our business with energy and enthusiasm. Opened in September 2023, our newly refurbished STRUGGLE Style Inc. started operation from New York, USA, to optimize our idea for our buyers and partners.</p>
+        <p class="ceo-read">Our Struggle Style philosophy is to enrich the lives of people everywhere with simple, high-quality clothing. Struggle Style is the concrete expression of our commitment to reduce the environmental impact of our daily business activities, to help achieve sustainable growth for society, and to make the world a better place through our business and products. As society and Struggle Style evolve, affinity and support for Struggle Style is growing everywhere.</p>
+        <blockquote class="ceo-quote ceo-read">Changing clothes. Changing commercial wisdom. <span>Changing the world.</span></blockquote>
+        <p class="ceo-read">The unique concept of Struggle Style is the foundation on which we continue to expand our business internationally as we pursue our corporate commitment. I am keen to join forces with enterprising individuals and companies worldwide to build a framework for sustainable growth.</p>
       </div>
-      <button type="button" class="ceo-toggle j-link" aria-expanded="false" aria-controls="ceo-more"><span>See more</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="ceo-sign"><b>Didarul Maksud</b><span>CEO, Struggle Style Inc.</span></div>
     </div>
   </div>
@@ -430,7 +429,7 @@
 </section>
 
 <!-- ===== Locations ===== -->
-<section class="row soft" aria-labelledby="loc-title">
+<section class="row soft loc-sec" aria-labelledby="loc-title">
   <div class="wrap">
     <div class="loc-head rv">
       <div><h2 id="loc-title">Find our offices</h2></div>
@@ -507,16 +506,26 @@
   $$('#mnav a').forEach(a => a.onclick = () => setMenu(false));
 
 
-  // CEO letter: See more / See less
+  // CEO letter: only the first paragraph at load; the rest reveals once the reader starts scrolling
   document.documentElement.classList.add('js');
-  const ceoBtn = $('.ceo-toggle'), ceoMore = $('#ceo-more');
-  ceoBtn.onclick = () => {
-    const o = !ceoMore.classList.contains('open');
-    ceoMore.classList.toggle('open', o);
-    ceoBtn.setAttribute('aria-expanded', o);
-    ceoBtn.querySelector('span').textContent = o ? 'See less' : 'See more';
-    if (!o) ceoBtn.closest('section').scrollIntoView({block: 'start'});
+  // Scroll down: the next paragraph appears (one at a time). Scroll back up: the last one disappears again.
+  let ceoWait = false, lastY = scrollY;
+  const ceoNext = () => {
+    const down = scrollY > lastY; lastY = scrollY;
+    if (ceoWait) return;
+    const items = $$('.ceo-read'), hidden = items.filter(e => !e.classList.contains('in')), shownList = items.filter(e => e.classList.contains('in'));
+    if (down && hidden.length) {
+      // only after the reader has really scrolled past the visible text
+      if (scrollY < 200 || hidden[0].previousElementSibling.getBoundingClientRect().bottom > innerHeight * .35) return;
+      hidden[0].classList.add('in');
+    } else if (!down && shownList.length) {
+      const last = shownList[shownList.length - 1];
+      if (last.previousElementSibling.getBoundingClientRect().bottom < innerHeight * .6) return;
+      last.classList.remove('in');
+    } else return;
+    ceoWait = true; setTimeout(() => ceoWait = false, 500);
   };
+  addEventListener('scroll', ceoNext, {passive: true});
 
   // Locations: switch the map between offices
   $$('.loc-item').forEach(b => b.onclick = () => {

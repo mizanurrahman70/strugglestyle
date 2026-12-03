@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <script src="js/preloader.js"></script>
+<script src="js/clip-loader.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Struggle Style | Responsible Apparel Manufacturing</title>
 <meta name="description" content="Struggle Style manufactures lingerie, denim, sweaters, wovens and knits for brands in the US, Canada, the UK, the EU and Latin America.">
-<meta name="theme-color" content="#11402A">
+<meta name="theme-color" content="#2B241C">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,21 +16,21 @@
 <style>
   :root{
     /* Palette from the Struggle Style Inc. logo */
-    --green-900:#0C2A1B;   /* deep forest: footer */
-    --green-800:#11402A;   /* forest: dark sections */
-    --green-700:#1A7F4B;   /* logo green: buttons, headings accents, menu */
-    --green-600:#1F9457;   /* bright logo green on white: numbers, links */
-    --green-100:#DEF5E7;   /* mint: chips, icon fills */
-    --leaf:#3DDC84;        /* signal green (logo on dark): accents */
-    --orange:#F5A00F;      /* orbit ring: highlights */
+    --green-900:#1E1915;   /* deep forest: footer */
+    --green-800:#2B241C;   /* forest: dark sections */
+    --green-700:#8C6B27;   /* logo green: buttons, headings accents, menu */
+    --green-600:#9A7530;   /* bright logo green on white: numbers, links */
+    --green-100:#F4EBD8;   /* mint: chips, icon fills */
+    --leaf:#D4AF5F;        /* signal green (logo on dark): accents */
+    --orange:#C9A24D;      /* orbit ring: highlights */
     --bg:#FFFFFF;
-    --soft:#F0F8F3;        /* pale mint: alternate sections */
+    --soft:#F5F0E6;        /* pale mint: alternate sections */
     --white:#FFFFFF;
-    --text:#0F1F17;
-    --muted:#55665C;
-    --border:#DCEBE1;
-    --shadow:0 1px 2px rgba(15,31,23,.04),0 8px 24px -12px rgba(15,31,23,.12);
-    --shadow-lg:0 2px 4px rgba(15,31,23,.04),0 24px 48px -20px rgba(15,31,23,.25);
+    --text:#211C16;
+    --muted:#6B6357;
+    --border:#ECE4D4;
+    --shadow:0 1px 2px rgba(33,28,22,.04),0 8px 24px -12px rgba(33,28,22,.12);
+    --shadow-lg:0 2px 4px rgba(33,28,22,.04),0 24px 48px -20px rgba(33,28,22,.25);
     --head:Futura,"Futura PT","Century Gothic","Jost",system-ui,sans-serif;
     --body:Futura,"Futura PT","Century Gothic","Jost",system-ui,sans-serif;
     --r-lg:28px;
@@ -49,7 +50,7 @@
   section{padding:112px 0}
 
   /* Typography */
-  h1,h2,h3,h4{font-family:var(--head);font-weight:600;letter-spacing:-.025em;line-height:1.1;color:var(--text)}
+  h1,h2,h3,h4,h5{font-family:var(--head);font-weight:500;letter-spacing:-.025em;line-height:1.1;color:var(--text)}
   h2{font-size:clamp(32px,3.6vw,48px)}
   .tag{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:var(--green-100);color:var(--green-700);font-size:13px;font-weight:600}
   .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green-600)}
@@ -61,23 +62,23 @@
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease),box-shadow .25s}
   .btn svg{width:16px;height:16px;transition:transform .25s var(--ease)}
   .btn:hover svg{transform:translateX(3px)}
-  .btn-primary{background:var(--green-700);color:#fff}
-  .btn-primary:hover{background:var(--green-800);box-shadow:0 10px 24px -10px rgba(26,127,75,.6)}
+  .btn-primary{background:linear-gradient(180deg,#D6B262,#C49B45);color:var(--green-900)}
+  .btn-primary:hover{background:linear-gradient(180deg,#CBA552,#B58C38);box-shadow:0 10px 24px -10px rgba(140,107,39,.6)}
   .btn-white{background:#fff;color:var(--green-700)}
   .btn-white:hover{background:var(--green-100)}
-  .btn-outline{border:1px solid var(--border);background:#fff;color:var(--text)}
-  .btn-outline:hover{border-color:var(--green-800)}
-  .btn-outline-fill{border:1px solid var(--border);background:#fff;color:var(--text)}
-  .btn-outline-fill:hover{background:var(--green-800);border-color:var(--green-800);color:#fff;box-shadow:0 10px 24px -10px rgba(26,127,75,.6)}
-  .btn-glass{border:1px solid rgba(255,255,255,.4);color:#fff;background:rgba(255,255,255,.08);backdrop-filter:blur(8px)}
-  .btn-glass:hover{background:rgba(255,255,255,.18)}
+  .btn-outline{border:0;background:var(--green-100);color:var(--text)}
+  .btn-outline:hover{background:#EBDDBB}
+  .btn-outline-fill{border:0;background:var(--green-100);color:var(--text)}
+  .btn-outline-fill:hover{background:var(--green-800);color:#fff;box-shadow:0 10px 24px -10px rgba(140,107,39,.6)}
+  .btn-glass{border:0;color:#fff;background:rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+  .btn-glass:hover{background:rgba(255,255,255,.28)}
   .btn-sm{height:44px;padding:0 20px;font-size:14px}
   .link{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--green-700)}
   .link svg{width:16px;height:16px;transition:transform .25s var(--ease)}
   .link:hover svg{transform:translateX(3px)}
 
   /* Wordmark (text-only) */
-  .logo{display:inline-flex;align-items:center;color:#1A7F4B;line-height:1}
+  .logo{display:inline-flex;align-items:center;color:#8C6B27;line-height:1}
   .wm{position:relative;display:inline-flex;align-items:baseline;gap:.18em;font-family:"Fraunces",Georgia,serif;font-size:29px;line-height:1;letter-spacing:-.02em;font-variation-settings:"opsz" 72}
   .wm em{font-style:italic;font-weight:700}
   .wm span{position:relative;font-weight:350}
@@ -87,9 +88,9 @@
   @keyframes sew{to{stroke-dashoffset:-15}}
   .wm sup{font-family:var(--body);font-size:9px;font-weight:600;letter-spacing:.14em;align-self:flex-start;margin:2px 0 0 12px;opacity:.75}
   /* Brand green: bright on dark backgrounds, deep on light */
-  header .logo,footer .logo{color:#3DDC84}
+  header .logo,footer .logo{color:#D4AF5F}
   header .wm{text-shadow:0 1px 12px rgba(0,0,0,.35)}
-  header.scrolled .logo,header.open .logo{color:#1A7F4B}
+  header.scrolled .logo,header.open .logo{color:#8C6B27}
   header.scrolled .wm,header.open .wm{text-shadow:none}
 
   /* 1. Header */
@@ -101,21 +102,21 @@
   header .nav ul a{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5),0 1px 12px rgba(0,0,0,.35);transition:color .35s}
   header.scrolled .nav ul a,header.open .nav ul a{text-shadow:none}
   header .nav > .btn{background:var(--leaf);color:var(--green-900)}
-  header .nav > .btn:hover{background:#fff}
-  header .burger{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
+  header .nav > .btn:hover{background:#F0D9A0}
+  header .burger{background:rgba(255,255,255,.18)}
   header .burger span{background:#fff}
-  header.scrolled,header.open{background:rgba(251,252,248,.92);backdrop-filter:blur(16px) saturate(1.4);border-color:var(--border)}
+  header.scrolled,header.open{background:rgba(252,250,245,.92);backdrop-filter:blur(16px) saturate(1.4);border-color:var(--border)}
   header.scrolled .nav ul a,header.open .nav ul a{color:var(--green-800)}
   header.scrolled .nav ul a:hover{color:var(--green-700)}
-  header.scrolled .nav > .btn,header.open .nav > .btn{background:var(--green-700);color:#fff}
-  header.scrolled .burger,header.open .burger{background:#fff;border-color:var(--border)}
+  header.scrolled .nav > .btn,header.open .nav > .btn{background:linear-gradient(180deg,#D6B262,#C49B45);color:var(--green-900)}
+  header.scrolled .burger,header.open .burger{background:var(--green-100)}
   header.scrolled .burger span,header.open .burger span{background:var(--text)}
   .nav{height:84px;display:flex;align-items:center;justify-content:space-between;gap:24px}
   .nav ul{display:flex;gap:4px;list-style:none}
   .nav ul a{position:relative;display:block;padding:10px 16px;font-size:15px;font-weight:500;color:var(--green-800);transition:color .25s}
   .nav ul a::after{content:"";position:absolute;left:16px;right:16px;bottom:4px;height:2px;border-radius:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
   .nav ul a:hover::after,.nav ul a:focus-visible::after{transform:scaleX(1)}
-  .burger{flex:none;display:none;width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--border)}
+  .burger{flex:none;display:none;width:46px;height:46px;border-radius:50%;background:#fff;border:0}
   .burger span{display:block;width:18px;height:2px;background:var(--text);margin:4px auto;border-radius:2px}
   .mnav{display:none}
 
@@ -166,36 +167,56 @@
   .hero-pp.paused .i-play{display:block}
 
   /* 3. Proof — soft sage band with leaf accents */
-  .proof{position:relative;padding:64px 0 56px;background:linear-gradient(180deg,#E3F5EA 0%,var(--soft) 100%);overflow:hidden}
+  .proof{position:relative;padding:64px 0 56px;background:linear-gradient(180deg,#F4EBD8 0%,var(--soft) 100%);overflow:hidden}
   .proof .leaf{position:absolute;color:var(--green-600);opacity:.09;pointer-events:none}
   .proof .leaf.l1{left:-40px;top:-30px;width:260px;transform:rotate(-20deg)}
   .proof .leaf.l2{right:-30px;bottom:-60px;width:300px;transform:rotate(150deg)}
   .stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr)}
   .stat{display:flex;align-items:center;gap:20px;padding:8px 40px}
   .stat:first-child{padding-left:0}
-  .stat + .stat{border-left:1px solid rgba(45,99,80,.18)}
-  .stat .ico{width:60px;height:60px;border-radius:50% 50% 50% 8px;background:#fff;color:var(--green-600);display:grid;place-items:center;flex-shrink:0;box-shadow:0 8px 20px -12px rgba(17,64,42,.35)}
+  .stat + .stat{border-left:1px solid rgba(140,107,39,.18)}
+  .stat .ico{width:60px;height:60px;border-radius:50% 50% 50% 8px;background:#fff;color:var(--green-600);display:grid;place-items:center;flex-shrink:0;box-shadow:0 8px 20px -12px rgba(43,36,28,.35)}
   .stat .ico svg{width:28px;height:28px}
-  .stat strong{display:block;font-family:var(--head);font-size:clamp(28px,2.6vw,36px);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--green-800)}
+  .stat strong{display:block;font-family:var(--head);font-size:clamp(28px,2.6vw,36px);font-weight:600;letter-spacing:-.03em;line-height:1.05;color:var(--green-700)}
   .stat span{display:block;font-size:14.5px;color:var(--muted);margin-top:4px}
   .proof .note{position:relative;text-align:center;margin-top:36px}
   .note{font-size:13px;color:var(--muted);margin-top:14px}
 
   /* 4. Categories — staggered portrait cards (photo first) */
+  #products .wrap{max-width:none;padding:0}   /* carousel runs edge to edge */
+  #products .cats-head{padding:0 32px}
   .cats-head{text-align:center;max-width:720px;margin:0 auto 64px}
   .cats-head h2{margin:0 0 14px;text-wrap:balance}
+  #products .cats-head{max-width:none}
+  #products .cats-head h2{white-space:nowrap;font-size:clamp(20px,3.6vw,48px)}
+  @media (max-width:640px){
+    #products .cats-head{padding:0 20px}
+    #products .cats-head h2{white-space:normal;font-size:clamp(26px,7.4vw,32px)}
+  }
+  #products .cats-head .lead{max-width:720px}
   .cats-head .lead{margin:0 auto}
-  .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;align-items:start}
-  .cat{display:block;color:var(--text)}
-  .cat:nth-child(even){margin-top:64px}
-  .cat .media{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:var(--soft)}
+  .cats{--cw:220px;--gap:16px;position:relative;overflow:hidden;height:calc(var(--cw) * 1.66 + 130px);touch-action:pan-y;user-select:none}
+  .cat{position:absolute;left:50%;top:50%;width:var(--cw);color:var(--text);transform:translate(calc(-50% + var(--x) * (var(--cw) + var(--gap))),-50%);transition:transform .7s var(--ease),opacity .4s}
+  .cat.jump{transition:none}
+  .cat.far{opacity:0;pointer-events:none}
+  .cat img{-webkit-user-drag:none}
+  .cat .media{position:relative;height:calc(var(--cw) * 1.3);border-radius:var(--r);overflow:hidden;background:var(--soft);transition:height .55s var(--ease)}
+  .cat.active .media{height:calc(var(--cw) * 1.66)}
+  .cats-nav{display:flex;justify-content:center;gap:10px;margin-top:28px}
+  .cats-nav button{width:50px;height:50px;border-radius:50%;background:var(--green-100);color:var(--green-800);border:0;display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s}
+  .cats-nav button:hover{background:var(--green-700);color:#fff}
+  .cats-nav svg{width:18px;height:18px}
   .cat .media img,.cat .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .cat .media img{object-position:center top;transition:transform 1.2s var(--ease)}
-  .cat:hover .media img{transform:scale(1.06)}
+  .cat.active .media img{transform:scale(1.04)}
+  /* Category collections: one card at a time eases to its next photo (long, soft cross-fade) */
+  .cat .media img.cyc{opacity:0;transform:scale(1.03);transition:opacity 1.8s cubic-bezier(.45,0,.25,1),transform 7s cubic-bezier(.2,.6,.3,1)}
+  .cat .media img.cyc.on{opacity:1;transform:scale(1)}
+  .cat:hover .media img.cyc.on{transform:scale(1.04)}
   .cat .media video{opacity:0;transition:opacity .5s}
   .cat.playing .media video{opacity:1}
-  .cat .media::after{content:"";position:absolute;inset:0;background:rgba(12,42,27,0);transition:background .5s}
-  .cat:hover .media::after{background:rgba(12,42,27,.12)}
+  .cat .media::after{content:"";position:absolute;inset:0;background:rgba(30,25,21,0);transition:background .5s}
+  .cat:hover .media::after{background:rgba(30,25,21,.12)}
   .cat.playing .media::after{background:transparent}
   .play-hint{position:absolute;left:50%;top:50%;z-index:2;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(8px);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .4s,transform .4s var(--ease)}
   .play-hint svg{width:20px;height:20px;margin-left:3px}
@@ -214,24 +235,26 @@
   .cat-info p{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
   .cat-info .go{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;flex-shrink:0;transition:background .3s,color .3s,border-color .3s,transform .3s var(--ease)}
   .cat-info .go svg{width:15px;height:15px}
-  .cat:hover .cat-info .go{background:var(--green-800);border-color:var(--green-800);color:#fff;transform:rotate(-45deg)}
+  .cat.active .cat-info .go{background:var(--green-800);border-color:var(--green-800);color:#fff;transform:rotate(-45deg)}
+  .cat .play-hint,.cat .clip-tag{display:none!important}
+
 
   /* 4c. Lookbook — full-width turntable stage, drag to rotate */
   .lookbook-sec{padding:112px 0}
-  .lb-stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,26vw,460px);height:680px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:radial-gradient(80% 80% at 50% 30%,#FFFFFF 0%,#F1F4F1 60%,#E4EAE5 100%)}
+  .lb-stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,26vw,460px);height:680px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:radial-gradient(80% 80% at 50% 30%,#FFFFFF 0%,#F5F1E9 60%,#EAE3D6 100%)}
   .lb-left{position:relative;overflow:hidden;--cx:50%}
   .lb-pad{padding:0 28px 0 max(28px,calc((100vw - var(--max)) / 2 + 32px))}
   .lb-head{position:absolute;top:56px;left:0;right:0;z-index:6;pointer-events:none}
   .lb-head h2{margin:0 0 10px;max-width:420px}
   .lb-head p{font-size:17px;color:var(--muted);max-width:380px}
-  .lb-word{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);z-index:0;text-align:center;font-family:var(--head);font-weight:900;font-size:clamp(90px,12vw,190px);line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(17,64,42,.13);white-space:nowrap;pointer-events:none;transition:opacity .4s}
+  .lb-word{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);z-index:0;text-align:center;font-family:var(--head);font-weight:900;font-size:clamp(90px,12vw,190px);line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(43,36,28,.13);white-space:nowrap;pointer-events:none;transition:opacity .4s}
   .lb-word.swap{opacity:0}
   .ring{position:absolute;inset:0;cursor:grab;touch-action:pan-y;user-select:none;outline:none}
   .ring.dragging{cursor:grabbing}
-  .platform{position:absolute;left:var(--cx);bottom:6%;width:96%;aspect-ratio:1/.22;transform:translateX(-50%);border-radius:50%;z-index:1;background:radial-gradient(closest-side,#FFFFFF 0%,#EEF2EE 70%,#DCE4DD 100%);box-shadow:0 30px 60px -20px rgba(17,64,42,.25),inset 0 -10px 30px rgba(17,64,42,.08)}
-  .platform::before,.platform::after{content:"";position:absolute;border-radius:50%;border:1px dashed rgba(17,64,42,.16);inset:12%}
-  .platform::after{inset:30%;border-style:solid;border-color:rgba(17,64,42,.08)}
-  .platform i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from var(--spin,0deg),transparent 0 20deg,rgba(26,127,75,.10) 30deg,transparent 60deg 200deg,rgba(26,127,75,.07) 210deg,transparent 240deg)}
+  .platform{position:absolute;left:var(--cx);bottom:6%;width:96%;aspect-ratio:1/.22;transform:translateX(-50%);border-radius:50%;z-index:1;background:radial-gradient(closest-side,#FFFFFF 0%,#F2EDE3 70%,#E6DDCC 100%);box-shadow:0 30px 60px -20px rgba(43,36,28,.25),inset 0 -10px 30px rgba(43,36,28,.08)}
+  .platform::before,.platform::after{content:"";position:absolute;border-radius:50%;border:1px dashed rgba(43,36,28,.16);inset:12%}
+  .platform::after{inset:30%;border-style:solid;border-color:rgba(43,36,28,.08)}
+  .platform i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from var(--spin,0deg),transparent 0 20deg,rgba(140,107,39,.10) 30deg,transparent 60deg 200deg,rgba(140,107,39,.07) 210deg,transparent 240deg)}
   .look{position:absolute;left:var(--cx);bottom:9%;width:200px;margin-left:-100px;transform-origin:50% 100%;will-change:transform,opacity}
   .look .ph{position:relative;aspect-ratio:3/4.3;border-radius:26px;overflow:hidden;background:#ddd;box-shadow:0 40px 50px -30px rgba(0,0,0,.4)}
   .look img{width:100%;height:100%;object-fit:cover;object-position:center 15%;pointer-events:none}
@@ -248,8 +271,8 @@
   .ring-nav{display:flex;align-items:center;gap:10px}
   .ring-nav span{font-family:var(--head);font-size:15px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:6px}
   .ring-nav span b{color:var(--text)}
-  .ring-nav button{width:50px;height:50px;border-radius:50%;background:#fff;border:1px solid var(--border);display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s}
-  .ring-nav button:hover{background:var(--green-700);border-color:var(--green-700);color:#fff}
+  .ring-nav button{width:50px;height:50px;border-radius:50%;background:var(--green-100);border:0;display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s}
+  .ring-nav button:hover{background:var(--green-700);color:#fff}
   .ring-nav svg{width:18px;height:18px}
   .inlook{position:relative;display:flex;flex-direction:column;justify-content:center;padding:32px 40px;background:#fff;border-left:1px solid var(--border);z-index:5;min-width:0}
   .il-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
@@ -326,7 +349,7 @@
   .mfg-main{position:relative;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:4/5}
   .mfg-main img{width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease)}
   .mfg-visual:hover .mfg-main img{transform:scale(1.04)}
-  .mfg-main::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,42,27,.5) 0%,transparent 30%)}
+  .mfg-main::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,25,21,.5) 0%,transparent 30%)}
   .mfg-label{position:absolute;top:22px;left:22px;right:22px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff}
   .mfg-label i{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(10px);display:grid;place-items:center;flex-shrink:0}
   .mfg-label i svg{width:20px;height:20px}
@@ -341,7 +364,7 @@
   .mfg-badge span{font-size:13px;color:var(--muted)}
   .mfg-content h2{margin:0 0 16px}
   .mfg-points{list-style:none;display:grid;gap:12px;margin:26px 0 32px}
-  .mfg-points li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#24382D}
+  .mfg-points li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#3A3128}
   .mfg-points li i{width:24px;height:24px;border-radius:50%;background:var(--green-100);color:var(--green-700);display:grid;place-items:center;flex-shrink:0}
   .mfg-points li i svg{width:13px;height:13px}
   .caps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-top:28px;margin-bottom:36px;border-top:1px solid var(--border)}
@@ -360,12 +383,12 @@
   .po-side{position:sticky;top:108px}
   .po-flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 136px minmax(0,1fr);grid-template-areas:"root root root" "l1 gate l2" "end end end";row-gap:56px}
   .po-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
-  .po-lines path{fill:none;stroke:#C9DDD0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s}
+  .po-lines path{fill:none;stroke:#E2D3B2;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s}
   .po-lines path.done{stroke:var(--green-600)}
   .po-lines path.live{stroke:var(--green-600);stroke-dasharray:6 7;animation:poFlow .9s linear infinite}
   @keyframes poFlow{to{stroke-dashoffset:-13}}
-  #po-ah path{fill:#C9DDD0}#po-ah-on path{fill:var(--green-600)}
-  .po-lane{display:flex;flex-direction:column;gap:30px;padding:16px;border:1.5px dashed #CFE3D6;border-radius:var(--r);background:var(--soft)}
+  #po-ah path{fill:#E2D3B2}#po-ah-on path{fill:var(--green-600)}
+  .po-lane{display:flex;flex-direction:column;gap:30px;padding:16px;border:1.5px dashed #E6D7B5;border-radius:var(--r);background:var(--soft)}
   .po-lane.l1{grid-area:l1}.po-lane.l2{grid-area:l2}
   .po-lane-h{display:flex;align-items:center;gap:10px;margin:-2px 0 -12px;padding:0 4px}
   .po-lane-h i{width:30px;height:30px;border-radius:9px;background:var(--green-100);color:var(--green-700);display:grid;place-items:center;flex:none}
@@ -427,7 +450,7 @@
   @keyframes poZoom{from{transform:scale(1.06)}}
   .po-media{position:relative;margin:0;overflow:hidden;background:var(--green-900)}
   .po-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .po-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,42,27,.6) 0%,transparent 45%)}
+  .po-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(30,25,21,.6) 0%,transparent 45%)}
   .po-media figcaption{position:absolute;left:20px;bottom:20px;z-index:2;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);color:#fff;font-size:13px;font-weight:600}
   .po-media figcaption::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--leaf)}
   .po-big{display:none;position:absolute;right:18px;top:6px;z-index:2;font-family:var(--head);font-size:120px;font-weight:700;line-height:1;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.55)}
@@ -438,8 +461,8 @@
   .po-cols{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:28px}
   .po-cols h4{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
   .po-cols ul{list-style:none;display:grid;gap:10px}
-  .po-cols li{display:flex;gap:10px;font-size:15px;line-height:1.45;color:#24382D}
-  .po-cols li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--green-100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A7F4B' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/10px no-repeat}
+  .po-cols li{display:flex;gap:10px;font-size:15px;line-height:1.45;color:#3A3128}
+  .po-cols li::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--green-100) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C6B27' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/10px no-repeat}
   .po-you{align-self:start;padding:18px 20px;border-radius:var(--r-sm);background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
   .po-you h4{display:flex;align-items:center;gap:8px;color:var(--green-700)}
   .po-you h4 svg{width:16px;height:16px}
@@ -491,10 +514,10 @@
   .string{position:absolute;top:0;left:50%;width:140px;height:134px;transform:translateX(-50%);pointer-events:none;z-index:2}
   .hangtag{position:relative;width:min(460px,100%);padding:76px 32px 28px;color:var(--text);background:#fff;
     clip-path:polygon(20% 0,80% 0,100% 12%,100% 100%,0 100%,0 12%);
-    filter:drop-shadow(0 24px 40px rgba(17,64,42,.16)) drop-shadow(0 1px 1px rgba(17,64,42,.08));transform:rotate(-2deg);transform-origin:50% 37px;transition:transform .8s var(--ease)}
+    filter:drop-shadow(0 24px 40px rgba(43,36,28,.16)) drop-shadow(0 1px 1px rgba(43,36,28,.08));transform:rotate(-2deg);transform-origin:50% 37px;transition:transform .8s var(--ease)}
   .tag-wrap:hover .hangtag{transform:rotate(1deg)}
   .hangtag::before{content:"";position:absolute;inset:12px;clip-path:inherit;border:1.5px dashed var(--border);pointer-events:none}
-  .hangtag .hole{position:absolute;top:26px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--soft);box-shadow:inset 0 2px 3px rgba(17,64,42,.18),0 0 0 4px var(--green-100)}
+  .hangtag .hole{position:absolute;top:26px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--soft);box-shadow:inset 0 2px 3px rgba(43,36,28,.18),0 0 0 4px var(--green-100)}
   .tag-brand{text-align:center;padding-bottom:18px;border-bottom:1px solid var(--border)}
   .tag-brand b{display:block;font-family:var(--head);font-size:21px;font-weight:700;letter-spacing:.12em;color:var(--green-700)}
   .tag-brand span{display:block;font-size:11.5px;letter-spacing:.24em;margin-top:6px;color:var(--muted)}
@@ -530,7 +553,7 @@
   .mq-row.rev{animation-direction:reverse;animation-duration:58s}
   .marquee:hover .mq-row{animation-play-state:paused}
   @keyframes mq{to{transform:translateX(calc(-50% - 8px))}}
-  .brand{position:relative;flex:none;width:220px;height:112px;border-radius:var(--r);background:#fff;border:1px solid var(--border);display:grid;place-items:center;transition:transform .35s var(--ease),box-shadow .35s,border-color .3s}
+  .brand{position:relative;flex:none;width:220px;height:112px;border-radius:var(--r);background:var(--green-100);border:0;display:grid;place-items:center;transition:transform .35s var(--ease),box-shadow .35s,border-color .3s}
   .brand:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:transparent}
   .brand img{max-width:66%;max-height:58%;object-fit:contain}
   /* Market filter: pills act as toggles; a filtered marquee stops and shows each matching logo once */
@@ -547,20 +570,49 @@
   .reach-note{text-align:center;font-size:13px;color:var(--muted);margin-top:28px}
 
   /* 8. Certifications — centered intro + icon-only marquee */
-  .latest-sec{text-align:center;padding:104px 0}
+  /* Fills one screen below the fixed header, content centred (same as #products) */
+  .latest-sec{text-align:center;min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,6vh,80px) 0}
+  .latest-sec .wrap{width:100%}
   .latest-sec h2{max-width:none;margin:0 0 14px}
   .latest-sec .lead{margin:0 auto 48px;max-width:640px}
   .news-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:left}
-  .news-card{display:block;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:#fff;color:var(--text);transition:transform .3s var(--ease),box-shadow .3s}
-  .news-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
-  .news-img{aspect-ratio:16/10;border-radius:var(--r-sm);overflow:hidden;background:var(--soft)}
-  .news-img img{width:100%;height:100%;object-fit:cover}
+  .news-card{display:block;padding:8px;border:1px solid var(--border);border-radius:var(--r);background:#fff;color:var(--text);position:relative}
+  /* The lift uses `translate`, not `transform`, so it doesn't fight the .rv scroll-reveal
+     (.rv.in sets transform:none). Reveal keeps its slow, staggered timing; hover has no delay. */
+  .news-card.rv{transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s),translate .3s ease,box-shadow .3s ease,border-color .3s ease,margin-top .55s var(--ease),margin-bottom .55s var(--ease)}
+  .news-card:hover,.news-card:focus-visible{translate:0 -8px;box-shadow:0 18px 40px rgba(0,0,0,.12);border-color:#E3C98E;z-index:2}
+  /* Image box: height set with padding so it can grow smoothly on hover (16:10 at rest) */
+  .news-img{position:relative;height:0;padding-top:62.5%;border-radius:var(--r-sm);overflow:hidden;background:var(--soft);transition:padding-top .55s var(--ease)}
+  .news-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s var(--ease)}
+  .news-card:hover .news-img img,.news-card:focus-visible .news-img img{transform:scale(1.05)}
   .news-body{padding:20px 16px 18px}
   .news-meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:14px}
-  .news-tag{background:#DDF3E6;color:var(--green-700);font-weight:600;font-size:12px;padding:5px 12px;border-radius:999px}
-  .news-body h3{font-size:18px;line-height:1.4;font-weight:600;margin-bottom:18px}
+  .news-tag{background:#F4EBD8;color:var(--green-700);font-weight:600;font-size:12px;padding:5px 12px;border-radius:999px}
+  .news-body h3{font-size:18px;line-height:1.4;font-weight:600;margin-bottom:18px;transition:color .3s ease,margin-bottom .55s var(--ease)}
+  .news-card:hover h3,.news-card:focus-visible h3{color:var(--green-700);margin-bottom:8px}
+  .news-desc{font-size:14px;line-height:1.5;color:#6E665A;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;opacity:0;max-height:0;transform:translateY(6px);transition:opacity .4s ease,max-height .55s var(--ease),transform .4s ease,margin-bottom .55s var(--ease)}
+  .news-card:hover .news-desc,.news-card:focus-visible .news-desc{opacity:1;max-height:60px;transform:none;margin-bottom:16px}
+  /* Desktop: the card grows like the product cards, but only upward: its bottom stays level with the
+     other cards. The photo gets taller (16:10 -> 10:7) and the description opens; a negative top margin
+     the same size as that growth lets the card rise into the space above the row, so nothing else moves. */
+  @media (hover:hover) and (min-width:1001px){
+    .latest-sec .lead{margin-bottom:80px}
+    .news-card:hover .news-img,.news-card:focus-visible .news-img{padding-top:70%}
+    .news-card:hover,.news-card:focus-visible{translate:none;margin-top:calc(-7.5% - 46px)}
+  }
+  /* Short laptop windows: only the description opens, the photo keeps its size */
+  @media (hover:hover) and (min-width:1001px) and (max-height:800px){
+    .news-card:hover .news-img,.news-card:focus-visible .news-img{padding-top:62.5%}
+    .news-card:hover,.news-card:focus-visible{margin-top:-46px}
+  }
+  /* Touch screens have no hover: show the description all the time */
+  @media (hover:none){
+    .news-body h3{margin-bottom:8px}
+    .news-desc{opacity:1;max-height:60px;transform:none;margin-bottom:16px}
+  }
   .news-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--green-700)}
-  .news-link svg{width:14px;height:14px}
+  .news-link svg{width:14px;height:14px;transition:transform .3s ease}
+  .news-card:hover .news-link svg,.news-card:focus-visible .news-link svg{transform:translateX(4px)}
   @media(max-width:1000px){.news-grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.news-grid{grid-template-columns:1fr}}
   .certs-sec{background:var(--soft)}
@@ -568,6 +620,25 @@
   .cert-intro h2{margin:0 0 18px}
   .cert-intro .lead{max-width:900px;margin:0 auto;font-size:17.5px;line-height:1.7;text-wrap:balance}
   .cert-marquee{margin-top:0}
+  /* Compliance: fits one screen on any laptop / PC window */
+  .certs-sec{min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:clamp(40px,8vh,96px) 0}
+  .certs-sec .cert-intro{margin-bottom:clamp(24px,5vh,48px)}
+  .certs-sec .cert-intro h2{font-size:clamp(28px,min(4vw,7vh),48px);margin-bottom:clamp(10px,2vh,18px)}
+  .certs-sec .cert-intro .lead{font-size:clamp(15px,min(1.3vw,2.4vh),17.5px);line-height:1.6}
+  @media (max-height:760px){.certs-sec .brand{width:180px;height:92px}}
+  #products{min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:36px 0 32px}
+  #products .wrap{width:100%}
+  #products .cats-head{margin-bottom:clamp(16px,3.5vh,48px)}
+  #products .cats-nav{margin-top:clamp(12px,2.5vh,28px)}
+  @media (min-width:641px) and (max-height:760px){
+    #products{padding:20px 0 16px}
+    #products .cats-head h2{font-size:clamp(20px,min(3.6vw,6vh),40px);margin-bottom:8px}
+    #products .cats-head .lead{font-size:15px;line-height:1.45}
+    .cat-info{padding-top:10px}
+    .cat-info h3{font-size:19px}
+    .cat-info p{font-size:13px;margin-top:2px}
+    .cats-nav button{width:42px;height:42px}
+  }
 
   .t-note{position:relative;text-align:center;font-size:13px;color:var(--muted);margin-top:36px}
 
@@ -601,7 +672,7 @@
   /* 12. Footer */
   footer{background:var(--green-900);color:rgba(255,255,255,.7);padding:80px 0 32px;font-size:15px}
   .f-grid{display:grid;grid-template-columns:1.3fr .8fr 1.2fr 1.5fr;gap:40px;padding-bottom:48px}
-  .f-about p{margin:20px 0 24px;max-width:320px}
+  .f-about p{margin:20px 0 24px;max-width:320px;letter-spacing:.04em}
   footer h5{color:#fff;font-size:15px;font-weight:600;margin-bottom:18px}
   footer ul{list-style:none;display:grid;gap:11px}
   footer a{transition:color .2s}
@@ -614,7 +685,7 @@
   .contact svg{width:18px;height:18px;margin-top:3px;color:var(--leaf);flex-shrink:0}
   .f-loc{display:grid;gap:18px;align-content:start}
   .f-loc h5{margin-bottom:0}
-  .f-loc address{font-style:normal;font-size:14px;line-height:1.6;padding-left:0}
+  .f-loc address{font-style:normal;font-size:14px;line-height:1.6;padding-left:0;letter-spacing:.04em}
   .f-loc b{display:block;color:#fff;font-weight:600}
   .f-bot{display:flex;justify-content:center;text-align:center;align-items:center;gap:20px;flex-wrap:wrap;padding-top:28px;font-size:14px}
   .f-bot nav{display:flex;gap:24px}
@@ -637,7 +708,7 @@
   .fab,.sw-fab{background-color:var(--c);background-image:var(--img);background-size:cover;background-position:center}
   .sw-fab{position:relative;display:block;clip-path:url(#pinked)}
   .sw-fab::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 15% 0%,rgba(255,255,255,.14),transparent 55%),linear-gradient(160deg,transparent 60%,rgba(0,0,0,.12))}
-  .fab-sh{position:relative;display:block;filter:drop-shadow(0 6px 10px rgba(15,31,23,.16));transition:transform .45s var(--ease)}
+  .fab-sh{position:relative;display:block;filter:drop-shadow(0 6px 10px rgba(33,28,22,.16));transition:transform .45s var(--ease)}
   /* Swatch-book page: the old swatch flips up off the ring when another fabric is picked */
   .sw-page{position:absolute;inset:0;z-index:3;transform-origin:50% 0;pointer-events:none}
   /* Dye: the new colourway spreads across the fabric from the colour dot's side */
@@ -660,7 +731,7 @@
 
   /* Swatch card */
   .sw-card{position:relative;background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:24px 28px 28px}
-  .sw-card .hole{position:absolute;top:25px;left:28px;width:16px;height:16px;border-radius:50%;background:var(--soft);box-shadow:inset 0 1px 3px rgba(15,31,23,.25)}
+  .sw-card .hole{position:absolute;top:25px;left:28px;width:16px;height:16px;border-radius:50%;background:var(--soft);box-shadow:inset 0 1px 3px rgba(33,28,22,.25)}
   .sw-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 18px 30px;margin-bottom:24px;border-bottom:1.5px dashed var(--border);font-size:11.5px;letter-spacing:.18em;color:var(--green-800)}
   .sw-card-top b{font-family:var(--head);font-weight:800}
   .sw-card-top span{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -701,7 +772,7 @@
   .kit-head h3{font-size:17px}
   .kit-head span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
   .kit-slots{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
-  .kit-slots li{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px dashed #BFD9C9}
+  .kit-slots li{position:relative;aspect-ratio:1;border-radius:10px;border:1.5px dashed #E0CFA8}
   .kit-slots li.full{border-color:transparent}
   .kit-slots .sw-fab{position:absolute;inset:0;transition:opacity .2s}
   .kit-slots li.pop{animation:pop .4s var(--ease)}
@@ -738,9 +809,6 @@
     .lb-left{height:540px}
     .inlook{border-left:0;border-top:1px solid var(--border);padding:28px 32px}
 
-    .cats{grid-template-columns:repeat(3,1fr);row-gap:40px}
-    .cat:nth-child(even){margin-top:0}
-    .cat:nth-child(3n+2){margin-top:48px}
     .cert-layout{grid-template-columns:1fr;gap:40px}
     .viewer-box{grid-template-columns:1fr;overflow:auto}
     .viewer-doc svg{height:auto;width:100%;max-width:420px}
@@ -758,7 +826,7 @@
     .hero-content{padding:84px var(--edge) 96px}
     .stats{grid-template-columns:1fr;gap:24px}
     .stat,.stat:first-child{padding:0}
-    .stat + .stat{border-left:0;border-top:1px solid rgba(45,99,80,.18);padding-top:24px}
+    .stat + .stat{border-left:0;border-top:1px solid rgba(140,107,39,.18);padding-top:24px}
     .rfq-grid{grid-template-columns:1fr;gap:48px}
     .sus-grid{grid-template-columns:1fr;gap:40px}
     .sus{padding:88px 0}
@@ -783,8 +851,6 @@
     .hero-content{position:relative;inset:auto;min-height:100svh;padding:100px 16px 112px}
     .hero h1{font-size:clamp(29px,8.6vw,40px);line-height:1.1}
     .hero-ctrl{bottom:24px}
-    .cats{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}
-    .cat,.cat:nth-child(n){margin-top:0;scroll-snap-align:start}
     .clip-tag{opacity:1;transform:none}
     .posts{grid-template-columns:1fr}
     .hangtag{padding:70px 22px 24px}
@@ -830,6 +896,7 @@
   header .logo-img.on-dark{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 2px 10px rgba(0,0,0,.3))}
   @media (max-width:640px){header .logo-img{height:52px}}
 </style>
+<link rel="stylesheet" href="css/typography.css">
 </head>
 <body>
 
@@ -892,36 +959,7 @@
 
 <!-- ===== 4. Products ===== -->
 <!-- Add data-clip="media/clips/denim.mp4" on a card to play its 3D avatar clip on hover (desktop) -->
-<!-- <section id="products">
-  <div class="wrap">
-    <div class="cats-head rv">
-      <h2>Offering a diverse range of products</h2>
-      <p class="lead">Dedicated production teams, responsible material choices and consistent quality checks — from the first sample to the final shipment.</p>
-    </div>
-    <div class="cats">
-      <a href="products/lingerie.html" class="cat rv" style="--d:0.00s" data-clip="">
-        <div class="media"><img src="images/cat-lingerie.jpg" alt="Model wearing a lilac silk sleepwear set" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Lingerie</h3><p>Sleepwear, bras &amp; briefs</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/denim.html" class="cat rv" style="--d:0.06s" data-clip="media/clips/denim.mp4">
-        <div class="media"><img src="images/cat-denim.jpg" alt="Model wearing a denim vest" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Denim</h3><p>Jeans, jackets &amp; vests</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/sweater.html" class="cat rv" style="--d:0.12s" data-clip="">
-        <div class="media"><img src="images/cat-sweater.jpg" alt="Model wearing a pink knit top" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Sweater</h3><p>Pullovers &amp; knit tops</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/woven.html" class="cat rv" style="--d:0.18s" data-clip="media/clips/woven.mp4">
-        <div class="media"><img src="images/cat-woven.jpg" alt="Model wearing a cream woven shirt" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Woven</h3><p>Shirts, trousers &amp; sets</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/knit.html" class="cat rv" style="--d:0.24s" data-clip="">
-        <div class="media"><img src="images/cat-knit.jpg" alt="Model wearing a knit sports bra" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Knit</h3><p>Activewear, tees &amp; polos</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-    </div>
-  </div>
-</section> -->
+
 
 <!-- ===== 5. New collection ===== -->
 <!-- <section class="edit" id="collection">
@@ -1187,6 +1225,39 @@
   </div>
 </section> -->
 
+<!-- ===== Products (same as products page) ===== -->
+<section id="products">
+  <div class="wrap">
+    <div class="cats-head rv">
+      <h2>Offering a diverse range of products</h2>
+      <p class="lead">Dedicated production teams, responsible material choices and consistent quality checks — from the first sample to the final shipment.</p>
+    </div>
+    <div class="cats">
+      <a href="products/lingerie.html" data-gallery="images/lingerie.jpg" class="cat rv" style="--d:0.00s" data-clip="">
+        <div class="media"><img src="images/cat-lingerie.jpg" alt="Model wearing a lilac silk sleepwear set" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Lingerie</h3><p>Sleepwear, bras &amp; briefs</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/denim.html" data-gallery="products/denim/model.webp|products/denim/skirt/model.webp|images/look-denimjacket.jpg|products/denim/half.webp|images/denim-folded.jpg" class="cat rv" style="--d:0.06s" data-clip="media/clips/denim.mp4" data-hold>
+        <div class="media"><img src="images/cat-denim.jpg" alt="Model wearing a denim vest" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Denim</h3><p>Jeans, jackets &amp; vests</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/sweater.html" data-gallery="images/look-chunkyknit.jpg|images/look-knitvest.jpg|images/sweater-scissors.jpg" class="cat rv" style="--d:0.12s" data-clip="products/denim/jacketVideo/jacket.mp4">
+        <div class="media"><img src="images/cat-sweater.jpg" alt="Model wearing a pink knit top" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Sweater</h3><p>Pullovers &amp; knit tops</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/woven.html" data-gallery="images/look-linendress.jpg|images/shirts-flannel.jpg" class="cat rv" style="--d:0.18s" data-clip="media/clips/woven.mp4">
+        <div class="media"><img src="images/cat-woven.jpg" alt="Model wearing a cream woven shirt" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Woven</h3><p>Shirts, trousers &amp; sets</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/knit.html" data-gallery="images/look-sweatshirt.jpg|images/shirts-wood.jpg|images/cotton-cloths.jpg" class="cat rv" style="--d:0.24s" data-clip="products/denim/look.mp4">
+        <div class="media"><img src="images/cat-knit.jpg" alt="Model wearing a knit sports bra" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Knit</h3><p>Activewear, tees &amp; polos</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+    </div>
+    <div class="cats-nav"><button id="catPrev" aria-label="Previous category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="catNext" aria-label="Next category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>
+</section>
+
 <!-- ===== 12. Certifications ===== -->
 <section class="certs-sec" id="certifications">
   <div class="wrap cert-layout">
@@ -1236,35 +1307,39 @@
       <p class="lead">Fresh updates from our factory floor: new fabrics, sustainability milestones and stories from the team behind your garments.</p>
     </div>
     <div class="news-grid">
-      <a href="#" class="news-card rv" style="--d:0.00s">
+      <a href="article.html?story=denim-finishing" class="news-card rv" style="--d:0.00s">
         <div class="news-img"><img src="images/denim-close.jpg" alt="" loading="lazy"></div>
         <div class="news-body">
           <div class="news-meta"><span class="news-tag">Denim</span><time>12 Oct 2026</time></div>
           <h3>How low-water washing changes denim finishing</h3>
+          <p class="news-desc">How ozone and laser finishing use far less water while keeping the worn-in look buyers ask for.</p>
           <span class="news-link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </a>
-      <a href="#" class="news-card rv" style="--d:0.08s">
+      <a href="article.html?story=cotton-choices" class="news-card rv" style="--d:0.08s">
         <div class="news-img"><img src="images/fabric-rolls.jpg" alt="" loading="lazy"></div>
         <div class="news-body">
           <div class="news-meta"><span class="news-tag">Materials</span><time>28 Sep 2026</time></div>
           <h3>Choosing between organic, recycled and blended cotton</h3>
+          <p class="news-desc">How each cotton option affects hand feel, cost, certification and lead time for your next collection.</p>
           <span class="news-link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </a>
-      <a href="#" class="news-card rv" style="--d:0.16s">
+      <a href="article.html?story=buyer-guide" class="news-card rv" style="--d:0.16s">
         <div class="news-img"><img src="images/port.jpg" alt="" loading="lazy"></div>
         <div class="news-body">
           <div class="news-meta"><span class="news-tag">Buyer Guide</span><time>09 Sep 2026</time></div>
           <h3>MOQs, lead times and Incoterms explained for new importers</h3>
+          <p class="news-desc">A plain-language guide to minimum orders, production timelines and who pays for shipping at each stage.</p>
           <span class="news-link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </a>
-      <a href="#" class="news-card rv" style="--d:0.24s">
+      <a href="article.html?story=quality-checks" class="news-card rv" style="--d:0.24s">
         <div class="news-img"><img src="images/sew-line.jpg" alt="" loading="lazy"></div>
         <div class="news-body">
           <div class="news-meta"><span class="news-tag">Quality</span><time>21 Aug 2026</time></div>
           <h3>Inside our inline quality checks, from cutting to packing</h3>
+          <p class="news-desc">The checkpoints our QC team runs on every line to catch defects before garments leave the factory.</p>
           <span class="news-link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </div>
       </a>
@@ -1303,7 +1378,7 @@
   <div class="wrap">
     <div class="f-grid">
       <div class="f-about">
-        <a href="#" class="logo" aria-label="Struggle Style Inc. home"><img class="logo-img" src="images/logo-gold.svg" alt="Struggle Style" width="3700" height="1524"></a>
+        <a href="#" class="logo" aria-label="Struggle Style Inc. home"><img class="logo-img" src="images/logo-gold-dark.svg" alt="Struggle Style" width="3700" height="1524"></a>
         <p>Quality textiles and apparel, manufactured with efficiency and sustainability for brands worldwide.</p>
         <div class="soc">
           <a href="https://www.linkedin.com/in/struggle-style-wear-952125307" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v12H4zM6 3a2 2 0 110 4 2 2 0 010-4zM10 9h4v1.7c.6-1 1.9-2 3.8-2 4 0 4.2 2.6 4.2 6V21h-4v-5.5c0-1.4 0-3.1-2-3.1s-2.2 1.5-2.2 3V21h-4z"/></svg></a>
@@ -1318,7 +1393,7 @@
         <ul class="contact">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><a href="mailto:info@strugglestyle.net">info@strugglestyle.net</a></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><a href="tel:+12675368321">+1 (267) 536-8321</a></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Holy Intimates, Bangladesh<br><small>Full address to be added</small></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>2221 Powel Avenue, 1st Floor,<br>Bronx, NY 10462</span></li>
         </ul>
       </div>
       <div class="f-loc">
@@ -1380,7 +1455,9 @@
   hero.addEventListener('mouseleave', () => hold(false));
   hero.addEventListener('focusin', () => hold(true));
   hero.addEventListener('focusout', () => hold(false));
-  schedule();
+  // While the zipper intro (js/preloader.js) covers the page, start the slideshow only once it is revealed
+  if (document.documentElement.classList.contains('ss-intro')) addEventListener('ss:revealed', schedule, {once: true});
+  else schedule();
 
   // Reveal on scroll
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
@@ -1397,21 +1474,87 @@
 
 
 
-  // Category cards: autoplay the clip whenever the card is on screen, pause it when scrolled away
-  const clipCards = $$('.cat').filter(card => card.dataset.clip);
-  clipCards.forEach(card => {
-    const v = Object.assign(document.createElement('video'), {src: card.dataset.clip, muted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto'});
-    const bar = Object.assign(document.createElement('span'), {className: 'clip-bar', innerHTML: '<i></i>'});
-    card.querySelector('.media').append(v, bar); card.clip = v;
-    // progress bar along the bottom edge so it reads as a playing video
-    let raf;
-    const tick = () => { bar.firstChild.style.transform = `scaleX(${v.duration ? v.currentTime / v.duration : 0})`; raf = requestAnimationFrame(tick); };
-    v.addEventListener('play', () => { cancelAnimationFrame(raf); tick(); });
-    v.addEventListener('pause', () => cancelAnimationFrame(raf));
-    const play = () => v.play().then(() => card.classList.add('playing')).catch(() => {});
-    const stop = () => { card.classList.remove('playing'); v.pause(); };
-    new IntersectionObserver(([e]) => e.isIntersecting ? play() : stop(), {threshold: .25}).observe(card);
+  (() => {
+  // Category carousel: an endless loop. The centre card is always flanked by the same number of cards on
+  // each side; a card leaving one edge jumps (hidden) to the other edge, so the gap is always filled.
+  // The centred (or hovered) card grows and plays its clip; the rest show a still photo.
+  const track = $('.cats'), originals = $$('.cat');
+  originals.forEach(c => c.classList.remove('rv'));
+  // three copies of the set, so there are always enough cards to fill a wide screen
+  for (let k = 0; k < 2; k++) originals.forEach(c => {
+    const cl = c.cloneNode(true);
+    cl.setAttribute('aria-hidden', 'true'); cl.tabIndex = -1;
+    track.append(cl);
   });
+  const cards = $$('.cat'), N = cards.length;
+  cards.forEach(card => {
+    if (!card.dataset.clip) { card.clip = {play: () => Promise.reject(), pause() {}}; return; }   // photo-only card
+    const v = Object.assign(document.createElement('video'), {src: card.dataset.clip, muted: true, loop: true, playsInline: true, preload: 'auto'});
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');   // required for autoplay in Safari / Chrome
+    v.addEventListener('canplay', () => { if (card.classList.contains('active') && inView && v.paused) setActive(); });   // retry once the clip has loaded
+    card.querySelector('.media').append(v); card.clip = v;
+    if (window.ssClipLoader) ssClipLoader(card, v);   // in-card loader + poster while the clip loads (js/clip-loader.js)
+  });
+  let cur = 2, hovered = null, inView = false;   // start on the 3rd category (Sweater) in the middle
+  const half = Math.floor(N / 2);
+  const slot = i => { let x = (i - cur) % N; if (x > half) x -= N; if (x < -half) x += N; return x; };
+  const setActive = () => {
+    const a = hovered || cards[((cur % N) + N) % N];
+    cards.forEach(c => {
+      const on = c === a && inView;
+      c.classList.toggle('active', c === a);
+      if (on) c.clip.play().then(() => { if (c.classList.contains('active')) c.classList.add('playing'); }).catch(() => {});
+      else { c.classList.remove('playing'); c.clip.pause(); }
+    });
+  };
+  const layout = () => {
+    // fit exactly 5 cards (3 on tablets, 1 on phones) inside the page width, leaving the side margins empty
+    const W = track.clientWidth, gap = parseFloat(getComputedStyle(track).getPropertyValue('--gap')) || 16;
+    const count = W >= 860 ? 5 : W >= 520 ? 3 : 1;
+    let cw = (W - (count - 1) * gap) / count;
+    if (count > 1) {   // on short screens (laptops) shrink the cards so heading, cards and arrows all fit the first screen
+      const sec = track.closest('section'), head = sec.querySelector('.cats-head'), nav = sec.querySelector('.cats-nav');
+      const used = head.offsetHeight + nav.offsetHeight + 130 + 90 + 84 + 40 + parseFloat(getComputedStyle(head).marginBottom) + parseFloat(getComputedStyle(nav).marginTop);
+      cw = Math.max(110, Math.min(cw, (innerHeight - used) / 1.66));
+    }
+    const resized = Math.abs(cw - (parseFloat(track.style.getPropertyValue('--cw')) || 0)) > 1;   // size changed: snap, don't sweep
+    track.style.setProperty('--cw', cw + 'px');   // cards share the full width, no side gaps
+    const edge = (count - 1) / 2;
+    cards.forEach((c, i) => {
+      const x = slot(i), old = +c.style.getPropertyValue('--x');
+      // a card wrapping from one side to the other moves instantly while hidden, so it never sweeps across
+      c.classList.toggle('jump', resized || Math.abs(x - old) > 1);
+      c.classList.toggle('far', Math.abs(x) > edge);
+      c.style.setProperty('--x', x);
+    });
+    void track.offsetWidth;   // apply the instant jumps before turning transitions back on
+    cards.forEach(c => c.classList.remove('jump'));
+    setActive();
+  };
+  const step = d => { cur = (cur + d + N) % N; layout(); };
+  cards.forEach(c => {
+    c.addEventListener('mouseenter', () => { hovered = c; setActive(); });
+    c.addEventListener('mouseleave', () => { hovered = null; setActive(); });
+  });
+  // swipe / drag
+  let sx = null, moved = false;
+  track.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
+  track.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { moved = true; step(dx < 0 ? 1 : -1); restartAuto(); }
+  });
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  const restartAuto = () => {};   // no auto-advance: the carousel only moves with the arrows or a swipe
+  $('#catPrev').onclick = () => { step(-1); restartAuto(); };
+  $('#catNext').onclick = () => { step(1); restartAuto(); };
+  cards.forEach(c => c.classList.add('jump'));
+  layout();
+  addEventListener('resize', layout);
+  addEventListener('load', layout);   // fonts/images settled: re-fit to the screen
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; setActive(); }, {threshold: .1}).observe(track);
+  restartAuto();
+  })();
 
   // Brand logos (from the current site)
   const BRANDS = [
