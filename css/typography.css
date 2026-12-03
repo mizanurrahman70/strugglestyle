@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Shared heading typography: every page links this file after its own <style>.
+
+   Why 500: the heading stack is Futura, "Futura PT", "Century Gothic", Jost.
+   macOS Futura ships only Medium (500) and Bold (700); Century Gothic only
+   400/700. A requested 600 resolves to the Bold face on those machines, which
+   is what made headings look heavy. 500 maps to Futura Medium / Jost 500.
+
+   This file changes weight, tracking and line height only. Sizes, colours,
+   layout and animation stay with each page.
+
+   Out of scope on purpose (not headings): nav links, buttons, number chips and
+   step dots, the logo wordmark, cert badges, tag mockups, form labels, and the
+   outline-stroke artwork (.lb-word, .po-big).
+   ========================================================================== */
+
+:root{
+  --fw-display:500;      /* h1, h2, large numerals */
+  --fw-heading:500;      /* h3 to h6, card titles */
+  --ls-display:-.02em;   /* large headings */
+  --ls-heading:-.01em;   /* small headings */
+  --lh-display:1.1;
+  --lh-heading:1.25;
+}
+
+/* 1. Base heading scale ---------------------------------------------------- */
+h1,h2{font-weight:var(--fw-display);letter-spacing:var(--ls-display);line-height:var(--lh-display)}
+h3,h4,h5,h6{font-weight:var(--fw-heading);letter-spacing:var(--ls-heading);line-height:var(--lh-heading)}
+
+/* 2. Component headings that set their own weight in page CSS.
+      Same selectors as the pages, so this file (loaded later) wins. */
+.hero h1,
+.panel h1,
+.more h2,
+.order-h h2,
+.q-step{font-weight:var(--fw-display)}
+
+.proc-list h3,
+.news-body h3,
+.po-cols h4,
+.inlook h4,
+footer h5{font-weight:var(--fw-heading)}
+
+/* Headings that used very tight tracking: ease it, since thinner strokes
+   need a little more air between letters. */
+.journey h2{letter-spacing:-.03em}
+.page-title h1{letter-spacing:-.025em}
+.hero h1,
+.panel h1,
+.more h2{letter-spacing:var(--ls-display)}
+
+/* 3. Heading-style text that is not an h tag ------------------------------ */
+/* Display numerals: stats, totals, prices */
+.stat strong,
+.cap strong,
+.cert-sum b,
+.gl-nums strong,
+.caps-total strong,
+.ceo-facts b,
+.unit-price,
+.total b,
+.q-sel .est b{font-weight:var(--fw-display)}
+
+/* Card and item titles */
+.cert-name b,
+.mfg-label b,
+.mfg-badge b,
+.po-node b,
+.po-lane-h b,
+.rec .cap b,
+.ceo-id b,
+.ceo-sign b,
+.j-steps b,
+.j-badge b,
+.loc-item b,
+.focus b{font-weight:var(--fw-heading)}
+
+/* 4. Responsive: tight tracking reads cramped at small sizes */
+@media (max-width:640px){
+  :root{--ls-display:-.015em}
+  .journey h2,
+  .page-title h1{letter-spacing:-.02em}
+}

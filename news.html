@@ -482,15 +482,39 @@
 
   /* 10. News */
   .posts{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-  .post{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:transform .35s var(--ease),box-shadow .35s}
-  .post:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
-  .post .img{aspect-ratio:16/10;overflow:hidden;margin:8px 8px 0;border-radius:14px}
-  .post .img img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
-  .post:hover .img img{transform:scale(1.05)}
+  .post{display:block;background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;color:var(--text);position:relative}
+  /* Lift uses `translate`, not `transform`, so it doesn't fight the .rv scroll-reveal (.rv.in sets transform:none) */
+  .post.rv{transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s),translate .3s ease,box-shadow .3s ease,border-color .3s ease,margin-top .55s var(--ease),margin-bottom .55s var(--ease)}
+  .post:hover,.post:focus-visible{translate:0 -8px;box-shadow:0 18px 40px rgba(0,0,0,.12);border-color:#A9DDBF;z-index:2}
+  /* Image box: height set with padding so it can grow smoothly on hover (16:10 at rest) */
+  .post .img{position:relative;height:0;padding-top:62.5%;overflow:hidden;margin:8px 8px 0;border-radius:14px;transition:padding-top .55s var(--ease)}
+  .post .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s var(--ease)}
+  .post:hover .img img,.post:focus-visible .img img{transform:scale(1.05)}
   .post .body{padding:20px 22px 24px}
   .meta{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
   .meta b{color:var(--green-700);font-weight:600;background:var(--green-100);padding:3px 10px;border-radius:999px;font-size:12px}
-  .post h3{font-size:20px;line-height:1.3;margin:14px 0 16px}
+  .post h3{font-size:20px;line-height:1.3;margin:14px 0 16px;transition:color .3s ease,margin-bottom .55s var(--ease)}
+  .post:hover h3,.post:focus-visible h3{color:var(--green-700);margin-bottom:8px}
+  .post-desc{font-size:14px;line-height:1.5;color:#5b6b66;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;opacity:0;max-height:0;transform:translateY(6px);transition:opacity .4s ease,max-height .55s var(--ease),transform .4s ease,margin-bottom .55s var(--ease)}
+  .post:hover .post-desc,.post:focus-visible .post-desc{opacity:1;max-height:60px;transform:none;margin-bottom:16px}
+  /* Desktop: the card grows like the product cards, but only upward: its bottom stays level with the
+     other cards. The photo gets taller (16:10 -> 10:7) and the description opens; a negative top margin
+     the same size as that growth lets the card rise into the space above the row, so nothing else moves. */
+  @media (hover:hover) and (min-width:1001px){
+    .news-page .s-head{margin-bottom:80px}
+    .post:hover .img,.post:focus-visible .img{padding-top:70%}
+    .post:hover,.post:focus-visible{translate:none;margin-top:calc(-7.5% - 50px)}
+  }
+  /* Short laptop windows: only the description opens, the photo keeps its size */
+  @media (hover:hover) and (min-width:1001px) and (max-height:800px){
+    .post:hover .img,.post:focus-visible .img{padding-top:62.5%}
+    .post:hover,.post:focus-visible{margin-top:-50px}
+  }
+  @media (hover:none){
+    .post h3{margin-bottom:8px}
+    .post-desc{opacity:1;max-height:60px;transform:none;margin-bottom:16px}
+  }
+  .post:hover .link svg,.post:focus-visible .link svg{transform:translateX(4px)}
 
   /* 11. RFQ — light, simple band */
   .rfq{position:relative;background:var(--soft);padding:104px 0;overflow:hidden;isolation:isolate}
@@ -737,6 +761,9 @@
   .news-page h1{font-size:clamp(32px,3.6vw,48px);margin:0 0 14px}
   .news-page .s-head{justify-content:center;text-align:center}
   .news-page .s-head .lead{margin:0 auto;max-width:640px}
+  /* News section fills the screen below the fixed header, content centred (same as #products on the home page) */
+  #news{min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,6vh,80px) 0}
+  #news .wrap{width:100%}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* Brand logo (images/logo-ss.png, the supplied SS mark in its own green) */
   .logo-img{display:block;height:46px;width:auto}
@@ -752,6 +779,7 @@
   header .logo-img.on-dark{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 2px 10px rgba(0,0,0,.3))}
   @media (max-width:640px){header .logo-img{height:52px}}
 </style>
+<link rel="stylesheet" href="css/typography.css">
 </head>
 <body>
 <!-- ===== 1. Header ===== -->
@@ -788,10 +816,10 @@
       </div>
     </div>
     <div class="posts">
-      <a href="#" class="post rv"><div class="img"><img src="images/denim-close.jpg" alt="Denim pocket stitching" loading="lazy"></div><div class="body"><div class="meta"><b>Denim</b>12 Oct 2026</div><h3>How low-water washing changes denim finishing</h3><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-      <a href="#" class="post rv" style="--d:.08s"><div class="img"><img src="images/fabric-rolls.jpg" alt="Stacked fabric rolls" loading="lazy"></div><div class="body"><div class="meta"><b>Materials</b>28 Sep 2026</div><h3>Choosing between organic, recycled and blended cotton</h3><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-      <a href="#" class="post rv" style="--d:.16s"><div class="img"><img src="images/sweater-white.jpg" alt="Folded white sweater on a chair" loading="lazy"></div><div class="body"><div class="meta"><b>Buyer Guide</b>09 Sep 2026</div><h3>MOQs, lead times and Incoterms explained for new importers</h3><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-      <a href="#" class="post rv" style="--d:.24s"><div class="img"><img src="images/sew-woman.jpg" alt="Operator checking stitching on a sewing line" loading="lazy"></div><div class="body"><div class="meta"><b>Quality</b>21 Aug 2026</div><h3>Inside our inline quality checks, from cutting to packing</h3><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="#" class="post rv"><div class="img"><img src="images/denim-close.jpg" alt="Denim pocket stitching" loading="lazy"></div><div class="body"><div class="meta"><b>Denim</b>12 Oct 2026</div><h3>How low-water washing changes denim finishing</h3><p class="post-desc">How ozone and laser finishing use far less water while keeping the worn-in look buyers ask for.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="#" class="post rv" style="--d:.08s"><div class="img"><img src="images/fabric-rolls.jpg" alt="Stacked fabric rolls" loading="lazy"></div><div class="body"><div class="meta"><b>Materials</b>28 Sep 2026</div><h3>Choosing between organic, recycled and blended cotton</h3><p class="post-desc">How each cotton option affects hand feel, cost, certification and lead time for your next collection.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="#" class="post rv" style="--d:.16s"><div class="img"><img src="images/sweater-white.jpg" alt="Folded white sweater on a chair" loading="lazy"></div><div class="body"><div class="meta"><b>Buyer Guide</b>09 Sep 2026</div><h3>MOQs, lead times and Incoterms explained for new importers</h3><p class="post-desc">A plain-language guide to minimum orders, production timelines and who pays for shipping at each stage.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="#" class="post rv" style="--d:.24s"><div class="img"><img src="images/sew-woman.jpg" alt="Operator checking stitching on a sewing line" loading="lazy"></div><div class="body"><div class="meta"><b>Quality</b>21 Aug 2026</div><h3>Inside our inline quality checks, from cutting to packing</h3><p class="post-desc">The checkpoints our QC team runs on every line to catch defects before garments leave the factory.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
     </div>
   </div>
 </section>
