@@ -50,7 +50,7 @@
   section{padding:112px 0}
 
   /* Typography */
-  h1,h2,h3,h4{font-family:var(--head);font-weight:600;letter-spacing:-.025em;line-height:1.1;color:var(--text)}
+  h1,h2,h3,h4,h5{font-family:var(--head);font-weight:500;letter-spacing:-.025em;line-height:1.1;color:var(--text)}
   h2{font-size:clamp(32px,3.6vw,48px)}
   .tag{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:var(--green-100);color:var(--green-700);font-size:13px;font-weight:600}
   .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green-600)}
@@ -124,7 +124,7 @@
   .slide.on img{transform:scale(1)}
   .hero-card::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(30,25,21,.55) 0%,rgba(30,25,21,.35) 60%,rgba(30,25,21,.5) 100%),linear-gradient(180deg,rgba(30,25,21,.55) 0%,transparent 22%,transparent 70%,rgba(30,25,21,.6) 100%)}
   .hero-content{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:96px var(--edge) 72px}
-  .hero h1{color:rgba(255,255,255,.65);font-size:clamp(34px,min(4.6vw,8vh),72px);font-weight:600;max-width:1100px;letter-spacing:-.022em;line-height:1.12;text-wrap:balance}
+  .hero h1{color:rgba(255,255,255,.65);font-size:clamp(34px,min(4.6vw,8vh),72px);font-weight:500;max-width:1100px;letter-spacing:-.022em;line-height:1.12;text-wrap:balance}
   @media (max-width:640px){
     .campaign-cap{left:20px;bottom:24px}
     .edit-tabs{gap:16px;overflow-x:auto}
@@ -401,7 +401,7 @@
   .proc-list{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px}
   .proc-list li{display:grid;grid-template-columns:44px 1fr;align-content:start;gap:4px 12px;padding:24px 0;border-top:1px solid var(--border)}
   .proc-list .n{grid-row:span 2;font-family:var(--head);font-size:15px;font-weight:600;color:var(--green-600);padding-top:2px}
-  .proc-list h3{font-size:19px;font-weight:600}
+  .proc-list h3{font-size:19px;font-weight:500}
   .proc-list p{font-size:15px;line-height:1.6;color:var(--muted)}
 
   /* 6. Sustainability — the facts printed on a garment hang-tag */
@@ -575,7 +575,7 @@
   footer{background:var(--green-900);color:rgba(255,255,255,.7);padding:80px 0 32px;font-size:15px}
   .f-grid{display:grid;grid-template-columns:1.3fr .8fr 1.2fr 1.5fr;gap:40px;padding-bottom:48px}
   .f-about p{margin:20px 0 24px;max-width:320px}
-  footer h5{color:#fff;font-size:15px;font-weight:600;margin-bottom:18px}
+  footer h5{color:#fff;font-size:15px;font-weight:500;margin-bottom:18px}
   footer ul{list-style:none;display:grid;gap:11px}
   footer a{transition:color .2s}
   footer a:hover{color:#fff}

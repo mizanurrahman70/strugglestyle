@@ -38,10 +38,10 @@ _Checked against `sustainability.html` on 2026-12-03._
 ## News and article section map
 | Order | Page / selector | Content | Pattern |
 |---|---|---|---|
-| 1 | `news.html` `.page-title` | News introduction | Centered title band, lead and gold rule |
-| 2 | `news.html` `#news` | Four story teasers | Four-column image cards; two columns at tablet and one on phones |
-| 3 | `article.html` `.page-title` | Story title, category, date and summary | Shared title band |
-| 4 | `article.html` `.story-section` | Selected article | Image and caption alongside a narrow reading column; stacks on phones |
+| 1 | `news.html:808` `.page-title` (styles: `news.html:758–765`) | News introduction | Centered title band, lead and gold rule |
+| 2 | `news.html:817` `#news` (grid: `news.html:484`) | Four story teasers | Four-column image cards; two columns at tablet and one on phones |
+| 3 | `article.html:163` `.page-title` (styles: `article.html:60–67`) | Story title, category, date and summary | Shared title band |
+| 4 | `article.html:172` `.story-section` (grid: `article.html:69`) | Selected article | Image and caption alongside a narrow reading column; stacks on phones |
 
 ## News components and routing
 - `.post` / `.posts`: the existing news-card component and responsive grid.

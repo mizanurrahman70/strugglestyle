@@ -72,7 +72,7 @@
   .story-copy{max-width:620px}
   .story-copy h2{font-size:clamp(23px,2.1vw,30px);margin:32px 0 12px}
   .story-copy h2:first-child{margin-top:0}
-  .story-copy p,.story-copy li{font-size:16px;line-height:1.75;color:#4D463D}
+  .story-copy p,.story-copy li{font-size:16px;line-height:1.75;color:var(--text)}
   .story-copy p+p{margin-top:14px}
   .story-copy ul{padding-left:22px;margin-top:12px}
   .story-copy li+li{margin-top:8px}
@@ -313,7 +313,7 @@
   const root = document.querySelector('#story-root');
   if (story) {
     root.append(story.content.cloneNode(true));
-    document.title = `${root.querySelector('h1').textContent} | Struggle Style`;
+    document.title = `${root.querySelector('.page-title h1').textContent} | Struggle Style`;
   } else {
     document.querySelector('#story-not-found').hidden = false;
     document.title = 'Article not found | Struggle Style';
