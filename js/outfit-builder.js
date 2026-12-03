@@ -60,7 +60,7 @@
     .ob-brand{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-bottom:10px;border-bottom:1.5px dashed #DCEBE1;font-size:9.5px;letter-spacing:.12em;white-space:nowrap;color:var(--ob-dark)}
     .ob-brand b{font-weight:800}
     .ob-brand span{color:#55665C;font-variant-numeric:tabular-nums;letter-spacing:.08em}
-    .ob-look{margin:12px 0 10px;font-family:var(--head,inherit);font-size:17px;font-weight:var(--fw-heading,500);letter-spacing:-.01em;line-height:1.2}
+    .ob-look{margin:12px 0 10px;font-family:var(--head,inherit);font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
     .ob-specs{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;margin:0 0 14px}
     .ob-specs dt{color:#55665C}
     .ob-specs dd{margin:0;font-weight:600;text-align:right}

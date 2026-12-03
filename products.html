@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="js/skeleton.js" data-layout="products"></script>
+<script src="js/clip-loader.js"></script>
 <title>Products | Struggle Style</title>
 <meta name="description" content="Struggle Style manufactures lingerie, denim, sweaters, wovens and knits for brands in the US, Canada, the UK, the EU and Latin America.">
 <meta name="theme-color" content="#11402A">
@@ -827,7 +828,6 @@
   header .logo-img.on-dark{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)) drop-shadow(0 2px 10px rgba(0,0,0,.3))}
   @media (max-width:640px){header .logo-img{height:52px}}
 </style>
-<link rel="stylesheet" href="css/typography.css">
 </head>
 <body>
 <!-- ===== 1. Header ===== -->
@@ -984,6 +984,7 @@
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');   // required for autoplay in Safari / Chrome
     v.addEventListener('canplay', () => { if (card.classList.contains('active') && inView && v.paused) setActive(); });   // retry once the clip has loaded
     card.querySelector('.media').append(v); card.clip = v;
+    if (window.ssClipLoader) ssClipLoader(card, v);   // in-card loader + poster while the clip loads (js/clip-loader.js)
   });
   let cur = 2, hovered = null, inView = false;   // start on the 3rd category (Sweater) in the middle
   const half = Math.floor(N / 2);
