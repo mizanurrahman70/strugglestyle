@@ -98,8 +98,11 @@
   /* 1. Page title only (room for the fixed header) */
   .page-title{padding:84px 0 96px;background:var(--soft);border-bottom:1px solid var(--border)}
   .pt-head{display:grid;grid-template-columns:1fr;gap:20px;justify-items:center;text-align:center}
-  .page-title h1{font-size:clamp(40px,5.4vw,68px);letter-spacing:-.035em;margin-top:16px}
+  .page-title h1{font-size:clamp(32px,3.6vw,48px);letter-spacing:-.035em;margin-top:16px}
   .page-title .lead{max-width:720px;margin:0 auto;text-wrap:balance}
+  @media (min-width:1200px) and (min-height:760px) and (max-height:1100px){
+    .page-title h1{font-size:clamp(28px,3vw,40px)}
+  }
   /* Four focus areas: numbered links to each section */
   .focus{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
   .focus a{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;height:100%;padding:20px;border-radius:var(--r);background:#fff;border:1px solid var(--border);transition:border-color .25s,box-shadow .25s,transform .25s var(--ease)}
@@ -132,6 +135,10 @@
   .checks svg{flex:none;width:20px;height:20px;margin-top:2px;color:var(--green-600)}
   .checks b{font-weight:600;color:var(--text)}
   .row-media img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-lg);box-shadow:var(--shadow-lg)}
+  @media (min-width:961px){
+    .row[aria-labelledby="commit-title"]{min-height:calc(100vh - 85px);min-height:calc(100svh - 85px);display:flex;align-items:center}
+    .row[aria-labelledby="commit-title"] .wrap{width:100%}
+  }
 
   /* 3. Closing call to action (same as the manufacturing page) */
   .po-cta{padding:112px 0;background:var(--bg)}

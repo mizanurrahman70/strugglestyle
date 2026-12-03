@@ -501,7 +501,6 @@
      other cards. The photo gets taller (16:10 -> 10:7) and the description opens; a negative top margin
      the same size as that growth lets the card rise into the space above the row, so nothing else moves. */
   @media (hover:hover) and (min-width:1001px){
-    .news-page .s-head{margin-bottom:80px}
     .post:hover .img,.post:focus-visible .img{padding-top:70%}
     .post:hover,.post:focus-visible{translate:none;margin-top:calc(-7.5% - 50px)}
   }
@@ -755,15 +754,16 @@
     *,*::before,*::after{transition:none!important;animation:none!important}
     .rv{opacity:1;transform:none}
   }
-  /* Products page: room for the fixed header above the first section */
-  /* News page: room for the fixed header; the page title keeps the section heading size */
-  .news-page{padding-top:84px}
-  .news-page h1{font-size:clamp(32px,3.6vw,48px);margin:0 0 14px}
-  .news-page .s-head{justify-content:center;text-align:center}
-  .news-page .s-head .lead{margin:0 auto;max-width:640px}
-  /* News section fills the screen below the fixed header, content centred (same as #products on the home page) */
-  #news{min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,6vh,80px) 0}
-  #news .wrap{width:100%}
+  /* News title uses the same fixed-header spacing as the other interior pages */
+  .news-page .page-title{padding:100px 0 64px;background:var(--soft);border-bottom:1px solid var(--border);text-align:center}
+  .news-page .page-title h1{font-size:clamp(32px,3.6vw,48px);letter-spacing:-.03em;line-height:1.12;margin:0 auto 14px;max-width:22ch;text-wrap:balance}
+  .news-page .page-title .lead{margin:0 auto;max-width:640px}
+  .news-page .pt-rule{display:block;width:96px;height:6px;border-radius:3px;background:var(--orange);margin:28px auto 0}
+  #news{padding:72px 0 112px}
+  @media (max-width:640px){
+    .news-page .page-title{padding:88px 0 48px}
+    #news{padding:56px 0 80px}
+  }
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* Brand logo (images/logo-ss.png, the supplied SS mark in its own green) */
   .logo-img{display:block;height:46px;width:auto}
@@ -805,20 +805,20 @@
 </header>
 
 <main class="news-page">
-<!-- News & insights -->
-<section id="news">
+<section class="page-title" aria-labelledby="news-title">
   <div class="wrap">
-    <div class="s-head rv">
-      <div>
-        <h1>Latest from Struggle Style</h1>
-        <p class="lead">Fresh updates from our factory floor: new fabrics, sustainability milestones and stories from the team behind your garments.</p>
-      </div>
-    </div>
+    <h1 id="news-title">Latest from Struggle Style</h1>
+    <p class="lead">Fresh updates from our factory floor: new fabrics, sustainability milestones and stories from the team behind your garments.</p>
+    <span class="pt-rule" aria-hidden="true"></span>
+  </div>
+</section>
+<section id="news" aria-label="News and insights">
+  <div class="wrap">
     <div class="posts">
-      <a href="#" class="post rv"><div class="img"><img src="images/denim-close.jpg" alt="Denim pocket stitching" loading="lazy"></div><div class="body"><div class="meta"><b>Denim</b>12 Oct 2026</div><h3>How low-water washing changes denim finishing</h3><p class="post-desc">How ozone and laser finishing use far less water while keeping the worn-in look buyers ask for.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-      <a href="#" class="post rv" style="--d:.08s"><div class="img"><img src="images/fabric-rolls.jpg" alt="Stacked fabric rolls" loading="lazy"></div><div class="body"><div class="meta"><b>Materials</b>28 Sep 2026</div><h3>Choosing between organic, recycled and blended cotton</h3><p class="post-desc">How each cotton option affects hand feel, cost, certification and lead time for your next collection.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-      <a href="#" class="post rv" style="--d:.16s"><div class="img"><img src="images/sweater-white.jpg" alt="Folded white sweater on a chair" loading="lazy"></div><div class="body"><div class="meta"><b>Buyer Guide</b>09 Sep 2026</div><h3>MOQs, lead times and Incoterms explained for new importers</h3><p class="post-desc">A plain-language guide to minimum orders, production timelines and who pays for shipping at each stage.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
-      <a href="#" class="post rv" style="--d:.24s"><div class="img"><img src="images/sew-woman.jpg" alt="Operator checking stitching on a sewing line" loading="lazy"></div><div class="body"><div class="meta"><b>Quality</b>21 Aug 2026</div><h3>Inside our inline quality checks, from cutting to packing</h3><p class="post-desc">The checkpoints our QC team runs on every line to catch defects before garments leave the factory.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="article.html?story=denim-finishing" class="post rv"><div class="img"><img src="images/denim-close.jpg" alt="Denim pocket stitching" loading="lazy"></div><div class="body"><div class="meta"><b>Denim</b>12 Oct 2026</div><h3>How low-water washing changes denim finishing</h3><p class="post-desc">How ozone and laser finishing use far less water while keeping the worn-in look buyers ask for.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="article.html?story=cotton-choices" class="post rv" style="--d:.08s"><div class="img"><img src="images/fabric-rolls.jpg" alt="Stacked fabric rolls" loading="lazy"></div><div class="body"><div class="meta"><b>Materials</b>28 Sep 2026</div><h3>Choosing between organic, recycled and blended cotton</h3><p class="post-desc">How each cotton option affects hand feel, cost, certification and lead time for your next collection.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="article.html?story=buyer-guide" class="post rv" style="--d:.16s"><div class="img"><img src="images/port.jpg" alt="Cargo port with freight containers ready for shipment" loading="lazy"></div><div class="body"><div class="meta"><b>Buyer Guide</b>09 Sep 2026</div><h3>MOQs, lead times and Incoterms explained for new importers</h3><p class="post-desc">A plain-language guide to minimum orders, production timelines and who pays for shipping at each stage.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
+      <a href="article.html?story=quality-checks" class="post rv" style="--d:.24s"><div class="img"><img src="images/sew-woman.jpg" alt="Operator checking stitching on a sewing line" loading="lazy"></div><div class="body"><div class="meta"><b>Quality</b>21 Aug 2026</div><h3>Inside our inline quality checks, from cutting to packing</h3><p class="post-desc">The checkpoints our QC team runs on every line to catch defects before garments leave the factory.</p><span class="link">Read article <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>
     </div>
   </div>
 </section>
