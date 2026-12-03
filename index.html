@@ -182,16 +182,36 @@
   .note{font-size:13px;color:var(--muted);margin-top:14px}
 
   /* 4. Categories — staggered portrait cards (photo first) */
+  #products .wrap{max-width:none;padding:0}   /* carousel runs edge to edge */
+  #products .cats-head{padding:0 32px}
   .cats-head{text-align:center;max-width:720px;margin:0 auto 64px}
   .cats-head h2{margin:0 0 14px;text-wrap:balance}
+  #products .cats-head{max-width:none}
+  #products .cats-head h2{white-space:nowrap;font-size:clamp(20px,3.6vw,48px)}
+  @media (max-width:640px){
+    #products .cats-head{padding:0 20px}
+    #products .cats-head h2{white-space:normal;font-size:clamp(26px,7.4vw,32px)}
+  }
+  #products .cats-head .lead{max-width:720px}
   .cats-head .lead{margin:0 auto}
-  .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;align-items:start}
-  .cat{display:block;color:var(--text)}
-  .cat:nth-child(even){margin-top:64px}
-  .cat .media{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:var(--soft)}
+  .cats{--cw:220px;--gap:16px;position:relative;overflow:hidden;height:calc(var(--cw) * 1.66 + 130px);touch-action:pan-y;user-select:none}
+  .cat{position:absolute;left:50%;top:50%;width:var(--cw);color:var(--text);transform:translate(calc(-50% + var(--x) * (var(--cw) + var(--gap))),-50%);transition:transform .7s var(--ease),opacity .4s}
+  .cat.jump{transition:none}
+  .cat.far{opacity:0;pointer-events:none}
+  .cat img{-webkit-user-drag:none}
+  .cat .media{position:relative;height:calc(var(--cw) * 1.3);border-radius:var(--r);overflow:hidden;background:var(--soft);transition:height .55s var(--ease)}
+  .cat.active .media{height:calc(var(--cw) * 1.66)}
+  .cats-nav{display:flex;justify-content:center;gap:10px;margin-top:28px}
+  .cats-nav button{width:50px;height:50px;border-radius:50%;background:#fff;color:var(--green-800);border:1px solid var(--border);display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s}
+  .cats-nav button:hover{background:var(--green-700);border-color:var(--green-700);color:#fff}
+  .cats-nav svg{width:18px;height:18px}
   .cat .media img,.cat .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .cat .media img{object-position:center top;transition:transform 1.2s var(--ease)}
-  .cat:hover .media img{transform:scale(1.06)}
+  .cat.active .media img{transform:scale(1.04)}
+  /* Category collections: one card at a time eases to its next photo (long, soft cross-fade) */
+  .cat .media img.cyc{opacity:0;transform:scale(1.03);transition:opacity 1.8s cubic-bezier(.45,0,.25,1),transform 7s cubic-bezier(.2,.6,.3,1)}
+  .cat .media img.cyc.on{opacity:1;transform:scale(1)}
+  .cat:hover .media img.cyc.on{transform:scale(1.04)}
   .cat .media video{opacity:0;transition:opacity .5s}
   .cat.playing .media video{opacity:1}
   .cat .media::after{content:"";position:absolute;inset:0;background:rgba(12,42,27,0);transition:background .5s}
@@ -214,7 +234,9 @@
   .cat-info p{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
   .cat-info .go{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;flex-shrink:0;transition:background .3s,color .3s,border-color .3s,transform .3s var(--ease)}
   .cat-info .go svg{width:15px;height:15px}
-  .cat:hover .cat-info .go{background:var(--green-800);border-color:var(--green-800);color:#fff;transform:rotate(-45deg)}
+  .cat.active .cat-info .go{background:var(--green-800);border-color:var(--green-800);color:#fff;transform:rotate(-45deg)}
+  .cat .play-hint,.cat .clip-tag{display:none!important}
+
 
   /* 4c. Lookbook — full-width turntable stage, drag to rotate */
   .lookbook-sec{padding:112px 0}
@@ -568,6 +590,25 @@
   .cert-intro h2{margin:0 0 18px}
   .cert-intro .lead{max-width:900px;margin:0 auto;font-size:17.5px;line-height:1.7;text-wrap:balance}
   .cert-marquee{margin-top:0}
+  /* Compliance: fits one screen on any laptop / PC window */
+  .certs-sec{min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:clamp(40px,8vh,96px) 0}
+  .certs-sec .cert-intro{margin-bottom:clamp(24px,5vh,48px)}
+  .certs-sec .cert-intro h2{font-size:clamp(28px,min(4vw,7vh),48px);margin-bottom:clamp(10px,2vh,18px)}
+  .certs-sec .cert-intro .lead{font-size:clamp(15px,min(1.3vw,2.4vh),17.5px);line-height:1.6}
+  @media (max-height:760px){.certs-sec .brand{width:180px;height:92px}}
+  #products{min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:36px 0 32px}
+  #products .wrap{width:100%}
+  #products .cats-head{margin-bottom:clamp(16px,3.5vh,48px)}
+  #products .cats-nav{margin-top:clamp(12px,2.5vh,28px)}
+  @media (min-width:641px) and (max-height:760px){
+    #products{padding:20px 0 16px}
+    #products .cats-head h2{font-size:clamp(20px,min(3.6vw,6vh),40px);margin-bottom:8px}
+    #products .cats-head .lead{font-size:15px;line-height:1.45}
+    .cat-info{padding-top:10px}
+    .cat-info h3{font-size:19px}
+    .cat-info p{font-size:13px;margin-top:2px}
+    .cats-nav button{width:42px;height:42px}
+  }
 
   .t-note{position:relative;text-align:center;font-size:13px;color:var(--muted);margin-top:36px}
 
@@ -738,9 +779,6 @@
     .lb-left{height:540px}
     .inlook{border-left:0;border-top:1px solid var(--border);padding:28px 32px}
 
-    .cats{grid-template-columns:repeat(3,1fr);row-gap:40px}
-    .cat:nth-child(even){margin-top:0}
-    .cat:nth-child(3n+2){margin-top:48px}
     .cert-layout{grid-template-columns:1fr;gap:40px}
     .viewer-box{grid-template-columns:1fr;overflow:auto}
     .viewer-doc svg{height:auto;width:100%;max-width:420px}
@@ -783,8 +821,6 @@
     .hero-content{position:relative;inset:auto;min-height:100svh;padding:100px 16px 112px}
     .hero h1{font-size:clamp(29px,8.6vw,40px);line-height:1.1}
     .hero-ctrl{bottom:24px}
-    .cats{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}
-    .cat,.cat:nth-child(n){margin-top:0;scroll-snap-align:start}
     .clip-tag{opacity:1;transform:none}
     .posts{grid-template-columns:1fr}
     .hangtag{padding:70px 22px 24px}
@@ -892,36 +928,7 @@
 
 <!-- ===== 4. Products ===== -->
 <!-- Add data-clip="media/clips/denim.mp4" on a card to play its 3D avatar clip on hover (desktop) -->
-<!-- <section id="products">
-  <div class="wrap">
-    <div class="cats-head rv">
-      <h2>Offering a diverse range of products</h2>
-      <p class="lead">Dedicated production teams, responsible material choices and consistent quality checks — from the first sample to the final shipment.</p>
-    </div>
-    <div class="cats">
-      <a href="products/lingerie.html" class="cat rv" style="--d:0.00s" data-clip="">
-        <div class="media"><img src="images/cat-lingerie.jpg" alt="Model wearing a lilac silk sleepwear set" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Lingerie</h3><p>Sleepwear, bras &amp; briefs</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/denim.html" class="cat rv" style="--d:0.06s" data-clip="media/clips/denim.mp4">
-        <div class="media"><img src="images/cat-denim.jpg" alt="Model wearing a denim vest" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Denim</h3><p>Jeans, jackets &amp; vests</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/sweater.html" class="cat rv" style="--d:0.12s" data-clip="">
-        <div class="media"><img src="images/cat-sweater.jpg" alt="Model wearing a pink knit top" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Sweater</h3><p>Pullovers &amp; knit tops</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/woven.html" class="cat rv" style="--d:0.18s" data-clip="media/clips/woven.mp4">
-        <div class="media"><img src="images/cat-woven.jpg" alt="Model wearing a cream woven shirt" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Woven</h3><p>Shirts, trousers &amp; sets</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-      <a href="products/knit.html" class="cat rv" style="--d:0.24s" data-clip="">
-        <div class="media"><img src="images/cat-knit.jpg" alt="Model wearing a knit sports bra" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
-        <div class="cat-info"><div><h3>Knit</h3><p>Activewear, tees &amp; polos</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-      </a>
-    </div>
-  </div>
-</section> -->
+
 
 <!-- ===== 5. New collection ===== -->
 <!-- <section class="edit" id="collection">
@@ -1187,6 +1194,39 @@
   </div>
 </section> -->
 
+<!-- ===== Products (same as products page) ===== -->
+<section id="products">
+  <div class="wrap">
+    <div class="cats-head rv">
+      <h2>Offering a diverse range of products</h2>
+      <p class="lead">Dedicated production teams, responsible material choices and consistent quality checks — from the first sample to the final shipment.</p>
+    </div>
+    <div class="cats">
+      <a href="products/lingerie.html" data-gallery="images/lingerie.jpg" class="cat rv" style="--d:0.00s" data-clip="">
+        <div class="media"><img src="images/cat-lingerie.jpg" alt="Model wearing a lilac silk sleepwear set" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Lingerie</h3><p>Sleepwear, bras &amp; briefs</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/denim.html" data-gallery="products/denim/model.webp|products/denim/skirt/model.webp|images/look-denimjacket.jpg|products/denim/half.webp|images/denim-folded.jpg" class="cat rv" style="--d:0.06s" data-clip="media/clips/denim.mp4">
+        <div class="media"><img src="images/cat-denim.jpg" alt="Model wearing a denim vest" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Denim</h3><p>Jeans, jackets &amp; vests</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/sweater.html" data-gallery="images/look-chunkyknit.jpg|images/look-knitvest.jpg|images/sweater-scissors.jpg" class="cat rv" style="--d:0.12s" data-clip="products/denim/jacketVideo/jacket.mp4">
+        <div class="media"><img src="images/cat-sweater.jpg" alt="Model wearing a pink knit top" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Sweater</h3><p>Pullovers &amp; knit tops</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/woven.html" data-gallery="images/look-linendress.jpg|images/shirts-flannel.jpg" class="cat rv" style="--d:0.18s" data-clip="media/clips/woven.mp4">
+        <div class="media"><img src="images/cat-woven.jpg" alt="Model wearing a cream woven shirt" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Woven</h3><p>Shirts, trousers &amp; sets</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="products/knit.html" data-gallery="images/look-sweatshirt.jpg|images/shirts-wood.jpg|images/cotton-cloths.jpg" class="cat rv" style="--d:0.24s" data-clip="products/denim/look.mp4">
+        <div class="media"><img src="images/cat-knit.jpg" alt="Model wearing a knit sports bra" loading="lazy"><span class="play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span><span class="clip-tag"><i></i>3D avatar clip</span></div>
+        <div class="cat-info"><div><h3>Knit</h3><p>Activewear, tees &amp; polos</p></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+    </div>
+    <div class="cats-nav"><button id="catPrev" aria-label="Previous category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="catNext" aria-label="Next category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>
+</section>
+
 <!-- ===== 12. Certifications ===== -->
 <section class="certs-sec" id="certifications">
   <div class="wrap cert-layout">
@@ -1397,21 +1437,86 @@
 
 
 
-  // Category cards: autoplay the clip whenever the card is on screen, pause it when scrolled away
-  const clipCards = $$('.cat').filter(card => card.dataset.clip);
-  clipCards.forEach(card => {
-    const v = Object.assign(document.createElement('video'), {src: card.dataset.clip, muted: true, loop: true, playsInline: true, autoplay: true, preload: 'auto'});
-    const bar = Object.assign(document.createElement('span'), {className: 'clip-bar', innerHTML: '<i></i>'});
-    card.querySelector('.media').append(v, bar); card.clip = v;
-    // progress bar along the bottom edge so it reads as a playing video
-    let raf;
-    const tick = () => { bar.firstChild.style.transform = `scaleX(${v.duration ? v.currentTime / v.duration : 0})`; raf = requestAnimationFrame(tick); };
-    v.addEventListener('play', () => { cancelAnimationFrame(raf); tick(); });
-    v.addEventListener('pause', () => cancelAnimationFrame(raf));
-    const play = () => v.play().then(() => card.classList.add('playing')).catch(() => {});
-    const stop = () => { card.classList.remove('playing'); v.pause(); };
-    new IntersectionObserver(([e]) => e.isIntersecting ? play() : stop(), {threshold: .25}).observe(card);
+  (() => {
+  // Category carousel: an endless loop. The centre card is always flanked by the same number of cards on
+  // each side; a card leaving one edge jumps (hidden) to the other edge, so the gap is always filled.
+  // The centred (or hovered) card grows and plays its clip; the rest show a still photo.
+  const track = $('.cats'), originals = $$('.cat');
+  originals.forEach(c => c.classList.remove('rv'));
+  // three copies of the set, so there are always enough cards to fill a wide screen
+  for (let k = 0; k < 2; k++) originals.forEach(c => {
+    const cl = c.cloneNode(true);
+    cl.setAttribute('aria-hidden', 'true'); cl.tabIndex = -1;
+    track.append(cl);
   });
+  const cards = $$('.cat'), N = cards.length;
+  cards.forEach(card => {
+    if (!card.dataset.clip) { card.clip = {play: () => Promise.reject(), pause() {}}; return; }   // photo-only card
+    const v = Object.assign(document.createElement('video'), {src: card.dataset.clip, muted: true, loop: true, playsInline: true, preload: 'auto'});
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');   // required for autoplay in Safari / Chrome
+    v.addEventListener('canplay', () => { if (card.classList.contains('active') && inView && v.paused) setActive(); });   // retry once the clip has loaded
+    card.querySelector('.media').append(v); card.clip = v;
+  });
+  let cur = 2, hovered = null, inView = false;   // start on the 3rd category (Sweater) in the middle
+  const half = Math.floor(N / 2);
+  const slot = i => { let x = (i - cur) % N; if (x > half) x -= N; if (x < -half) x += N; return x; };
+  const setActive = () => {
+    const a = hovered || cards[((cur % N) + N) % N];
+    cards.forEach(c => {
+      const on = c === a && inView;
+      c.classList.toggle('active', c === a);
+      if (on) c.clip.play().then(() => { if (c.classList.contains('active')) c.classList.add('playing'); }).catch(() => {});
+      else { c.classList.remove('playing'); c.clip.pause(); }
+    });
+  };
+  const layout = () => {
+    // fit exactly 5 cards (3 on tablets, 1 on phones) inside the page width, leaving the side margins empty
+    const W = track.clientWidth, gap = parseFloat(getComputedStyle(track).getPropertyValue('--gap')) || 16;
+    const count = W >= 860 ? 5 : W >= 520 ? 3 : 1;
+    let cw = (W - (count - 1) * gap) / count;
+    if (count > 1) {   // on short screens (laptops) shrink the cards so heading, cards and arrows all fit the first screen
+      const sec = track.closest('section'), head = sec.querySelector('.cats-head'), nav = sec.querySelector('.cats-nav');
+      const used = head.offsetHeight + nav.offsetHeight + 130 + 90 + 84 + 40 + parseFloat(getComputedStyle(head).marginBottom) + parseFloat(getComputedStyle(nav).marginTop);
+      cw = Math.max(110, Math.min(cw, (innerHeight - used) / 1.66));
+    }
+    const resized = Math.abs(cw - (parseFloat(track.style.getPropertyValue('--cw')) || 0)) > 1;   // size changed: snap, don't sweep
+    track.style.setProperty('--cw', cw + 'px');   // cards share the full width, no side gaps
+    const edge = (count - 1) / 2;
+    cards.forEach((c, i) => {
+      const x = slot(i), old = +c.style.getPropertyValue('--x');
+      // a card wrapping from one side to the other moves instantly while hidden, so it never sweeps across
+      c.classList.toggle('jump', resized || Math.abs(x - old) > 1);
+      c.classList.toggle('far', Math.abs(x) > edge);
+      c.style.setProperty('--x', x);
+    });
+    void track.offsetWidth;   // apply the instant jumps before turning transitions back on
+    cards.forEach(c => c.classList.remove('jump'));
+    setActive();
+  };
+  const step = d => { cur = (cur + d + N) % N; layout(); };
+  cards.forEach(c => {
+    c.addEventListener('mouseenter', () => { hovered = c; setActive(); });
+    c.addEventListener('mouseleave', () => { hovered = null; setActive(); });
+  });
+  // swipe / drag
+  let sx = null, moved = false;
+  track.addEventListener('pointerdown', e => { sx = e.clientX; moved = false; });
+  track.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { moved = true; step(dx < 0 ? 1 : -1); restartAuto(); }
+  });
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
+  const restartAuto = () => {};   // no auto-advance: the carousel only moves with the arrows or a swipe
+  $('#catPrev').onclick = () => { step(-1); restartAuto(); };
+  $('#catNext').onclick = () => { step(1); restartAuto(); };
+  cards.forEach(c => c.classList.add('jump'));
+  layout();
+  addEventListener('resize', layout);
+  addEventListener('load', layout);   // fonts/images settled: re-fit to the screen
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; setActive(); }, {threshold: .1}).observe(track);
+  restartAuto();
+  })();
 
   // Brand logos (from the current site)
   const BRANDS = [
