@@ -230,9 +230,25 @@
   .lb-left{position:relative;overflow:hidden;isolation:isolate;z-index:0;--cx:50%}
   /* Desktop: the lookbook fills the first screen (viewport minus header) and the looks scale with its height */
   @media (min-width:1181px){
-    .lb-stage{height:max(680px,calc(100svh - 84px))}
-    .lb-left{--lw:clamp(200px,calc((100svh - 84px) * .29),340px)}
+    .lb-stage{height:max(500px,calc(100svh - 84px));max-height:1100px}
+    .lb-left{--lw:clamp(140px,calc((100svh - 84px) * .27),340px)}
     .lb-left .look{width:var(--lw);margin-left:calc(var(--lw) / -2)}
+    .inlook{overflow-y:auto;overscroll-behavior:contain}
+  }
+  /* Short laptop screens (≈ 720p and below): tighten the side panel so everything fits without scrolling */
+  @media (min-width:1181px) and (max-height:820px){
+    .inlook{padding:24px 32px 20px}
+    .il-top{margin-bottom:8px}
+    .inlook h3{font-size:24px}
+    .il-cat{margin:4px 0 10px}
+    .pieces{margin-bottom:12px}
+    .pieces li{padding:6px 0}
+    .pieces img{width:36px;height:36px}
+    .il-facts{margin-top:10px}
+    .il-facts div{padding:6px 0}
+    .inlook .btn{padding-top:12px;padding-bottom:12px}
+    .ring-ui{bottom:12px}
+    .ring-nav button{width:42px;height:42px}
   }
   .lb-pad{padding:0 28px 0 max(28px,calc((100vw - var(--max)) / 2 + 32px))}
   .lb-head{position:absolute;top:56px;left:0;right:0;z-index:6;pointer-events:none}
@@ -290,6 +306,18 @@
   .il-inc{list-style:none;display:grid;gap:8px}
   .il-inc li{position:relative;padding-left:22px;font-size:13.5px;line-height:1.4}
   .il-inc li::before{content:"";position:absolute;left:0;top:.35em;width:12px;height:7px;border-left:2px solid var(--green-600);border-bottom:2px solid var(--green-600);transform:rotate(-45deg) scale(.9)}
+
+  @media (min-width:1181px) and (max-height:700px){
+    .inlook{padding:16px 28px 12px}
+    .inlook h3{font-size:22px}
+    .il-cat{margin:2px 0 6px}
+    .pieces li{padding:4px 0;gap:10px}
+    .pieces img{width:30px;height:30px;border-radius:8px}
+    .pieces{margin-bottom:8px}
+    .inlook .btn{padding-top:10px;padding-bottom:10px}
+    .il-facts{margin-top:6px}
+    .il-facts div{padding:4px 0}
+  }
 
   /* 4d. Editorial collection — large imagery, minimal text, fabric on hover */
   .edit{padding:112px 0 120px;background:#fff}
@@ -764,7 +792,26 @@
   /* Products page: room for the fixed header above the first section */
   .products-page{padding-top:84px}
   .products-page .lookbook-sec{padding:0}   /* no empty band under the lookbook */
-  .products-page #products{padding-top:72px}
+  .products-page #products{min-height:calc(100vh - 84px);min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:center;padding:36px 0 32px}
+  .products-page #products .wrap{width:100%}
+  .products-page #products .cats-head{margin-bottom:clamp(16px,3.5vh,48px)}
+  .products-page #products .cats-nav{margin-top:clamp(12px,2.5vh,28px)}
+  @media (min-width:641px) and (max-height:760px){
+    .products-page #products{padding:20px 0 16px}
+    .products-page #products .cats-head h2{font-size:clamp(20px,min(3.6vw,6vh),40px);margin-bottom:8px}
+    .products-page #products .cats-head .lead{font-size:15px;line-height:1.45}
+    .cat-info{padding-top:10px}
+    .cat-info h3{font-size:19px}
+    .cat-info p{font-size:13px;margin-top:2px}
+    .cats-nav button{width:42px;height:42px}
+  }
+  /* Desktop/laptop: each full-screen section settles exactly under the header when you scroll to it */
+  @media (min-width:1181px){
+    html{scroll-snap-type:y proximity;scroll-padding-top:84px}
+    .products-page #products,.products-page #lookbook{scroll-snap-align:start}
+    .products-page #lookbook{scroll-margin-top:0}
+  }
+  .products-page .lookbook-sec{border-top:1px solid var(--border)}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   /* Brand logo (images/logo-ss.png, the supplied SS mark in its own green) */
   .logo-img{display:block;height:46px;width:auto}
@@ -806,31 +853,6 @@
 </header>
 
 <main class="products-page">
-<!-- Lookbook (360° ring) -->
-<section class="lookbook-sec" id="lookbook">
-  <h1 class="sr-only">Lookbook</h1>
-  <div class="lb-stage rv">
-    <div class="lb-left">
-    <div class="lb-word" id="lbWord" aria-hidden="true">Lingerie</div>
-    <div class="ring" id="ring" aria-roledescription="carousel" aria-label="Lookbook">
-      <div class="platform" aria-hidden="true"><i id="lbSpin"></i></div>
-      <div class="look" data-i="0"><div class="ph"><img src="images/cat-lingerie.jpg" alt="Silk sleep set" draggable="false" loading="lazy"><span class="lbl">Silk sleep set</span></div><span class="shadow"></span></div><div class="look" data-i="1"><div class="ph"><img src="images/cat-denim.jpg" alt="Rib denim vest" draggable="false" loading="lazy"><span class="lbl">Rib denim vest</span></div><span class="shadow"></span></div><div class="look" data-i="2"><div class="ph"><img src="images/cat-sweater.jpg" alt="Soft knit set" draggable="false" loading="lazy"><span class="lbl">Soft knit set</span></div><span class="shadow"></span></div><div class="look" data-i="3"><div class="ph"><img src="images/cat-woven.jpg" alt="Satin shirt suit" draggable="false" loading="lazy"><span class="lbl">Satin shirt suit</span></div><span class="shadow"></span></div><div class="look" data-i="4"><div class="ph"><img src="images/cat-knit.jpg" alt="Active set" draggable="false" loading="lazy"><span class="lbl">Active set</span></div><span class="shadow"></span></div><div class="look" data-i="5"><div class="ph"><img src="images/look-knitvest.jpg" alt="Cable knit vest" draggable="false" loading="lazy"><span class="lbl">Cable knit vest</span></div><span class="shadow"></span></div><div class="look" data-i="6"><div class="ph"><img src="images/look-denimjacket.jpg" alt="Denim jacket set" draggable="false" loading="lazy"><span class="lbl">Denim jacket set</span></div><span class="shadow"></span></div><div class="look" data-i="7"><div class="ph"><img src="images/look-linendress.jpg" alt="Linen maxi dress" draggable="false" loading="lazy"><span class="lbl">Linen maxi dress</span></div><span class="shadow"></span></div><div class="look" data-i="8"><div class="ph"><img src="images/look-sweatshirt.jpg" alt="Sweatshirt & baggy jeans" draggable="false" loading="lazy"><span class="lbl">Sweatshirt & baggy jeans</span></div><span class="shadow"></span></div><div class="look" data-i="9"><div class="ph"><img src="images/look-chunkyknit.jpg" alt="Chunky knit sweater" draggable="false" loading="lazy"><span class="lbl">Chunky knit sweater</span></div><span class="shadow"></span></div>
-    </div>
-    <div class="ring-ui"><div class="lb-pad"><span class="hint"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></i>Drag to rotate</span>
-          <div class="ring-nav"><span id="lbCount"></span><button id="lbPrev" aria-label="Previous look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="lbNext" aria-label="Next look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>
-    </div>
-    <aside class="inlook" aria-live="polite">
-      <div class="il-top"><span class="il-no" id="lbNo"></span><span class="count" id="lbPcs"></span></div>
-      <h3 id="lbName"></h3>
-      <p class="il-cat">Category · <b id="lbCat"></b></p>
-      <h4>Pieces in this look</h4>
-      <ul class="pieces" id="lbPieces"></ul>
-      <a href="quote.html" class="btn btn-primary" id="lbQuote">Request a quote for this look</a>
-      <dl class="il-facts"><div><dt>Lowest MOQ</dt><dd id="lbMoq"></dd></div><div><dt>Style code</dt><dd id="lbCode"></dd></div><div><dt>Quote reply</dt><dd>Within 1 business day</dd></div><div><dt>Shipping</dt><dd>FOB Chattogram or to your port</dd></div></dl>
-    </aside>
-  </div>
-</section>
-
 <!-- Product range -->
 <!-- Add data-clip="media/clips/denim.mp4" on a card to play its 3D avatar clip on hover (desktop) -->
 <section id="products">
@@ -864,6 +886,32 @@
     <div class="cats-nav"><button id="catPrev" aria-label="Previous category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="catNext" aria-label="Next category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
   </div>
 </section>
+
+<!-- Lookbook (360° ring) -->
+<section class="lookbook-sec" id="lookbook">
+  <h1 class="sr-only">Lookbook</h1>
+  <div class="lb-stage rv">
+    <div class="lb-left">
+    <div class="lb-word" id="lbWord" aria-hidden="true">Lingerie</div>
+    <div class="ring" id="ring" aria-roledescription="carousel" aria-label="Lookbook">
+      <div class="platform" aria-hidden="true"><i id="lbSpin"></i></div>
+      <div class="look" data-i="0"><div class="ph"><img src="images/cat-lingerie.jpg" alt="Silk sleep set" draggable="false" loading="lazy"><span class="lbl">Silk sleep set</span></div><span class="shadow"></span></div><div class="look" data-i="1"><div class="ph"><img src="images/cat-denim.jpg" alt="Rib denim vest" draggable="false" loading="lazy"><span class="lbl">Rib denim vest</span></div><span class="shadow"></span></div><div class="look" data-i="2"><div class="ph"><img src="images/cat-sweater.jpg" alt="Soft knit set" draggable="false" loading="lazy"><span class="lbl">Soft knit set</span></div><span class="shadow"></span></div><div class="look" data-i="3"><div class="ph"><img src="images/cat-woven.jpg" alt="Satin shirt suit" draggable="false" loading="lazy"><span class="lbl">Satin shirt suit</span></div><span class="shadow"></span></div><div class="look" data-i="4"><div class="ph"><img src="images/cat-knit.jpg" alt="Active set" draggable="false" loading="lazy"><span class="lbl">Active set</span></div><span class="shadow"></span></div><div class="look" data-i="5"><div class="ph"><img src="images/look-knitvest.jpg" alt="Cable knit vest" draggable="false" loading="lazy"><span class="lbl">Cable knit vest</span></div><span class="shadow"></span></div><div class="look" data-i="6"><div class="ph"><img src="images/look-denimjacket.jpg" alt="Denim jacket set" draggable="false" loading="lazy"><span class="lbl">Denim jacket set</span></div><span class="shadow"></span></div><div class="look" data-i="7"><div class="ph"><img src="images/look-linendress.jpg" alt="Linen maxi dress" draggable="false" loading="lazy"><span class="lbl">Linen maxi dress</span></div><span class="shadow"></span></div><div class="look" data-i="8"><div class="ph"><img src="images/look-sweatshirt.jpg" alt="Sweatshirt & baggy jeans" draggable="false" loading="lazy"><span class="lbl">Sweatshirt & baggy jeans</span></div><span class="shadow"></span></div><div class="look" data-i="9"><div class="ph"><img src="images/look-chunkyknit.jpg" alt="Chunky knit sweater" draggable="false" loading="lazy"><span class="lbl">Chunky knit sweater</span></div><span class="shadow"></span></div>
+    </div>
+    <div class="ring-ui"><div class="lb-pad"><span class="hint"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4"/></svg></i>Drag to rotate</span>
+          <div class="ring-nav"><span id="lbCount"></span><button id="lbPrev" aria-label="Previous look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="lbNext" aria-label="Next look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>
+    </div>
+    <aside class="inlook" aria-live="polite">
+      <div class="il-top"><span class="il-no" id="lbNo"></span><span class="count" id="lbPcs"></span></div>
+      <h3 id="lbName"></h3>
+      <p class="il-cat">Category · <b id="lbCat"></b></p>
+      <h4>Pieces in this look</h4>
+      <ul class="pieces" id="lbPieces"></ul>
+      <a href="quote.html" class="btn btn-primary" id="lbQuote">Request a quote for this look</a>
+      <dl class="il-facts"><div><dt>Lowest MOQ</dt><dd id="lbMoq"></dd></div><div><dt>Style code</dt><dd id="lbCode"></dd></div><div><dt>Quote reply</dt><dd>Within 1 business day</dd></div><div><dt>Shipping</dt><dd>FOB Chattogram or to your port</dd></div></dl>
+    </aside>
+  </div>
+</section>
+
 </main>
 
 <footer>
@@ -952,12 +1000,19 @@
     // fit exactly 5 cards (3 on tablets, 1 on phones) inside the page width, leaving the side margins empty
     const W = track.clientWidth, gap = parseFloat(getComputedStyle(track).getPropertyValue('--gap')) || 16;
     const count = W >= 860 ? 5 : W >= 520 ? 3 : 1;
-    track.style.setProperty('--cw', (W - (count - 1) * gap) / count + 'px');   // cards share the full width, no side gaps
+    let cw = (W - (count - 1) * gap) / count;
+    if (count > 1) {   // on short screens (laptops) shrink the cards so heading, cards and arrows all fit the first screen
+      const sec = track.closest('section'), head = sec.querySelector('.cats-head'), nav = sec.querySelector('.cats-nav');
+      const used = head.offsetHeight + nav.offsetHeight + 130 + 90 + 84 + 40 + parseFloat(getComputedStyle(head).marginBottom) + parseFloat(getComputedStyle(nav).marginTop);
+      cw = Math.max(110, Math.min(cw, (innerHeight - used) / 1.66));
+    }
+    const resized = Math.abs(cw - (parseFloat(track.style.getPropertyValue('--cw')) || 0)) > 1;   // size changed: snap, don't sweep
+    track.style.setProperty('--cw', cw + 'px');   // cards share the full width, no side gaps
     const edge = (count - 1) / 2;
     cards.forEach((c, i) => {
       const x = slot(i), old = +c.style.getPropertyValue('--x');
       // a card wrapping from one side to the other moves instantly while hidden, so it never sweeps across
-      c.classList.toggle('jump', Math.abs(x - old) > 1);
+      c.classList.toggle('jump', resized || Math.abs(x - old) > 1);
       c.classList.toggle('far', Math.abs(x) > edge);
       c.style.setProperty('--x', x);
     });
@@ -985,6 +1040,7 @@
   cards.forEach(c => c.classList.add('jump'));
   layout();
   addEventListener('resize', layout);
+  addEventListener('load', layout);   // fonts/images settled: re-fit to the screen
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; setActive(); }, {threshold: .1}).observe(track);
   restartAuto();
 
