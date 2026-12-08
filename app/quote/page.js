@@ -17,10 +17,10 @@ export default async function QuotePage({ searchParams }) {
   const prefill = readPrefill(params, { shippingOptions: page.shippingOptions, categories: page.categories });
   return (
     <>
-      <main className="bg-[linear-gradient(180deg,var(--soft)_0,#fff_420px)] pt-[calc(84px+56px)] pb-24 phone:pt-[calc(72px+32px)]">
+      <main className="bg-[linear-gradient(180deg,var(--soft)_0,#fff_420px)] pt-[calc(84px+56px)] pb-24 phone:pt-[calc(72px+32px)] phone:pb-14">
         <div className="wrap">
           <QuoteHead head={page.head} />
-          <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-8 lt-1024:grid-cols-[1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-8 lt-1024:grid-cols-[minmax(0,1fr)]">
             <QuoteForm page={page} prefill={prefill} builder={readBuilder(params)} email={settings.contact.email} />
             <QuoteSide page={page} summary={summaryRows(params)} contact={settings.contact} />
           </div>

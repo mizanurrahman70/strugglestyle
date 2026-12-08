@@ -27,7 +27,7 @@ export function FileDrop({ names, onFiles }) {
       </label>
       <label
         className={cn(
-          'flex cursor-pointer items-center gap-[14px] rounded-[14px] border-[1.5px] border-dashed border-[#DDD2BE] bg-soft p-[18px] text-[12.5px] font-semibold text-text [transition:border-color_.2s,background_.2s] hover:border-green-600 hover:bg-[#F7F0E0]',
+          'relative flex cursor-pointer items-center gap-[14px] rounded-[14px] border-[1.5px] border-dashed border-[#DDD2BE] bg-soft p-[18px] text-[12.5px] font-semibold text-text [transition:border-color_.2s,background_.2s] hover:border-green-600 hover:bg-[#F7F0E0]',
           over && 'border-green-600 bg-[#F7F0E0]',
         )}
         onDragEnter={hover}

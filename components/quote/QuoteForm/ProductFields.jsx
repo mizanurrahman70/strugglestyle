@@ -19,7 +19,7 @@ export function ProductFields({ categories, selected, onToggle, values, onChange
         <b className="grid size-7 place-items-center rounded-full bg-green-100 text-[13px] text-green-700">1</b>Your
         product
       </h2>
-      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-[14px] phone:grid-cols-[1fr]">
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-[14px] phone:grid-cols-[minmax(0,1fr)]">
         <div className={`${'group/f flex min-w-0 flex-col gap-[6px]'} ${'[grid-column:1/-1]'}`}>
           <label className="text-[12.5px] font-semibold text-text [&_small]:font-normal [&_small]:text-muted">
             Category <small>· pick one or more</small>

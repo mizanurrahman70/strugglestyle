@@ -6,7 +6,7 @@ export function SelectionCard({ copy, rows, estimate }) {
   if (!rows.length) return null;
   return (
     <div
-      className="block rounded-[20px] border border-border border-green-900 bg-green-900 bg-white p-6 text-[rgba(255,255,255,.75)] lt-1024:[grid-column:1/-1]"
+      className="block rounded-[20px] border border-border border-green-900 bg-green-900 bg-white p-6 phone:p-5 text-[rgba(255,255,255,.75)] lt-1024:[grid-column:1/-1]"
       aria-live="polite"
     >
       <h3 className="flex items-center justify-between text-white">
@@ -15,7 +15,7 @@ export function SelectionCard({ copy, rows, estimate }) {
           {copy.badge}
         </span>
       </h3>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13.5px]">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13.5px] [&_dd]:min-w-0 [&_dd]:break-words">
         {rows.map(([label, value]) => (
           <SelectionRow key={label} label={label} value={value} />
         ))}

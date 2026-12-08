@@ -20,7 +20,7 @@ export function OrderFields({ shippingOptions, values, onChange, errors, fileNam
         <b className="grid size-7 place-items-center rounded-full bg-green-100 text-[13px] text-green-700">2</b>Order
         details
       </h2>
-      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-x-4 gap-y-[14px] phone:grid-cols-[1fr]">
+      <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] gap-x-4 gap-y-[14px] lt-800:grid-cols-[repeat(2,minmax(0,1fr))] phone:grid-cols-[minmax(0,1fr)]">
         <Field id="qQty" label="Quantity" hint="pcs" bad={errors.includes('quantity')} error="Enter a quantity.">
           {text('quantity', 'qQty', '1000', { type: 'number', min: 1, step: 50, inputMode: 'numeric', required: true })}
         </Field>

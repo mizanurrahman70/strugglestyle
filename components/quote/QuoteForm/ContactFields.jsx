@@ -20,7 +20,7 @@ export function ContactFields({ page, values, onChange, errors }) {
         <b className="grid size-7 place-items-center rounded-full bg-green-100 text-[13px] text-green-700">3</b>Your
         details
       </h2>
-      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-[14px] phone:grid-cols-[1fr]">
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-x-4 gap-y-[14px] phone:grid-cols-[minmax(0,1fr)]">
         <Field id="qName" label="Full name" bad={errors.includes('name')} error="Enter your name.">
           {text('name', 'qName', { autoComplete: 'name', required: true })}
         </Field>

@@ -19,7 +19,7 @@ export function QuoteForm({ page, prefill, builder, email }) {
   const f = useQuoteForm({ prefill, builder, email, countries: page.countries, cardRef, formRef });
   return (
     <div
-      className="rounded-[24px] border border-border bg-white p-9 shadow-[0_30px_60px_-40px_rgba(30,25,21,.35)] phone:rounded-[18px] phone:px-[18px] phone:py-[22px]"
+      className="rounded-[24px] border border-border bg-white p-9 lt-800:p-7 shadow-[0_30px_60px_-40px_rgba(30,25,21,.35)] phone:rounded-[18px] phone:px-[16px] phone:py-[20px]"
       ref={cardRef}
     >
       {f.sent ? (

@@ -18,6 +18,9 @@ export function useCarousel({ trackRef, prevRef, nextRef }) {
     let cur = START_INDEX;
     let hovered = null;
     let inView = false;
+    // Photo first; the clip plays only while a card is hovered. Touch screens have no hover, so there
+    // the centred card plays instead.
+    const canHover = window.matchMedia('(hover: hover)').matches;
 
     // One muted looping video per card that has a clip (legacy created them all up front).
     cards.forEach((card) => {
@@ -47,7 +50,7 @@ export function useCarousel({ trackRef, prevRef, nextRef }) {
       const active = hovered || cards[((cur % N) + N) % N];
       cards.forEach((c) => {
         c.classList.toggle('active', c === active);
-        if (c === active && inView) {
+        if (c === active && inView && (!canHover || c === hovered)) {
           c.clip
             .play()
             .then(() => c.classList.contains('active') && c.classList.add('playing'))
