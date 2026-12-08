@@ -1,8 +1,7 @@
-// News card (legacy .news-card on Home). `group/news` is the card; `group-[:is(:hover,:focus-visible)]/news:`
+// News card (legacy .news-card on Home). `group/news` is the card; `news-on:` (styles/variants.css)
 // reproduces the legacy `.news-card:hover X, .news-card:focus-visible X` pairs. The lift uses the CSS
 // `translate` property so it doesn't fight the reveal's `transform`; on wide hover screens the card
 // instead grows upward through a negative top margin (legacy comment, index.html "Desktop: the card grows").
-const on = 'group-[:is(:hover,:focus-visible)]/news:';
 
 export const postCardClasses = {
   card:
@@ -14,20 +13,20 @@ export const postCardClasses = {
     'hover-desk-short:[&:is(:hover,:focus-visible)]:mt-[-46px]',
   image:
     'relative h-0 overflow-hidden rounded-small bg-soft pt-[62.5%] [transition:padding-top_.55s_var(--ease)] ' +
-    `hover-desk:${on}pt-[70%] hover-desk-short:${on}pt-[62.5%]`,
-  img: `absolute inset-0 size-full object-cover [transition:transform_.55s_var(--ease)] ${on}[transform:scale(1.05)]`,
+    `hover-desk:news-on:pt-[70%] hover-desk-short:news-on:pt-[62.5%]`,
+  img: `absolute inset-0 size-full object-cover [transition:transform_.55s_var(--ease)] news-on:[transform:scale(1.05)]`,
   body: 'px-4 pt-5 pb-[18px]',
   meta: 'mb-[14px] flex items-center gap-[10px] text-[13px] text-muted',
   tag: 'rounded-[999px] bg-[#F4EBD8] px-3 py-[5px] text-[12px] font-semibold text-green-700',
   title:
     'mb-[18px] text-[18px] leading-[1.4] font-semibold [transition:color_.3s_ease,margin-bottom_.55s_var(--ease)] ' +
-    `${on}mb-2 ${on}text-green-700 touch:mb-2`,
+    `news-on:mb-2 news-on:text-green-700 touch:mb-2`,
   desc:
     'line-clamp-2 max-h-0 text-[14px] leading-[1.5] text-[#6E665A] opacity-0 [transform:translateY(6px)] ' +
     '[transition:opacity_.4s_ease,max-height_.55s_var(--ease),transform_.4s_ease,margin-bottom_.55s_var(--ease)] ' +
-    `${on}mb-4 ${on}max-h-[60px] ${on}opacity-100 ${on}[transform:none] ` +
+    `news-on:mb-4 news-on:max-h-[60px] news-on:opacity-100 news-on:[transform:none] ` +
     'touch:mb-4 touch:max-h-[60px] touch:opacity-100 touch:[transform:none]',
   link:
     'inline-flex items-center gap-2 text-[14px] font-semibold text-green-700 [&_svg]:size-[14px] [&_svg]:[transition:transform_.3s_ease] ' +
-    `${on}[&_svg]:[transform:translateX(4px)]`,
+    `news-on:[&_svg]:[transform:translateX(4px)]`,
 };
