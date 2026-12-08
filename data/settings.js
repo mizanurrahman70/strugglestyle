@@ -11,9 +11,9 @@ export const siteSettings = {
   logo: {
     onDark: { url: 'images/logo-gold-dark.svg', alt: 'Struggle Style', width: 3700, height: 1524 },
     onLight: { url: 'images/logo-gold.svg', alt: '', width: 3700, height: 1524 },
-    // Article pages: the light logo alone, with alt text. Product pages: the older green PNG logo.
+    // Article pages: the light logo alone, with alt text. Product pages: the same gold logo.
     single: { url: 'images/logo-gold.svg', alt: 'Struggle Style', width: 3700, height: 1524 },
-    product: { url: 'images/logo-new.png', alt: 'Struggle Style' },
+    product: { url: 'images/logo-gold.svg', alt: 'Struggle Style', width: 3700, height: 1524 },
   },
   contact: {
     email: 'info@strugglestyle.net',

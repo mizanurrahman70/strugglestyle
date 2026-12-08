@@ -9,7 +9,7 @@ export async function generateMetadata() {
   return {
     title: seo.defaultTitle,
     description: seo.defaultDescription,
-    icons: { icon: { url: '/images/favicon.svg', type: 'image/svg+xml' } },
+    icons: { icon: { url: '/images/logo-gold.svg', type: 'image/svg+xml' } },
   };
 }
 
