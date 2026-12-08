@@ -13,7 +13,7 @@ export function headerVariant(pathname) {
   if (pathname === '/sustainability' || pathname === '/about') return 'doc';
   if (/^\/news\/[^/]+/.test(pathname)) return 'article';
   // Only the two real product pages; /products/sweater etc. are 404s and keep the standard header.
-  if (/^\/products\/(denim|woven)\/?$/.test(pathname)) return 'product';
+  if (/^\/products\/(denim|woven)\/?$/.test(pathname)) return 'solid'; // same header as the rest of the site
   return 'solid';
 }
 

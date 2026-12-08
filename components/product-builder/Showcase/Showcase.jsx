@@ -86,7 +86,7 @@ export function Showcase({ cat, state, actions, hasStyleBar }) {
       >
         <div
           className={
-            "absolute bottom-[var(--feet)] left-1/2 aspect-[4.2] w-[min(52%,440px)] [transform:translate(-50%,50%)] rounded-[50%] bg-[radial-gradient(closest-side,#fff,rgba(255,255,255,.7)_55%,rgba(255,255,255,0))] shadow-[0_0_0_1px_rgba(17,64,42,.07),0_18px_30px_-18px_rgba(15,31,23,.25)] [transition:opacity_.5s] group-data-[view=detail]/show:opacity-0 group-data-[view=fabric]/show:opacity-0 after:absolute after:[inset:12%_7%] after:[animation:spin_40s_linear_infinite] after:rounded-[50%] after:border-[1.5px] after:border-dashed after:border-[rgba(26,127,75,.45)] after:content-[''] motion-reduce:after:[animation:none] lt-760:w-[70%]"
+            "absolute bottom-[var(--feet)] left-1/2 aspect-[4.2] w-[min(52%,440px)] [transform:translate(-50%,50%)] rounded-[50%] bg-[radial-gradient(closest-side,#fff,rgba(255,255,255,.7)_55%,rgba(255,255,255,0))] shadow-[0_0_0_1px_rgba(43,36,28,.07),0_18px_30px_-18px_rgba(33,28,22,.25)] [transition:opacity_.5s] group-data-[view=detail]/show:opacity-0 group-data-[view=fabric]/show:opacity-0 after:absolute after:[inset:12%_7%] after:[animation:spin_40s_linear_infinite] after:rounded-[50%] after:border-[1.5px] after:border-dashed after:border-[rgba(154,117,48,.45)] after:content-[''] motion-reduce:after:[animation:none] lt-760:w-[70%]"
           }
           aria-hidden="true"
         />

@@ -7,7 +7,7 @@ test('headerVariant picks the legacy header look for each route', () => {
   for (const p of ['/products', '/manufacturing', '/news', '/quote']) assert.equal(headerVariant(p), 'solid', p);
   for (const p of ['/sustainability', '/about']) assert.equal(headerVariant(p), 'doc', p);
   assert.equal(headerVariant('/news/denim-finishing'), 'article');
-  for (const p of ['/products/denim', '/products/woven']) assert.equal(headerVariant(p), 'product', p);
+  for (const p of ['/products/denim', '/products/woven']) assert.equal(headerVariant(p), 'solid', p);
   // not-yet-built categories 404 inside the standard chrome
   for (const p of ['/products/sweater', '/products/lingerie', '/products/knit'])
     assert.equal(headerVariant(p), 'solid', p);

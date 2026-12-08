@@ -1,18 +1,7 @@
-/* Denim and woven product pages: their legacy base and green palette (styles/VARIANTS.md,
-   "Product pages: green palette"). Set on <html> so the header and footer, which sit outside
-   <main data-theme="product">, switch palette too. */
+/* Denim and woven product pages: base sizing only. They use the site palette (gold/brown), the same
+   as Home, so the header and footer match the rest of the site. */
 @layer base {
   html:has(main[data-theme='product']) {
-    --color-green-900: #0c2a1b;
-    --color-green-800: #11402a;
-    --color-green-700: #1a7f4b;
-    --color-green-600: #1f9457;
-    --color-green-100: #def5e7;
-    --color-leaf: #3ddc84;
-    --color-orange: #f5a00f;
-    --color-border: #dcebe1;
-    --color-text: #0f1f17;
-    --color-muted: #55665c;
     --ease-site: cubic-bezier(0.23, 1, 0.32, 1);
     --hdr: 84px;
   }
