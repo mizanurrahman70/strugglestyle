@@ -1,0 +1,70 @@
+/* Process flow: only what utilities can't express (design D3). Copied from legacy/manufacturing.html. */
+@layer components {
+  @keyframes poFlow {
+    to {
+      stroke-dashoffset: -13;
+    }
+  }
+  @keyframes poUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes poZoom {
+    from {
+      transform: scale(1.06);
+    }
+  }
+
+  /* Green tick badge on a finished flow node (legacy .po-node.done::after) */
+  .po-node-done::after {
+    content: '';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: var(--green-600)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E")
+      center/11px no-repeat;
+  }
+
+  /* Tick bullet before each "What we do" item (legacy .po-cols li::before) */
+  .po-check-li::before {
+    content: '';
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--green-100)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C6B27' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E")
+      center/10px no-repeat;
+  }
+
+  /* A panel that has just been selected animates in (legacy .po-panel.enter) */
+  .po-enter .po-media img {
+    animation: poZoom 0.9s var(--ease);
+  }
+  .po-enter .po-body > * {
+    animation: poUp 0.55s var(--ease) both;
+  }
+  .po-enter .po-body > :nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .po-enter .po-body > :nth-child(3) {
+    animation-delay: 0.1s;
+  }
+  .po-enter .po-body > :nth-child(4) {
+    animation-delay: 0.15s;
+  }
+
+  /* Connector that leads into the current stage flows (legacy path.live) */
+  .po-live {
+    stroke-dasharray: 6 7;
+    animation: poFlow 0.9s linear infinite;
+  }
+}

@@ -1,0 +1,35 @@
+/* Shared legacy helpers as Tailwind utilities. */
+
+/* .wrap: the centred 1280px container. 16px side padding on phones (≤760px on the product pages). */
+@utility wrap {
+  max-width: var(--max, 1280px);
+  margin: 0 auto;
+  padding: 0 32px;
+  @media (max-width: 640px) {
+    padding: 0 16px;
+  }
+  @media (max-width: 760px) {
+    :where(html:has(main[data-theme='product'])) & {
+      padding: 0 16px;
+    }
+  }
+}
+
+/* .rv: scroll reveal. The global RevealObserver adds `in`; `--d` staggers the delay.
+   `transition` must come before `transition-delay` (the shorthand would reset the delay). */
+@utility rv {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  transition-delay: var(--d, 0s);
+  &.in {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    transform: none;
+  }
+}

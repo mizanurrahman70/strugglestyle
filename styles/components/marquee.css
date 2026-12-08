@@ -1,0 +1,14 @@
+/* Logo marquee keyframes (legacy @keyframes mq / mqIn), shared by BrandReach and the certifications row. */
+@layer components {
+  @keyframes mq {
+    to {
+      transform: translateX(calc(-50% - 8px));
+    }
+  }
+  @keyframes mqIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

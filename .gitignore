@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# misc
+.DS_Store
+*.pem
+__pycache__/
+
+# debug
+npm-debug.log*
+
+# env files
+.env*.local
+
+# parity reports
+/scripts/parity/out/

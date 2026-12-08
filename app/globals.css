@@ -1,0 +1,21 @@
+/* Tailwind without Preflight: the legacy reset in styles/base.css is the base (design D3). */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@import '../styles/fonts-jost.css';
+@import '../styles/fonts-fraunces.css';
+@import '../styles/fonts-cormorant.css';
+@import '../styles/theme.css';
+@import '../styles/variants.css';
+@import '../styles/base.css';
+@import '../styles/base-product.css';
+@import '../styles/utilities.css';
+@import '../styles/components/process-flow.css';
+@import '../styles/components/marquee.css';
+@import '../styles/components/clip-loader.css';
+
+/* Tailwind only scans the Next.js sources, never the legacy reference site. */
+@source not '../legacy';
+@source not '../openspec';
+@source not '../scripts';

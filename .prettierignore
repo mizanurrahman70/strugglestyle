@@ -1,0 +1,11 @@
+legacy/
+openspec/
+public/
+scripts/assets/
+.next/
+node_modules/
+package-lock.json
+.agents/
+.claude/
+.codex/
+design/

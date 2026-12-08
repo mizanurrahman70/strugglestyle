@@ -1,0 +1,126 @@
+/* Legacy base rules (replaces Tailwind Preflight, design D3). Values are copied from the base variant
+   (Manufacturing/News/Quote). Page-level differences are switched by data attributes on the page's
+   <main> (`data-headings`, `data-theme`), read with html:has(). The prefix below is wrapped in :where()
+   so every rule keeps the exact specificity it had in the legacy CSS. */
+@layer base {
+  /* Legacy variable names, so component-layer CSS copied verbatim from legacy keeps working. */
+  :root {
+    --green-900: var(--color-green-900);
+    --green-800: var(--color-green-800);
+    --green-700: var(--color-green-700);
+    --green-600: var(--color-green-600);
+    --green-100: var(--color-green-100);
+    --leaf: var(--color-leaf);
+    --orange: var(--color-orange);
+    --bg: var(--color-bg);
+    --soft: var(--color-soft);
+    --white: var(--color-white);
+    --text: var(--color-text);
+    --muted: var(--color-muted);
+    --border: var(--color-border);
+    --line: var(--color-line);
+    --studio: var(--color-studio);
+    --shadow: var(--shadow-card);
+    --head: var(--font-head);
+    --body: var(--font-body);
+    --r-lg: var(--radius-big);
+    --r: var(--radius-std);
+    --r-sm: var(--radius-small);
+    --max: var(--container-site);
+    --ease: var(--ease-site);
+    --spring: var(--ease-spring);
+    /* Fixed header height used by full-screen sections (legacy: Manufacturing page). */
+    --header-h: 85px;
+  }
+  @media (max-width: 640px) {
+    :root {
+      --header-h: 73px;
+    }
+  }
+
+  /* Shared by every legacy page, product pages included. */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* Standard pages (everything except the denim/woven product pages). */
+  :where(html:not(:has(main[data-theme='product']))) {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    overflow-x: clip;
+  }
+  :where(html:not(:has(main[data-theme='product']))) body {
+    font-family: var(--body);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  :where(html:not(:has(main[data-theme='product']))) video {
+    display: block;
+    max-width: 100%;
+  }
+  :where(html:not(:has(main[data-theme='product']))) section {
+    padding: 112px 0;
+  }
+  :where(html:not(:has(main[data-theme='product']))) :is(h1, h2, h3, h4) {
+    font-family: var(--head);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  :where(html:not(:has(main[data-theme='product']))) h2 {
+    font-size: clamp(32px, 3.6vw, 48px);
+  }
+  :where(html:not(:has(main[data-theme='product']))) .lead {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+  }
+  @media (max-width: 640px) {
+    :where(html:not(:has(main[data-theme='product']))) section {
+      padding: 80px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(html:not(:has(main[data-theme='product']))) :is(*, *::before, *::after) {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  /* Pages that style h5 like the other headings (Home, Products, Sustainability, About, Article).
+     data-headings="500": lighter weight on h1–h5. data-headings="600": the Article page, h1–h5 at 600. */
+  :where(html:has(main[data-headings='500'])) :is(h1, h2, h3, h4, h5) {
+    font-weight: 500;
+  }
+  :where(html:has(main[data-headings])) h5 {
+    font-family: var(--head);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--text);
+  }
+  :where(html:has(main[data-headings='600'])) h5 {
+    font-weight: 600;
+  }
+}

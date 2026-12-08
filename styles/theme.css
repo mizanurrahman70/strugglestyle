@@ -1,0 +1,54 @@
+/* Tailwind theme = the legacy design tokens (styles/VARIANTS.md, "Tokens").
+   Utilities reference these as CSS variables, so a page can swap a whole palette by overriding the
+   variables (see the product-page override in styles/base.css). */
+@theme static {
+  /* Only legacy colours exist: Tailwind's default palette is removed, so off-brand colours can't creep in. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Legacy names are kept, so `--green-700` in legacy CSS is `green-700` here (the gold brand colour). */
+  --color-green-900: #1e1915;
+  --color-green-800: #2b241c;
+  --color-green-700: #8c6b27;
+  --color-green-600: #9a7530;
+  --color-green-100: #f4ebd8;
+  --color-leaf: #d4af5f;
+  --color-orange: #c9a24d;
+  --color-soft: #f5f0e6;
+  --color-text: #211c16;
+  --color-muted: #6b6357;
+  --color-border: #ece4d4;
+  --color-bg: #ffffff;
+  /* Product pages only (overridden there; harmless defaults elsewhere). */
+  --color-line: #e4e7e5;
+  --color-studio: #f3f2ef;
+
+  /* Legacy stacks. Jost, Fraunces and Cormorant Garamond are self-hosted (styles/fonts-*.css). */
+  --font-head: Futura, 'Futura PT', 'Century Gothic', 'Jost', system-ui, sans-serif;
+  --font-body: Futura, 'Futura PT', 'Century Gothic', 'Jost', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif; /* the serif wordmark */
+  --font-letter: 'Cormorant Garamond', 'Trajan Pro', Georgia, serif; /* About: CEO letter */
+
+  /* Not r-lg/r/r-sm: `rounded-r-*` already means "round the right corners" in Tailwind. */
+  --radius-big: 28px; /* legacy --r-lg */
+  --radius-std: 20px; /* legacy --r */
+  --radius-small: 14px; /* legacy --r-sm */
+
+  --shadow-card: 0 1px 2px rgba(33, 28, 22, 0.04), 0 8px 24px -12px rgba(33, 28, 22, 0.12);
+  --shadow-lg: 0 2px 4px rgba(33, 28, 22, 0.04), 0 24px 48px -20px rgba(33, 28, 22, 0.25);
+
+  --container-site: 1280px;
+
+  --ease-site: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-carousel: cubic-bezier(0.45, 0, 0.25, 1);
+  --ease-glide: cubic-bezier(0.2, 0.6, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Tailwind's min-width breakpoints are removed: legacy breakpoints are exact custom variants
+     (styles/variants.css), so `sm:`/`md:` can't be used by mistake. */
+  --breakpoint-*: initial;
+}
