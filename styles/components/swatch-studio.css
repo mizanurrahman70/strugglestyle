@@ -1,0 +1,57 @@
+/* Swatch studio rules utilities can't express cleanly (legacy index.html "4b. Swatch studio"):
+   keyframes, and the picker thumbnail's ring and spring-in check (::before / ::after art). */
+@layer components {
+  @keyframes swDeal {
+    from {
+      opacity: 0;
+      transform: perspective(600px) translateY(-14px) rotateX(-70deg);
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.7);
+    }
+    60% {
+      transform: scale(1.1);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .sw-picker.in .th {
+    animation: swDeal 0.7s var(--ease) both;
+    animation-delay: calc(var(--i) * 70ms + 0.15s);
+  }
+  .th .fab-sh::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    transition:
+      border-color 0.25s,
+      inset 0.35s var(--ease);
+  }
+  .th[aria-pressed='true'] .fab-sh::before {
+    inset: -7px;
+    border-color: var(--green-600);
+  }
+  .th .fab-sh::after {
+    content: '';
+    position: absolute;
+    top: -13px;
+    right: -13px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--green-600)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")
+      center/12px no-repeat;
+    box-shadow: 0 0 0 3px var(--soft);
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .th[aria-pressed='true'] .fab-sh::after {
+    transform: scale(1);
+  }
+}

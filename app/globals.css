@@ -14,6 +14,12 @@
 @import '../styles/components/process-flow.css';
 @import '../styles/components/marquee.css';
 @import '../styles/components/clip-loader.css';
+@import '../styles/components/skeleton.css';
+@import '../styles/components/product-builder.css';
+@import '../styles/components/ceo-letter.css';
+@import '../styles/components/swatch-studio.css';
+@import '../styles/components/factory-glance.css';
+@import '../styles/components/lookbook.css';
 
 /* Tailwind only scans the Next.js sources, never the legacy reference site. */
 @source not '../legacy';

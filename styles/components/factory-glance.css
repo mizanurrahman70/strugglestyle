@@ -1,0 +1,9 @@
+/* Factory slider: the incoming slide eases in from the side it came from (legacy @keyframes glIn). */
+@layer components {
+  @keyframes glIn {
+    from {
+      opacity: 0;
+      transform: translateX(var(--dx, 0px));
+    }
+  }
+}

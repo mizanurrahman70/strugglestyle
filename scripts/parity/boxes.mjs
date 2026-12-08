@@ -10,7 +10,8 @@ const opt = (n, f) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1
 const [w, h] = opt('viewport', '1440x800').split('x').map(Number);
 const sel = opt('sel');
 const selNext = opt('sel-next', sel);
-const server = await serveLegacy(resolve('legacy'), 8792);
+const LEGACY_PORT = Number(process.env.PARITY_LEGACY_PORT || 8791) + 1;
+const server = await serveLegacy(resolve('legacy'), LEGACY_PORT);
 const browser = await chromium.launch();
 
 async function dump(url, selector) {
@@ -63,7 +64,7 @@ async function dump(url, selector) {
   return rows;
 }
 
-const L = await dump(`http://localhost:8792/${opt('legacy')}`, sel);
+const L = await dump(`http://localhost:${LEGACY_PORT}/${opt('legacy')}`, sel);
 const N = await dump(`http://localhost:3000${opt('next')}`, selNext);
 console.log(`legacy leaves: ${L.length}, next leaves: ${N.length}`);
 let shown = 0;

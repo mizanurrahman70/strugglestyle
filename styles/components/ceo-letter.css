@@ -1,0 +1,13 @@
+/* About: a CEO letter paragraph fades up as it is revealed (legacy @keyframes ceoIn). */
+@layer components {
+  @keyframes ceoIn {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+/* Product look builder: only what utilities can't express (design D3). Copied from legacy/products/woven.html. */
+@layer components {
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* Fabric change: the new colour drapes down over the old one */
+  @keyframes drape {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes flyIn {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+  }
+  @keyframes flip {
+    from {
+      opacity: 0;
+      transform: perspective(300px) rotateX(-80deg);
+    }
+  }
+}

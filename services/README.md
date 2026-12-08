@@ -18,7 +18,7 @@ Every service function is wrapped in React `cache()` (one call per request) and 
 | `catalog.js`          | `getCategories`, `getCategoriesIntro`                               | collection `category`                                         | `categories.js`     |
 |                       | `getBrands`, `getMarkets`, `getReachIntro`                          | collections `brand`, `market`                                 | `brands.js`         |
 |                       | `getCertifications`, `getCertificationsIntro`                       | collection `certification`                                    | `certifications.js` |
-|                       | `getSwatches`                                                       | collection `fabric`                                           | `swatches.js`       |
+|                       | `getSwatches`, `getSwatchesIntro`                                   | collection `fabric`                                           | `swatches.js`       |
 | `products.js`         | `getLookbook`                                                       | collection `look`                                             | `lookbook.js`       |
 |                       | `getProductBuilder(slug)`, `getProductBuilderSlugs`                 | collection `product-builder`                                  | `productBuilder.js` |
 | `manufacturing.js`    | `getProcess(page)`                                                  | collection `process-step` + single type                       | `manufacturing.js`  |
@@ -26,6 +26,8 @@ Every service function is wrapped in React `cache()` (one call per request) and 
 | `company.js`          | `getAbout`                                                          | single type `about-page`, collections `team-member`, `office` | `company.js`        |
 | `sustainability.js`   | `getSustainability`                                                 | single type `sustainability-page`                             | `sustainability.js` |
 | `news.js`             | `getStories`, `getStory(slug)`, `getNewsIntro`                      | collection `article`                                          | `news.js`           |
+| `quotePage.js`        | `getQuotePage`                                                      | single type `quote-page`                                      | `quote.js`          |
+| `quote.js`            | `submitQuote(request)` (client-safe; email hand-off today)          | none yet: later a server action or `POST /api/quote-requests` | none                |
 
 ## Data shape rules
 

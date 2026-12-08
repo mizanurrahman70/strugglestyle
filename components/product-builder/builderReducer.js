@@ -1,0 +1,73 @@
+// The builder's whole state and the rules for changing it (design D10): the selection, the showcase view, the
+// open rail flyout, the last kind of look change (it picks the transition), and the calculator fields.
+import { fabricOf, initialSelection, lookCm, lookMoq, pickColour, pickFabric, pickGarment } from './utils.js';
+
+// GSM follows the fabric, MOQ follows the garments and CM follows the garments' cut & make, each only when that
+// source changes: a value the buyer typed stays until the garments or fabric change again (legacy syncCalc).
+export function syncInputs(cat, state) {
+  const inputs = { ...state.inputs };
+  const synced = { ...state.synced };
+  const fabric = fabricOf(cat, state.sel);
+  const moq = lookMoq(cat, state.sel);
+  const cm = lookCm(cat, state.sel);
+  if (synced.fabric !== fabric.id) {
+    inputs.gsm = String(fabric.g);
+    synced.fabric = fabric.id;
+  }
+  if (synced.moq !== moq) {
+    inputs.moq = String(moq);
+    synced.moq = moq;
+  }
+  if (synced.cm !== cm) {
+    inputs.cm = String(cm);
+    synced.cm = cm;
+  }
+  return { ...state, inputs, synced };
+}
+
+export function initBuilder({ cat, style = null }) {
+  return syncInputs(cat, {
+    sel: initialSelection(cat, style),
+    view: 'look', // look | detail | fabric
+    flyOpen: null, // colour | fabric | wash | size
+    mode: undefined, // turn | drape: how the next look arrives (none for the first one)
+    inputs: { qty: '1000', moq: '', gsm: '', cm: '', ship: 'sea' },
+    synced: {},
+  });
+}
+
+// A look change always syncs the calculator; a garment change also leaves the swatch view for the whole look.
+function changed(cat, state, sel, mode) {
+  if (sel === state.sel) return state;
+  return syncInputs(cat, { ...state, sel, mode });
+}
+
+export function builderReducer(state, action) {
+  const { cat } = action;
+  switch (action.type) {
+    case 'garment': {
+      const next = changed(cat, state, pickGarment(cat, state.sel, action.id), 'turn');
+      return next === state || state.view !== 'fabric' ? next : { ...next, view: 'look' };
+    }
+    case 'colour':
+      return changed(cat, state, pickColour(state.sel, action.garment, action.colour), 'drape');
+    case 'fabric':
+      return changed(cat, state, pickFabric(cat, state.sel, action.id), 'drape');
+    case 'style': {
+      const sel = { ...state.sel, full: null, top: action.style.top, bottom: action.style.bottom };
+      return syncInputs(cat, { ...state, sel, mode: 'turn' });
+    }
+    case 'wash':
+      return { ...state, sel: { ...state.sel, wash: action.id } };
+    case 'size':
+      return { ...state, sel: { ...state.sel, size: action.id } };
+    case 'view':
+      return { ...state, view: action.view };
+    case 'fly':
+      return { ...state, flyOpen: action.open };
+    case 'input':
+      return { ...state, inputs: { ...state.inputs, [action.name]: action.value } };
+    default:
+      return state;
+  }
+}

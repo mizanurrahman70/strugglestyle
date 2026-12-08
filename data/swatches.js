@@ -159,3 +159,9 @@ export const swatches = [
     ],
   },
 ];
+
+export const swatchesIntro = {
+  title: 'Feel the fabric before you sample',
+  lead: 'Browse our core fabric library, inspect the weave up close and build a free swatch kit. We send the physical swatches with your quotation.',
+  note: 'Sample fabric specifications — to be confirmed by Struggle Style before launch.',
+};

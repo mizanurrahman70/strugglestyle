@@ -32,3 +32,6 @@
 
 /* Revealed state toggled by the global RevealObserver (`.rv.in`). */
 @custom-variant in (&.in);
+/* 701–820px tall on wide screens (Products lookbook button padding). Legacy lists its ≤820 and ≤700 rules in that
+   order, so ≤700 wins there; Tailwind orders variants by definition, so the two tiers are made exclusive. */
+@custom-variant wide-mid-820 (@media (min-width: 1181px) and (min-height: 701px) and (max-height: 820px));

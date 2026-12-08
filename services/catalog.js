@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { categories, categoriesIntro } from '../data/categories.js';
 import { brands, markets, reachIntro } from '../data/brands.js';
 import { certifications, certificationsIntro } from '../data/certifications.js';
-import { swatches } from '../data/swatches.js';
+import { swatches, swatchesIntro } from '../data/swatches.js';
 import { toMedia } from '../utils/media.js';
 
 export const getCategories = cache(async () =>
@@ -23,3 +23,4 @@ export const getCertifications = cache(async () =>
 export const getCertificationsIntro = cache(async () => certificationsIntro);
 
 export const getSwatches = cache(async () => swatches);
+export const getSwatchesIntro = cache(async () => swatchesIntro);

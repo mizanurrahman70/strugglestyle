@@ -21,7 +21,7 @@ const OK_RATIO = 0.001; // under 0.1% of pixels changed counts as a match (anti-
 
 const out = resolve('scripts/parity/out');
 mkdirSync(out, { recursive: true });
-const LEGACY_PORT = 8799;
+const LEGACY_PORT = Number(process.env.PARITY_LEGACY_PORT) || 8799;
 const server = await serveLegacy(resolve('legacy'), LEGACY_PORT);
 const browser = await chromium.launch();
 const results = [];

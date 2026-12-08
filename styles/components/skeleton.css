@@ -1,0 +1,11 @@
+/* Skeleton shimmer (legacy js/skeleton.js: @keyframes sk). Reduced motion is handled by the global base rule. */
+@layer components {
+  @keyframes sk {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}

@@ -10,6 +10,8 @@ import { chromium } from 'playwright';
 import { serveLegacy } from './serve-legacy.mjs';
 import { diffImages } from './diff.mjs';
 
+// Set PARITY_LEGACY_PORT to run alongside another parity run (it serves legacy on PARITY_LEGACY_PORT, boxes.mjs on +1).
+const LEGACY_PORT = Number(process.env.PARITY_LEGACY_PORT || 8791);
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
@@ -31,7 +33,7 @@ if (!legacyPath || !nextPath || !selLegacy) throw new Error('--legacy, --next an
 
 const out = resolve('scripts/parity/out');
 mkdirSync(out, { recursive: true });
-const server = await serveLegacy(resolve('legacy'), 8791);
+const server = await serveLegacy(resolve('legacy'), LEGACY_PORT);
 const browser = await chromium.launch();
 
 // Returns the element's fractional page offset (y mod 1). Pass it as `align` for the other page so both
@@ -121,7 +123,7 @@ const boxesClean = (w, h) => {
 let bad = 0;
 for (const [w, h] of viewports) {
   const base = join(out, `el-${tag}-${w}x${h}`);
-  const frac = await shoot(`http://localhost:8791/${legacyPath}`, selLegacy, w, h, `${base}-legacy.png`);
+  const frac = await shoot(`http://localhost:${LEGACY_PORT}/${legacyPath}`, selLegacy, w, h, `${base}-legacy.png`);
   await shoot(nextBase + nextPath, selNext, w, h, `${base}-next.png`, frac);
   const r = diffImages(`${base}-legacy.png`, `${base}-next.png`, `${base}-diff.png`);
   const noise = r.changed > 0 && r.ratio < NOISE && (r.ratio < 0.0005 || boxesClean(w, h));

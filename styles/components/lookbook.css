@@ -1,0 +1,25 @@
+/* Lookbook: only what utilities can't express (design D3). Copied from legacy/products.html. */
+@layer components {
+  @keyframes nudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(6px);
+    }
+  }
+  @keyframes pieceIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  /* Desktop/laptop: each full-screen section of the Products page settles under the header (legacy html rule). */
+  @media (min-width: 1181px) {
+    html:has(main[data-page='products']) {
+      scroll-snap-type: y proximity;
+      scroll-padding-top: 84px;
+    }
+  }
+}

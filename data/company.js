@@ -10,6 +10,7 @@ export const aboutTitle = [
 
 export const ceo = {
   name: 'Didarul Maksud',
+  initials: 'DM',
   role: 'Chief Executive Officer',
   photo: { url: 'images/ceo.jpg', alt: 'Didarul Maksud, CEO of Struggle Style Inc.', width: 1360, height: 1538 },
   facts: [
