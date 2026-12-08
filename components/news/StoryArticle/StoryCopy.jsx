@@ -1,5 +1,4 @@
 import { StoryBack } from './StoryBack';
-import { storyClasses as c } from './classes';
 
 // Rich-text children: plain text or { text, bold }.
 const renderChildren = (children) =>
@@ -9,14 +8,14 @@ const renderChildren = (children) =>
 // Text is rendered as text only, never as markup.
 export function StoryCopy({ body, backLabel }) {
   return (
-    <article className={c.copy}>
+    <article className="max-w-[620px] lt-800:max-w-[720px]">
       {body.map((block, i) =>
         block.type === 'heading' ? (
-          <h2 key={i} className={c.heading}>
+          <h2 key={i} className="mt-8 mb-3 text-[clamp(23px,2.1vw,30px)] first:mt-0 phone:mt-[26px] phone:first:mt-0">
             {renderChildren(block.children)}
           </h2>
         ) : (
-          <p key={i} className={c.paragraph}>
+          <p key={i} className="text-[16px] leading-[1.75] text-text [&+&]:mt-[14px]">
             {renderChildren(block.children)}
           </p>
         ),

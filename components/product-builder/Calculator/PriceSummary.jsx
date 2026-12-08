@@ -1,12 +1,10 @@
-import { calcClasses as c } from './classes';
-
 // "Estimated price" per piece or set, and the order total. Dashes while a field needs fixing.
 export function PriceSummary({ price, unitSuffix }) {
   return (
-    <div className={c.sum} aria-live="polite">
+    <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-4" aria-live="polite">
       <div>
-        <small className={c.sumLabel}>Estimated price</small>
-        <div className={c.unitPrice}>
+        <small className="block text-[11.5px] text-muted">Estimated price</small>
+        <div className="font-head text-[34px] leading-[1.05] font-bold tracking-[-.02em] [font-variant-numeric:tabular-nums] [&_small]:inline [&_small]:font-body [&_small]:text-[13px] [&_small]:font-medium [&_small]:tracking-[0] [&_small]:text-muted">
           {price ? (
             <>
               {price.unitLabel} <small>/ {unitSuffix}</small>
@@ -16,8 +14,8 @@ export function PriceSummary({ price, unitSuffix }) {
           )}
         </div>
       </div>
-      <div className={c.total}>
-        <small className={c.sumLabel}>Order total</small>
+      <div className="text-right [&_b]:block [&_b]:font-head [&_b]:text-[17px] [&_b]:leading-[1.2] [&_b]:font-semibold [&_b]:[font-variant-numeric:tabular-nums]">
+        <small className="block text-[11.5px] text-muted">Order total</small>
         <b>{price ? price.totalLabel : '—'}</b>
       </div>
     </div>

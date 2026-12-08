@@ -2,9 +2,13 @@ import { cn } from '@/utils/cn';
 import { edgeState } from './utils';
 
 // The SVG connectors (drawn from measured geometry by FlowChart) and their two arrowhead markers.
-export function FlowLines({ edges, current, classes: c }) {
+export function FlowLines({ edges, current, mode }) {
   return (
-    <svg className={c.lines} id="po-lines" aria-hidden="true">
+    <svg
+      className={'pointer-events-none absolute inset-0 z-[1] size-full overflow-visible'}
+      id="po-lines"
+      aria-hidden="true"
+    >
       <defs>
         {[
           ['po-ah', '#E2D3B2'],
@@ -31,7 +35,11 @@ export function FlowLines({ edges, current, classes: c }) {
             <path
               key={i}
               d={d}
-              className={cn(c.path, s.done && c.pathDone, s.live && `${c.pathDone} po-live`)}
+              className={cn(
+                'fill-none stroke-[#E2D3B2] stroke-2 [stroke-linecap:round] [stroke-linejoin:round] [transition:stroke_.4s]',
+                s.done && 'stroke-green-600',
+                s.live && `${'stroke-green-600'} po-live`,
+              )}
               markerEnd={`url(#po-ah${s.arrow === 'on' ? '-on' : ''})`}
             />
           );

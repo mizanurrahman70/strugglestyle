@@ -60,3 +60,10 @@ test('clamp and easing', () => {
   assert.equal(easeOutCubic(1), 1);
   assert.equal(easeOutCubic(0), 0);
 });
+
+test('pick returns the entry whose key lists the variant', async () => {
+  const { pick } = await import('./pick.js');
+  assert.equal(pick('home', { 'base home': 'a', doc: 'b' }), 'a');
+  assert.equal(pick('doc', { 'base home': 'a', doc: 'b' }), 'b');
+  assert.equal(pick('x', { doc: 'b' }), undefined);
+});

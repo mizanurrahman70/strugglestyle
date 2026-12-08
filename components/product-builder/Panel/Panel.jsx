@@ -5,15 +5,18 @@ import { FabricPicker } from './FabricPicker';
 import { GarmentPicker } from './GarmentPicker';
 import { LookTitle } from './LookTitle';
 import { OptionGroup } from './OptionGroup';
-import { panelClasses as c } from './classes';
 
 // The right-hand panel: breadcrumbs, the look's name and code, the garment, fabric and colour pickers, and the
 // price calculator passed in as `children`.
+// Product panel classes (legacy woven.html: .panel, .crumbs, .opt, .fabrics, .garments, .colour-rows).
 export function Panel({ cat, state, actions, children }) {
   const { sel } = state;
   const fabric = fabricOf(cat, sel);
   return (
-    <section className={c.panel} aria-labelledby="lookName">
+    <section
+      className="pt-8 pr-[clamp(24px,4vw,64px)] pb-12 pl-[clamp(24px,4vw,64px)] lt-760:px-4 lt-760:pt-5 lt-760:pb-10"
+      aria-labelledby="lookName"
+    >
       <Crumbs name={cat.name} />
       <LookTitle name={lookName(cat, sel)} code={lookCode(cat, sel)} />
       <OptionGroup

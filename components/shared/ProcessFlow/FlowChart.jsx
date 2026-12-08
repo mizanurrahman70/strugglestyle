@@ -8,6 +8,7 @@ import { FlowLane } from './FlowLane';
 import { FlowLines } from './FlowLines';
 import { FlowNode } from './FlowNode';
 import { buildEdges } from './utils';
+import { pick } from '@/utils/pick';
 
 // Box of an element relative to the chart, as the legacy script measured it.
 const rel = (el, box) => {
@@ -24,7 +25,7 @@ const rel = (el, box) => {
 
 // The desktop flow chart: start, two team lanes with a handoff gate between them, then delivery.
 // Connectors are measured from the live layout, so they survive any resize.
-export function FlowChart({ intro, steps, current, classes: c, onSelect }) {
+export function FlowChart({ intro, steps, current, mode, onSelect }) {
   const flow = useRef(null);
   const [edges, setEdges] = useState([]);
 
@@ -51,42 +52,57 @@ export function FlowChart({ intro, steps, current, classes: c, onSelect }) {
   }, [measure]);
 
   const node = (i, area) => (
-    <FlowNode step={steps[i]} index={i} current={current} classes={c} onSelect={onSelect} area={area} />
+    <FlowNode step={steps[i]} index={i} current={current} mode={mode} onSelect={onSelect} area={area} />
   );
   return (
-    <div className={c.flow} id="po-flow" ref={flow} role="group" aria-label={intro.flowLabel}>
-      <FlowLines edges={edges} current={current} classes={c} />
-      {node(0, c.rootArea)}
+    <div
+      className={pick(mode, {
+        page: 'relative grid grid-cols-[minmax(0,1fr)_136px_minmax(0,1fr)] gap-y-14 [grid-template-areas:"root_root_root"_"l1_gate_l2"_"end_end_end"] gt-1100:h-full gt-1100:content-between desk-tall:gap-y-6 desk-taller:gap-y-14',
+        home: 'relative grid grid-cols-[minmax(0,1fr)_136px_minmax(0,1fr)] gap-y-14 [grid-template-areas:"root_root_root"_"l1_gate_l2"_"end_end_end"]',
+      })}
+      id="po-flow"
+      ref={flow}
+      role="group"
+      aria-label={intro.flowLabel}
+    >
+      <FlowLines edges={edges} current={current} mode={mode} />
+      {node(0, '[grid-area:root]')}
       <FlowLane
         id="po-l1"
-        area={c.laneArea[1]}
+        area={'[grid-area:l1]'}
         icon={PencilRulerIcon}
         title={intro.lanes[0].title}
         team={intro.lanes[0].team}
         steps={steps.slice(1, 4)}
         offset={1}
         current={current}
-        classes={c}
+        mode={mode}
         onSelect={onSelect}
       />
-      <div className={c.gate} id="po-gate" data-done={current >= 4 ? '' : undefined}>
-        <ShieldCheckIcon className={c.gateIcon} />
-        <b className={c.gateTitle}>{intro.gate.split(' ')[0]}</b>
+      <div
+        className={
+          'relative z-[2] w-24 self-center justify-self-center rounded-[14px] border-[1.5px] border-border bg-white px-2 py-[10px] text-center text-[11.5px] leading-[1.35] text-muted [grid-area:gate] [transition:border-color_.3s,color_.3s] data-[done]:border-green-600'
+        }
+        id="po-gate"
+        data-done={current >= 4 ? '' : undefined}
+      >
+        <ShieldCheckIcon className={'mx-auto mb-1 size-4 text-green-600'} />
+        <b className={'mb-[2px] block font-head text-[12px] font-medium text-green-800'}>{intro.gate.split(' ')[0]}</b>
         {intro.gate.split(' ').slice(1).join(' ')}
       </div>
       <FlowLane
         id="po-l2"
-        area={c.laneArea[2]}
+        area={'[grid-area:l2]'}
         icon={FactoryIcon}
         title={intro.lanes[1].title}
         team={intro.lanes[1].team}
         steps={steps.slice(4, 7)}
         offset={4}
         current={current}
-        classes={c}
+        mode={mode}
         onSelect={onSelect}
       />
-      {node(7, c.endArea)}
+      {node(7, '[grid-area:end]')}
     </div>
   );
 }

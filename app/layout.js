@@ -27,7 +27,7 @@ export default function RootLayout({ children }) {
         {/* The body/heading font's Latin file is needed on every page: fetch it before the CSS asks. */}
         <link rel="preload" href="/fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <SiteHeader />
         <RevealObserver />
         {children}

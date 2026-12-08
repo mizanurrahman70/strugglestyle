@@ -1,15 +1,19 @@
 import { LeafDecor } from './LeafDecor';
 import { StatItem } from './StatItem';
-import { proofClasses as c } from './classes';
 
 // The "100,000 pieces / 3+ markets / 40 people" band under the hero (also the #about anchor).
+// Proof band classes (legacy .proof, .leaf, .stats, .stat, .ico). `.stat span` in legacy also hits the
+// icon chip, so the chip keeps its 4px top margin (`mt-1`).
 export function ProofStats({ stats }) {
   return (
-    <section className={c.section} id="about">
+    <section
+      className="relative overflow-hidden bg-[linear-gradient(180deg,#F4EBD8_0%,var(--soft)_100%)] pt-16 pb-14"
+      id="about"
+    >
       <LeafDecor side="one" />
       <LeafDecor side="two" />
       <div className="wrap">
-        <div className={c.stats}>
+        <div className="relative grid grid-cols-3 lt-960:grid-cols-1 lt-960:gap-6">
           {stats.map((stat, i) => (
             <StatItem key={stat.id} stat={stat} index={i} />
           ))}

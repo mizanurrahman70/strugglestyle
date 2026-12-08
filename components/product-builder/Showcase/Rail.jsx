@@ -1,6 +1,5 @@
 import { cn } from '@/utils/cn';
 import { ViewToggle } from './ViewToggle';
-import { railClasses as c } from './classes';
 import { colourOf, fabricOf, swatchSmallUrl, worn } from '../utils';
 
 const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, 'aria-hidden': true };
@@ -12,21 +11,29 @@ export function Rail({ cat, sel, flyOpen, onToggle, views, view, onView }) {
   const garments = worn(cat, sel);
   const open = (key) => ({
     type: 'button',
-    className: c.option,
+    className:
+      'flex h-[58px] w-[60px] flex-col items-center justify-center gap-[6px] rounded-[12px] bg-white text-[9.5px] font-semibold tracking-[.02em] text-text shadow-[0_6px_16px_-8px_rgba(15,31,23,.4)] [outline:2px_solid_transparent] outline-offset-[3px] [transition:outline-color_.2s,transform_.3s_var(--ease)] hover:[transform:translateX(3px)] aria-expanded:[outline-color:var(--text)] focus-visible:[outline-color:var(--green-600)] [&_svg]:size-[22px] lt-760:h-12 lt-760:w-[38px] lt-760:[&>span:last-child]:hidden',
     'data-opt': key,
     'aria-expanded': flyOpen === key,
     'aria-controls': 'fly',
     onClick: () => onToggle(key),
   });
   return (
-    <div className={c.rail} role="group" aria-label="Options">
+    <div
+      className="absolute top-1/2 left-6 z-[4] flex [transform:translateY(-50%)] flex-col gap-[10px] lt-760:top-auto lt-760:right-3 lt-760:bottom-[70px] lt-760:left-auto lt-760:[transform:none] lt-760:flex-row lt-760:gap-[6px]"
+      role="group"
+      aria-label="Options"
+    >
       <ViewToggle views={views} view={view} onPick={onView} />
       <button {...open('colour')}>
-        <span className={c.dots}>
+        <span className="flex">
           {garments.map((g, i) => (
             <i
               key={g.id}
-              className={cn(c.dot, i > 0 && c.dotOverlap)}
+              className={cn(
+                'size-[18px] rounded-full shadow-[0_0_0_2px_#fff,inset_0_0_0_1px_rgba(0,0,0,.12)] [background:var(--c)_center/220%]',
+                i > 0 && '-ml-[6px]',
+              )}
               style={{ '--c': `url('${swatchSmallUrl(cat, fabric.id, colourOf(cat, sel, g.id))}')` }}
             />
           ))}
@@ -35,7 +42,7 @@ export function Rail({ cat, sel, flyOpen, onToggle, views, view, onView }) {
       </button>
       <button {...open('fabric')}>
         <span
-          className={c.texture}
+          className="size-[22px] rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,.12)] [background:var(--t)_center/cover]"
           style={{ '--t': `url('${swatchSmallUrl(cat, fabric.id, colourOf(cat, sel, garments[0].id))}')` }}
         />
         <span>Fabric</span>

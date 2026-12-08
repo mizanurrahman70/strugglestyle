@@ -1,12 +1,12 @@
 'use client';
 
 import { useLayoutEffect } from 'react';
-import { studioClasses as c } from './classes';
 import { flightFrames, swatchStyle } from './utils';
 
 // The studio's three animations, run with the Web Animations API on nodes React has rendered (legacy
 // used the same calls): the dye spreading over the big swatch, the old swatch lifting off like a page,
 // and a swatch arcing into its kit slot. Each is driven by state, so React stays the source of truth.
+// Pinked edge plus a soft sheen over the weave.
 export function useSwatchMotion({
   swatches,
   bigRef,
@@ -71,7 +71,8 @@ export function useSwatchMotion({
     const from = big.getBoundingClientRect();
     const to = slot.getBoundingClientRect();
     const el = document.createElement('span');
-    el.className = c.fly;
+    el.className =
+      "bg-(color:--c) bg-(image:--img) bg-cover bg-center block [clip-path:url(#pinked)] after:pointer-events-none after:absolute after:inset-0 after:content-[''] after:bg-[radial-gradient(120%_90%_at_15%_0%,rgba(255,255,255,.14),transparent_55%),linear-gradient(160deg,transparent_60%,rgba(0,0,0,.12))] pointer-events-none fixed z-[60]";
     const vars = swatchStyle(swatches[flight.swatch], flight.colour);
     Object.entries(vars).forEach(([name, value]) => el.style.setProperty(name, value));
     Object.assign(el.style, {

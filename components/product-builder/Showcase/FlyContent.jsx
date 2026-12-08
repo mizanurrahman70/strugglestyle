@@ -1,15 +1,22 @@
 import { GarmentSwatches } from '../GarmentSwatches';
 import { colourLabelOf, swatchSmallUrl, worn } from '../utils';
 import { usd } from '../pricing';
-import { flyClasses as c } from './classes';
 
 export const FLY_TITLES = { colour: 'Colour', fabric: 'Fabric', wash: 'Wash', size: 'Size type' };
 
 function Option({ checked, onPick, children, price }) {
   return (
-    <button type="button" className={c.option} role="radio" aria-checked={checked} onClick={onPick}>
+    <button
+      type="button"
+      className="flex w-full items-center gap-[10px] rounded-[11px] border border-line bg-white px-[10px] py-2 text-left [transition:border-color_.2s,box-shadow_.2s] hover:border-[#B9C2BD] aria-checked:border-text aria-checked:shadow-[inset_0_0_0_1px_var(--text)]"
+      role="radio"
+      aria-checked={checked}
+      onClick={onPick}
+    >
       {children}
-      {price && <em className={c.price}>{price}</em>}
+      {price && (
+        <em className="ml-auto text-[11.5px] font-semibold whitespace-nowrap text-muted not-italic">{price}</em>
+      )}
     </button>
   );
 }
@@ -18,12 +25,12 @@ function Option({ checked, onPick, children, price }) {
 export function FlyContent({ kind, cat, sel, actions }) {
   if (kind === 'colour') {
     return worn(cat, sel).map((garment) => (
-      <div key={garment.id} className={c.row}>
-        <span className={c.who}>
+      <div key={garment.id} className="flex items-center justify-between gap-[10px] px-[2px] py-[6px]">
+        <span className="text-[12px] font-semibold [&_small]:block [&_small]:font-normal [&_small]:text-muted">
           {garment.label}
           <small>{colourLabelOf(cat, sel, garment.id)}</small>
         </span>
-        <span className={c.swatches} role="radiogroup" aria-label={`${garment.label} colour`}>
+        <span className="flex gap-[2px]" role="radiogroup" aria-label={`${garment.label} colour`}>
           <GarmentSwatches cat={cat} sel={sel} garment={garment} onPick={actions.pickColour} />
         </span>
       </div>
@@ -32,10 +39,13 @@ export function FlyContent({ kind, cat, sel, actions }) {
   if (kind === 'fabric') {
     return cat.fabrics.map((f) => (
       <Option key={f.id} checked={f.id === sel.fabric} onPick={() => actions.pickFabric(f.id)}>
-        <span className={c.texture} style={{ '--t': `url('${swatchSmallUrl(cat, f.id, f.colours[0][0])}')` }} />
+        <span
+          className="size-[30px] flex-none rounded-[8px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)] [background:var(--t)_center/cover]"
+          style={{ '--t': `url('${swatchSmallUrl(cat, f.id, f.colours[0][0])}')` }}
+        />
         <span>
-          <b className={c.name}>{f.label}</b>
-          <small className={c.note}>{f.gsm}</small>
+          <b className="block text-[12.5px] font-semibold">{f.label}</b>
+          <small className="block text-[11px] text-muted">{f.gsm}</small>
         </span>
       </Option>
     ));
@@ -49,8 +59,8 @@ export function FlyContent({ kind, cat, sel, actions }) {
         price={cost ? `+${usd.format(cost)}` : 'Free'}
       >
         <span>
-          <b className={c.name}>{label}</b>
-          <small className={c.note}>{note}</small>
+          <b className="block text-[12.5px] font-semibold">{label}</b>
+          <small className="block text-[11px] text-muted">{note}</small>
         </span>
       </Option>
     ));
@@ -63,8 +73,8 @@ export function FlyContent({ kind, cat, sel, actions }) {
       price={extra ? `+${Math.round(extra * 100)}% fabric` : 'Base'}
     >
       <span>
-        <b className={c.name}>{label}</b>
-        <small className={c.note}>{run}</small>
+        <b className="block text-[12.5px] font-semibold">{label}</b>
+        <small className="block text-[11px] text-muted">{run}</small>
       </span>
     </Option>
   ));

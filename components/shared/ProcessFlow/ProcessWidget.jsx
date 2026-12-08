@@ -6,18 +6,15 @@ import { ChipRail } from './ChipRail';
 import { FlowChart } from './FlowChart';
 import { StepNav } from './StepNav';
 import { StepPanel } from './StepPanel';
-import { detailClasses } from './detailClasses';
-import { processClasses } from './classes';
 import { centreScroll, clamp } from './utils';
+import { pick } from '@/utils/pick';
 
 // The interactive process: flow chart (desktop) and chip rail (phones) both drive one detail card.
 export function ProcessWidget({ intro, steps, mode }) {
-  const c = { ...processClasses(mode), ...detailClasses(mode) };
   const reduced = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [entering, setEntering] = useState(false);
   const rail = useRef(null);
-  const motion = mode === 'page' ? 'full' : 'full';
 
   const go = (i, focus = false) => {
     const next = clamp(i, steps.length);
@@ -38,13 +35,30 @@ export function ProcessWidget({ intro, steps, mode }) {
   }, [current, reduced]);
 
   return (
-    <div className={c.layout}>
-      <div className={c.flowWrap}>
-        <FlowChart intro={intro} steps={steps} current={current} classes={c} onSelect={go} />
+    <div
+      className={pick(mode, {
+        page: 'grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start gap-12 lt-1100:grid-cols-[minmax(0,1fr)] lt-1100:gap-10 gt-1100:items-stretch desk-tall:min-h-0 desk-tall:flex-1 desk-tall:grid-rows-[minmax(0,1fr)] desk-tall:items-stretch desk-tall:gap-7',
+        home: 'grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start gap-12 lt-1100:grid-cols-[minmax(0,1fr)] lt-1100:gap-10',
+      })}
+    >
+      <div
+        className={pick(mode, {
+          page: 'rv lt-760:hidden gt-1100:flex desk-tall:h-full desk-tall:min-h-0 desk-tall:overflow-auto',
+          home: 'rv lt-760:hidden',
+        })}
+      >
+        <FlowChart intro={intro} steps={steps} current={current} mode={mode} onSelect={go} />
       </div>
-      <div className={c.side}>
-        <ChipRail intro={intro} steps={steps} current={current} classes={c} onSelect={go} railRef={rail} />
-        <div className={`rv ${c.stage}`}>
+      <div
+        className={pick(mode, {
+          page: 'sticky top-[108px] lt-1100:static desk-tall:flex desk-tall:min-h-0 desk-taller:block desk-taller:self-start',
+          home: 'sticky top-[108px] lt-1100:static',
+        })}
+      >
+        <ChipRail intro={intro} steps={steps} current={current} mode={mode} onSelect={go} railRef={rail} />
+        <div
+          className={`rv ${pick(mode, { page: 'relative overflow-hidden rounded-big border border-border bg-soft desk-tall:flex desk-tall:min-h-0 desk-tall:flex-1 desk-tall:flex-col desk-taller:block desk-taller:flex-none', home: 'relative overflow-hidden rounded-big border border-border bg-soft' })}`}
+        >
           {steps.map((step, i) => (
             <StepPanel
               key={step.id}
@@ -53,10 +67,10 @@ export function ProcessWidget({ intro, steps, mode }) {
               count={steps.length}
               active={i === current}
               entering={entering && !reduced}
-              classes={c}
+              mode={mode}
             />
           ))}
-          <StepNav intro={intro} current={current} count={steps.length} classes={c} onGo={go} motion={motion} />
+          <StepNav intro={intro} current={current} count={steps.length} mode={mode} onGo={go} />
         </div>
       </div>
     </div>

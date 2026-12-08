@@ -6,7 +6,6 @@ import { ArrowRightIcon } from '@/components/ui/icons/ArrowRightIcon';
 import { cn } from '@/utils/cn';
 import { FactoryPanel } from './FactoryPanel';
 import { SliderDots } from './SliderDots';
-import { glanceClasses as c } from './classes';
 import { keyStep } from './utils';
 import { useFactorySlider } from './useFactorySlider';
 import { useStageHeight } from './useStageHeight';
@@ -28,11 +27,26 @@ export function FactorySlider({ factories, label }) {
   };
 
   return (
-    <div className={c.stage} aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
-      <button type="button" className={cn(c.arrow, c.prev)} aria-label="Previous factory" onClick={() => go(cur - 1)}>
+    <div
+      className={
+        "grid grid-cols-[48px_minmax(0,1fr)_48px] gap-x-7 [grid-template-areas:'prev_slides_next'_'._dots_.'] phone:gap-x-3 phone:[grid-template-areas:'slides_slides_slides'_'prev_dots_next']"
+      }
+      aria-roledescription="carousel"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+    >
+      <button
+        type="button"
+        className={cn(
+          'grid size-12 place-items-center self-center rounded-full border-0 bg-green-100 text-green-800 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 phone:mt-8 [&_svg]:size-5',
+          '[grid-area:prev]',
+        )}
+        aria-label="Previous factory"
+        onClick={() => go(cur - 1)}
+      >
         <ArrowLeftIcon {...iconProps} />
       </button>
-      <div className={c.slides} ref={slidesRef} aria-live="polite">
+      <div className="rv [grid-area:slides]" ref={slidesRef} aria-live="polite">
         {factories.map((f, i) => (
           <FactoryPanel
             key={f.id}
@@ -45,7 +59,15 @@ export function FactorySlider({ factories, label }) {
           />
         ))}
       </div>
-      <button type="button" className={cn(c.arrow, c.next)} aria-label="Next factory" onClick={() => go(cur + 1)}>
+      <button
+        type="button"
+        className={cn(
+          'grid size-12 place-items-center self-center rounded-full border-0 bg-green-100 text-green-800 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 phone:mt-8 [&_svg]:size-5',
+          '[grid-area:next]',
+        )}
+        aria-label="Next factory"
+        onClick={() => go(cur + 1)}
+      >
         <ArrowRightIcon {...iconProps} />
       </button>
       <SliderDots factories={factories} current={cur} onSelect={go} />

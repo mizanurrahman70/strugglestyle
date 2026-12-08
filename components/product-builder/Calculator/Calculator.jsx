@@ -2,27 +2,33 @@ import { CalcForm } from './CalcForm';
 import { LineItems } from './LineItems';
 import { OrderNow } from './OrderNow';
 import { PriceSummary } from './PriceSummary';
-import { calcClasses as c } from './classes';
 import { useCalculator } from './useCalculator';
 
 // "Your order": the indicative price calculator in the panel. GSM, MOQ and CM follow the look until the buyer
 // types their own; the hints only speak up when something needs fixing.
+// Calculator classes (legacy woven.html: .order, .fields, .field, .sum, .breakdown, .lines).
 export function Calculator({ cat, state, actions }) {
   const { checks, price, quoteHref, lead, unitSuffix, shipping } = useCalculator(cat, state);
   return (
-    <section className={c.root} id="price" aria-labelledby="orderTitle">
-      <div className={c.head}>
-        <h2 id="orderTitle" className={c.title}>
+    <section
+      className="mt-[30px] rounded-[20px] border border-line bg-[linear-gradient(180deg,#FBFCFA,#F4F7F5)] p-5 shadow-[0_1px_2px_rgba(15,31,23,.04),0_18px_40px_-28px_rgba(15,31,23,.35)] lt-760:p-4"
+      id="price"
+      aria-labelledby="orderTitle"
+    >
+      <div className="mb-[14px] flex items-baseline justify-between gap-3 lt-760:flex-col lt-760:gap-1">
+        <h2 id="orderTitle" className="font-head text-[16px] leading-[1.2] font-semibold">
           Your order
         </h2>
-        <span className={c.lead}>{lead}</span>
+        <span className="text-right text-[11.5px] text-muted lt-760:text-left">{lead}</span>
       </div>
       <CalcForm inputs={state.inputs} checks={checks} shipping={shipping} onInput={actions.setInput} />
-      {checks.tier && <div className={c.tier}>{checks.tier}</div>}
+      {checks.tier && <div className="mt-[10px] text-[12px] text-green-700">{checks.tier}</div>}
       <PriceSummary price={price} unitSuffix={unitSuffix} />
       <LineItems lines={price ? price.lines : []} />
       <OrderNow href={quoteHref} />
-      <p className={c.note}>Indicative FOB estimate · sample rates, final price confirmed with your order</p>
+      <p className="mt-[10px] text-center text-[11px] text-muted">
+        Indicative FOB estimate · sample rates, final price confirmed with your order
+      </p>
     </section>
   );
 }

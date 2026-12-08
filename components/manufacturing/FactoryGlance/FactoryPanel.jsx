@@ -1,6 +1,5 @@
 import { FactoryCard } from './FactoryCard';
 import { SpecGrid } from './SpecGrid';
-import { glanceClasses as c } from './classes';
 import { cn } from '@/utils/cn';
 import { SLIDE_SHIFT } from './utils';
 
@@ -10,7 +9,11 @@ export function FactoryPanel({ factory, index, count, hidden, phase, dir }) {
   const dx = phase === 'leaving' ? -dir * SLIDE_SHIFT : dir * SLIDE_SHIFT;
   return (
     <article
-      className={cn(c.panel, phase === 'leaving' && c.panelLeaving, phase === 'entering' && c.panelEnter)}
+      className={cn(
+        'grid grid-cols-[minmax(0,.9fr)_minmax(0,1.3fr)] items-start gap-14 [transition:opacity_.25s_ease,transform_.25s_ease] lt-1100:grid-cols-[1fr] lt-1100:gap-8 [&[hidden]]:hidden',
+        phase === 'leaving' && '[transform:translateX(var(--dx,0px))] opacity-0',
+        phase === 'entering' && '[animation:glIn_.5s_var(--ease)]',
+      )}
       style={phase ? { '--dx': `${dx}px` } : undefined}
       role="group"
       aria-roledescription="slide"
