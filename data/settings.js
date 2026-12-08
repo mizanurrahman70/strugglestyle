@@ -97,6 +97,21 @@ export const pageSeo = {
     description:
       'Build a woven look: shirts, blazers, dresses, trousers and skirts in cotton poplin or satin charmeuse, made to order by Struggle Style.',
   },
+  productLingerie: {
+    title: 'Lingerie | Struggle Style',
+    description:
+      'Build a woven look: shirts, blazers, dresses, trousers and skirts in cotton poplin or satin charmeuse, made to order by Struggle Style.',
+  },
+  productSweater: {
+    title: 'Sweater | Struggle Style',
+    description:
+      'Build a woven look: shirts, blazers, dresses, trousers and skirts in cotton poplin or satin charmeuse, made to order by Struggle Style.',
+  },
+  productKnit: {
+    title: 'Knit | Struggle Style',
+    description:
+      'Build a woven look: shirts, blazers, dresses, trousers and skirts in cotton poplin or satin charmeuse, made to order by Struggle Style.',
+  },
   productWoven: {
     title: 'Woven | Struggle Style',
     description:

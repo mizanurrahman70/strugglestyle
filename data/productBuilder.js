@@ -190,7 +190,43 @@ const denimStyles = [
   { id: 'skirt', label: 'Vest & maxi skirt', thumb: 'products/denim/skirt/half.webp', top: 'shirt', bottom: 'skirt' },
 ];
 
+// Sub-collections for the other pages: each tab puts a different top and bottom on the avatar. Thumbs reuse the
+// woven look renders until each collection has its own photography.
+const thumb = (first, second) => `products/woven/looks/${first}-${second}-ss-w06-white.webp`;
+const sub = (id, label, top, bottom) => ({
+  id,
+  label,
+  thumb: thumb(top ?? 'none', bottom ?? 'none'),
+  top,
+  bottom,
+});
+const wovenStyles = [
+  sub('shirt-trouser', 'Shirt & trousers', 'shirt', 'pants'),
+  sub('blazer-trouser', 'Blazer & trousers', 'blazer', 'pants'),
+  sub('shirt-skirt', 'Shirt & skirt', 'shirt', 'skirt'),
+  sub('blazer-skirt', 'Blazer & skirt', 'blazer', 'skirt'),
+];
+const lingerieStyles = [
+  sub('top-set', 'Shirt set', 'shirt', null),
+  sub('lounge', 'Lounge trousers', null, 'pants'),
+  sub('slip', 'Slip skirt', null, 'skirt'),
+];
+const sweaterStyles = [
+  sub('classic', 'Classic layers', 'blazer', null),
+  sub('cosy', 'Cosy & trousers', 'shirt', 'pants'),
+  sub('winter-skirt', 'Winter skirt', 'shirt', 'skirt'),
+];
+const knitStyles = [
+  sub('everyday', 'Everyday knit', 'shirt', null),
+  sub('knit-trouser', 'Knit & trousers', 'shirt', 'pants'),
+  sub('knit-skirt', 'Knit & skirt', 'blazer', 'skirt'),
+];
+
 export const productBuilders = {
-  woven: { slug: 'woven', name: 'Woven', category: 'Woven', seoKey: 'productWoven', styles: null, ...woven },
+  woven: { slug: 'woven', name: 'Woven', category: 'Woven', seoKey: 'productWoven', styles: wovenStyles, ...woven },
   denim: { slug: 'denim', name: 'Denim', category: 'Denim', seoKey: 'productDenim', styles: denimStyles, ...woven },
+  // Every other category card opens the same builder, under its own name.
+  lingerie: { slug: 'lingerie', name: 'Lingerie', category: 'Lingerie', seoKey: 'productLingerie', styles: lingerieStyles, ...woven },
+  sweater: { slug: 'sweater', name: 'Sweater', category: 'Sweater', seoKey: 'productSweater', styles: sweaterStyles, ...woven },
+  knit: { slug: 'knit', name: 'Knit', category: 'Knit', seoKey: 'productKnit', styles: knitStyles, ...woven },
 };

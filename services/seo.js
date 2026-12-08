@@ -12,6 +12,6 @@ export async function buildMetadata(key, overrides = {}) {
 // Viewport + theme colour: the product pages (green palette) use the green browser chrome colour.
 export async function buildViewport(key) {
   const { seo } = await getSiteSettings();
-  const product = key === 'productDenim' || key === 'productWoven';
+  const product = typeof key === 'string' && key.startsWith('product');
   return { width: 'device-width', initialScale: 1, themeColor: product ? seo.productThemeColor : seo.themeColor };
 }
