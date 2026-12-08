@@ -1,6 +1,6 @@
 import { CameraIcon } from '@/components/ui/icons/CameraIcon';
 import { ShieldCheckIcon } from '@/components/ui/icons/ShieldCheckIcon';
-import { Img } from '@/components/ui/Img';
+import { Photo } from '@/components/ui/Photo';
 import { cn } from '@/utils/cn';
 import { pick } from '@/utils/pick';
 
@@ -30,7 +30,12 @@ export function StepPanel({ step, index, count, active, entering, mode }) {
           home: "po-media relative m-0 h-80 overflow-hidden bg-green-900 after:absolute after:inset-0 after:bg-[linear-gradient(0deg,rgba(30,25,21,.6)_0%,transparent_45%)] after:content-[''] lt-760:h-[220px] gt-1100:aspect-[2/1] gt-1100:h-auto",
         })}
       >
-        <Img src={step.image.url} alt={step.image.alt} className={'absolute inset-0 size-full object-cover'} />
+        <Photo
+          src={step.image.url}
+          alt={step.image.alt}
+          sizes="(max-width: 1100px) 100vw, 560px"
+          className="absolute inset-0 size-full object-cover"
+        />
         <span
           className={
             'absolute top-[14px] right-5 z-[2] hidden font-head text-[72px] leading-none font-bold tracking-[-.05em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,.6)] lt-760:top-3 lt-760:right-4 lt-760:text-[52px]'

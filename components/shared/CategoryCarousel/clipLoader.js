@@ -39,7 +39,13 @@ export function attachClipLoader(card, video) {
   const media = card.querySelector('.media');
   if (!media) return () => {};
   const photo = media.querySelector('img');
-  if (photo && !video.poster) video.poster = photo.currentSrc || photo.src;
+  // The poster is the size the browser picked for the photo (currentSrc). Not `src`: next/image puts
+  // its largest variant there, so a photo that is still loading waits for its own pick instead.
+  const setPoster = () => {
+    if (!video.poster && photo.currentSrc) video.poster = photo.currentSrc;
+  };
+  if (photo && photo.currentSrc) setPoster();
+  else photo?.addEventListener('load', setPoster, { once: true });
 
   const box = document.createElement('span');
   box.className = 'clip-load';
@@ -59,6 +65,7 @@ export function attachClipLoader(card, video) {
 
   return () => {
     clearTimeout(timer);
+    photo?.removeEventListener('load', setPoster);
     box.remove();
     card.classList.remove('clip-wait');
   };

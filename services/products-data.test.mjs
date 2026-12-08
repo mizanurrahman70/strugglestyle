@@ -29,7 +29,7 @@ test('woven catalogue deep-equals legacy WOVEN (paths rewritten for the new rout
   legacy.related = legacy.related.map((r) => ({ ...r, photo: route(r.photo), alt: route(r.alt), href: route(r.href) }));
   const { slug, name, category, seoKey, styles, ...ours } = await getProductBuilder('woven');
   assert.deepEqual(JSON.parse(JSON.stringify(ours)), legacy);
-  assert.equal(styles, null);
+  for (const st of styles) assert.ok(publicFile(st.thumb), st.thumb); // sub-collections added after the legacy copy
   assert.deepEqual([slug, name, category, seoKey], ['woven', 'Woven', 'Woven', 'productWoven']);
 });
 
@@ -43,7 +43,7 @@ test('denim page: same catalogue (legacy copy) plus its style bar', async () => 
     evalLiteral(denimLegacy, 'STYLES').map(({ id, label, top, bottom }) => ({ id, label, top, bottom })),
   );
   for (const s of denim.styles) assert.ok(publicFile(s.thumb), s.thumb);
-  assert.equal(await getProductBuilder('sweater'), null);
+  assert.equal(await getProductBuilder('no-such-page'), null);
 });
 
 test('every look render the builder can request exists', async () => {

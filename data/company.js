@@ -53,7 +53,7 @@ export const journey = {
   media: {
     href: '/manufacturing',
     ariaLabel: 'See how we manufacture',
-    image: { url: 'images/heros/finished-garments.jpg', alt: 'Finished garments ready for buyers' },
+    image: { url: 'images/heros/finished-garments.webp', alt: 'Finished garments ready for buyers' },
     tagline: 'Dhaka · Hong Kong · New York',
     badge: { title: 'See our manufacturing', text: 'From raw material to your door' },
   },

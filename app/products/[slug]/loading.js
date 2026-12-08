@@ -1,4 +1,6 @@
-// The product pages have no route skeleton (legacy), so this stops them inheriting the Products one.
+import { ProductSkeleton } from '@/components/loading/ProductSkeleton';
+
+// Skeleton shown while this route loads during client navigation.
 export default function Loading() {
-  return null;
+  return <ProductSkeleton />;
 }

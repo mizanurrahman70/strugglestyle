@@ -60,7 +60,7 @@ export function HeroSlideshow({ slides }) {
       onBlur={() => setHeld(false)}
     >
       {slides.map((s, i) => (
-        <HeroSlide key={s.id} slide={s} active={i === current} first={i === 0} />
+        <HeroSlide key={s.id} slide={s} active={i === current} first={i === 0} load={i === 0 || started} />
       ))}
       <div
         className="group/content relative z-[2] flex min-h-[max(620px,100svh)] flex-col items-center justify-center px-[var(--edge)] pt-24 pb-24 text-center lt-960:pt-[84px] phone:min-h-[100svh] phone:px-4 phone:pt-[100px] phone:pb-[112px]"

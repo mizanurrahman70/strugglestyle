@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRightIcon } from '@/components/ui/icons/ArrowRightIcon';
-import { Img } from '@/components/ui/Img';
+import { Photo } from '@/components/ui/Photo';
 import { mediaUrl } from '@/utils/media';
 
 // One category card: photo, name, summary and an arrow. Its clip (data-clip) is attached by the
@@ -23,8 +23,9 @@ export function CategoryCard({ category, hidden = false }) {
           "media relative h-[calc(var(--cw)*1.3)] overflow-hidden rounded-std bg-soft [transition:height_.55s_var(--ease)] group-[.active]/cat:h-[calc(var(--cw)*1.66)] after:absolute after:inset-0 after:bg-[rgba(30,25,21,0)] after:content-[''] after:[transition:background_.5s] group-hover/cat:after:bg-[rgba(30,25,21,.12)] group-[.playing]/cat:after:bg-transparent!"
         }
       >
-        <Img
+        <Photo
           media={image}
+          sizes="(min-width: 860px) 20vw, (min-width: 520px) 34vw, 100vw"
           className="absolute inset-0 size-full object-cover [object-position:center_top] [-webkit-user-drag:none] [transition:transform_1.2s_var(--ease)] group-[.active]/cat:[transform:scale(1.04)]"
           draggable={false}
         />

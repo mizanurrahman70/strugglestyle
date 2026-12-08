@@ -1,7 +1,7 @@
 import { cn } from '@/utils/cn';
 import { DocumentIcon } from '@/components/ui/icons/DocumentIcon';
 import { ShipIcon } from '@/components/ui/icons/ShipIcon';
-import { Img } from '@/components/ui/Img';
+import { Photo } from '@/components/ui/Photo';
 import { pick } from '@/utils/pick';
 
 // One box of the flow chart: a stage photo (or an icon tile for the first and last), its number,
@@ -42,9 +42,11 @@ export function FlowNode({ step, index, current, mode, onSelect, area }) {
           <Icon />
         </i>
       ) : (
-        <Img
+        <Photo
           src={node.image}
           alt=""
+          width={52}
+          height={52}
           className={pick(mode, {
             page: 'size-[52px] rounded-[11px] object-cover desk-tall:size-10 desk-taller:size-[52px]',
             home: 'size-[52px] rounded-[11px] object-cover',
