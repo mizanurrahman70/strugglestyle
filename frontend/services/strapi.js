@@ -5,18 +5,32 @@ const REVALIDATE_SECONDS = 300;
 
 export const strapiUrl = () => (process.env.STRAPI_URL || '').replace(/\/+$/, '');
 
-// GET `${STRAPI_URL}/api${path}` with the bearer token. Throws on non-2xx. Next only stores
-// 200 responses in the fetch data cache (patch-fetch.js), so an error never replaces cached content.
+// Last good response per URL. Next's data cache does not help when a revalidation refetch fails (the
+// page then regenerates from whatever the service returns), so a failure serves this copy instead.
+// The local data is used only when there is no good response yet (first build, or a cold server).
+const lastGood = new Map();
+
+// GET `${STRAPI_URL}/api${path}` with the bearer token. Throws on non-2xx when there is no earlier good
+// response. Next stores only 200 responses in its fetch data cache (patch-fetch.js), so errors are never cached.
 export async function fetchStrapi(path, { tags = [] } = {}) {
   const base = strapiUrl();
   if (!base) throw new Error('STRAPI_URL is not set');
   const token = process.env.STRAPI_API_TOKEN;
-  const res = await fetch(`${base}/api${path}`, {
-    headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-    next: { tags, revalidate: REVALIDATE_SECONDS },
-  });
-  if (!res.ok) throw new Error(`${path} responded ${res.status}`);
-  return res.json();
+  const url = `${base}/api${path}`;
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      next: { tags, revalidate: REVALIDATE_SECONDS },
+    });
+    if (!res.ok) throw new Error(`${path} responded ${res.status}`);
+    const json = await res.json();
+    lastGood.set(url, json);
+    return json;
+  } catch (error) {
+    if (!lastGood.has(url)) throw error;
+    console.error(`[cms] request failed, serving the last good response: ${error?.message ?? error}`);
+    return lastGood.get(url);
+  }
 }
 
 // Runs the CMS path; falls back to local data when STRAPI_URL is unset or the CMS call fails.

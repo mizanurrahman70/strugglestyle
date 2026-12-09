@@ -22,7 +22,7 @@ async function syncRevalidateWebhook(strapi, env = process.env) {
     events: EVENTS,
     isEnabled: true,
   };
-  const store = strapi.webhookStore;
+  const store = strapi.get('webhookStore');
   const existing = (await store.findWebhooks()).find((w) => w.name === NAME);
   if (!existing) {
     strapi.log.info(`Revalidate webhook created for ${data.url}`);

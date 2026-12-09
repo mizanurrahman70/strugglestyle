@@ -33,3 +33,14 @@ After the service swaps (group 7), `npm test` without `STRAPI_URL` must still sh
 - The seven single types live in `backend/src/api/{site-setting,home-page,manufacturing-page,sustainability-page,about-page,news-page,quote-page}`. A new component `manufacturing.factory-figures` (name, kind, figures) holds the per-factory counting numbers.
 - The sync removes duplicate permission rows before diffing. A first start on one database produced doubled rows once (cause not found); the diff alone would never remove them.
 - Product Categories and Markets were empty when the Editor test ran (the seed is group 5), so the "cannot change slug / code" locks were checked in the stored permission fields, not by saving a real entry.
+
+## Groups 6 to 9: site client, swaps, webhook, end-to-end (recorded 2026-12-09)
+
+- **Stale on error (found in 9.2).** With Strapi stopped and a tag revalidated, the page regenerated from the local data and lost the edited hero text. Task 6.2's assumption (a failed refetch keeps the old data-cache entry) was wrong. `fetchStrapi` now keeps the last good response per URL in memory and serves it on failure (design D6 updated). Re-run with Strapi stopped: hero, article and footer stayed.
+- **Webhook store (found in 8.2).** `strapi.webhookStore` does not exist in Strapi 5; the store is `strapi.get('webhookStore')`. The first version crashed bootstrap when `SITE_URL` and the secret were set.
+- **Media alt text belongs to the file.** One image used in two places keeps one alt. The seed uploader now fills an empty alt from the first non-empty use (`updateAlt`), and existing files were backfilled. If the same image needs different alt text in two places, that is not possible without a per-use field.
+- **CMS build versus local build (9.1).** `legacy/` is gone, so `npm run parity` cannot run. Instead the production HTML of 10 routes was compared between a CMS build and a local-data build. After removing build hashes, image URLs, alt text and image sizes, `/`, `/products`, `/products/denim`, `/about`, `/news`, `/sustainability` and `/news/<slug>` are identical (`/products` and `/products/denim` also had no alt or size differences). The rest were React ids (`gl-p1`) and streamed-metadata markers on `/quote`. Image `width` and `height` are now present because Strapi knows them.
+- **Dev token.** A `Website (dev)` Custom token (31 permissions: find and findOne from the matrix) was created for local testing and its value is in `frontend/.env.local` (git-ignored). Create the real `Website` token per `backend/README.md` for other environments.
+- `STRAPI_API_TOKEN` does not appear in `.next/static` (name or value) or in the rendered HTML.
+- The 9.2 edits (article publish, hero text) were made through the Document Service, not logged in as the Editor user, and the webhook call to the test server was sent by hand. Both were reverted afterwards.
+

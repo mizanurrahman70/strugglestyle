@@ -14,7 +14,7 @@
     "upgrade": "npx @strapi/upgrade latest",
     "upgrade:dry": "npx @strapi/upgrade latest --dry",
     "seed": "node --conditions=react-server scripts/seed.js",
-    "test": "node --test src/permissions/ src/webhooks/"
+    "test": "node --conditions=react-server --test src/permissions/ src/webhooks/ scripts/seed/"
   },
   "dependencies": {
     "@strapi/database": "5.65.0",

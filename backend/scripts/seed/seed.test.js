@@ -50,6 +50,24 @@ test('5.2 a missing path is reported and skipped', async () => {
   assert.match(logs[0], /missing file/);
 });
 
+test('an image used twice gets the first non-empty alt text', async () => {
+  const updates = [];
+  const lib = new Map();
+  const u = createUploader({
+    publicDir: '/pub',
+    findByName: async (n) => lib.get(n) ?? null,
+    upload: async (f) => (lib.set(f.name, { id: 5, alternativeText: f.alternativeText }), { id: 5 }),
+    updateAlt: async (id, alt) => updates.push([id, alt]),
+    exists: () => true,
+    stat: () => ({ size: 1 }),
+    log: () => {},
+  });
+  await u.get('images/a.jpg', '');
+  await u.get('images/a.jpg', 'A described photo');
+  await u.get('images/a.jpg', 'Another alt');
+  assert.deepEqual(updates, [[5, 'A described photo']]);
+});
+
 test('resolve swaps markers for ids and drops what cannot be resolved', async () => {
   const ctx = {
     getMedia: async (src) => (src === 'ok.png' ? 7 : null),

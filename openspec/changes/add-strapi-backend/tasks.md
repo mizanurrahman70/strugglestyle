@@ -73,12 +73,12 @@
 ## 8. Publishing and revalidation
 
 - [x] 8.1 Add `frontend/app/api/revalidate/route.js` (POST, constant-time secret check, maps the webhook `model` to tags, calls `revalidateTag(tag, 'max')`) (design D7). Verify with route tests: no or wrong secret returns 401 and nothing is revalidated; a valid `article` event revalidates the `articles` tag.
-- [ ] 8.2 Register the Strapi webhook in the backend bootstrap from `SITE_URL` and `STRAPI_REVALIDATE_SECRET` (events: publish, unpublish, delete, media update). Verify that it appears under Settings → Webhooks and that "Trigger" returns 200.
+- [x] 8.2 Register the Strapi webhook in the backend bootstrap from `SITE_URL` and `STRAPI_REVALIDATE_SECRET` (events: publish, unpublish, delete, media update). Verify that it appears under Settings → Webhooks and that "Trigger" returns 200.
 
 ## 9. End-to-end check
 
-- [ ] 9.1 With a freshly seeded CMS and `STRAPI_URL` set, build and start the site from `frontend/` (`next build && next start`). Verify that every in-scope page matches the local-data build (`npm run parity`), and that `grep -r STRAPI_API_TOKEN .next/static` finds nothing.
-- [ ] 9.2 As the Editor user, publish a new article and change the Home hero text. Verify that both appear on the running production site within one minute without a rebuild. Then stop Strapi and confirm the pages keep serving the last content.
+- [x] 9.1 With a freshly seeded CMS and `STRAPI_URL` set, build and start the site from `frontend/` (`next build && next start`). Verify that every in-scope page matches the local-data build (`npm run parity`), and that `grep -r STRAPI_API_TOKEN .next/static` finds nothing.
+- [x] 9.2 As the Editor user, publish a new article and change the Home hero text. Verify that both appear on the running production site within one minute without a rebuild. Then stop Strapi and confirm the pages keep serving the last content.
 
 ## Workflow follow-up
 

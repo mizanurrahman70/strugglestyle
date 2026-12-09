@@ -45,6 +45,7 @@ async function main() {
       });
       return f;
     },
+    updateAlt: (id, alternativeText) => strapi.db.query('plugin::upload.file').update({ where: { id }, data: { alternativeText } }),
     log: (m) => console.warn(m),
   });
 

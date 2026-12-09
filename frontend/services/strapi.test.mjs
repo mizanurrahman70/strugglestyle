@@ -61,3 +61,15 @@ test('query builds Strapi nested populate, filters and sort', () => {
   assert.equal(query({ filters: { slug: { $eq: 'a b' } } }), 'filters[slug][%24eq]=a%20b');
   assert.equal(path('articles', { sort: 'date:desc' }, { collection: true }), '/articles?pagination[pageSize]=200&sort=date%3Adesc');
 });
+
+test('a failure after a good response serves that response; a path never fetched still throws', async () => {
+  process.env.STRAPI_URL = 'http://cms.test';
+  globalThis.fetch = async () => Response.json({ data: 'good' });
+  assert.deepEqual(await fetchStrapi('/stale-check'), { data: 'good' });
+  globalThis.fetch = async () => { throw new Error('connect refused'); };
+  assert.deepEqual(await fetchStrapi('/stale-check'), { data: 'good' });
+  assert.match(logs.at(-1), /last good response/);
+  globalThis.fetch = async () => new Response('x', { status: 500 });
+  assert.deepEqual(await fetchStrapi('/stale-check'), { data: 'good' });
+  await assert.rejects(() => fetchStrapi('/never-fetched'), /500/);
+});

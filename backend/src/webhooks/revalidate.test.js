@@ -5,15 +5,12 @@ const { syncRevalidateWebhook, EVENTS } = require('./revalidate');
 
 const fake = (rows = []) => {
   const calls = [];
-  return {
-    calls,
-    log: { info: () => {} },
-    webhookStore: {
-      findWebhooks: async () => rows,
-      createWebhook: async (d) => (calls.push(['create', d]), { id: '1', ...d }),
-      updateWebhook: async (id, d) => (calls.push(['update', id, d]), { id, ...d }),
-    },
+  const store = {
+    findWebhooks: async () => rows,
+    createWebhook: async (d) => (calls.push(['create', d]), { id: '1', ...d }),
+    updateWebhook: async (id, d) => (calls.push(['update', id, d]), { id, ...d }),
   };
+  return { calls, log: { info: () => {} }, get: (name) => (name === 'webhookStore' ? store : undefined) };
 };
 const env = { SITE_URL: 'http://site.test/', STRAPI_REVALIDATE_SECRET: 's' };
 
