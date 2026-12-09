@@ -1,4 +1,4 @@
-import { lines, link, one } from './util.js';
+import { lines, link, one } from '../cms/normalize.js';
 
 export function normalizeQuotePage(res) {
   const q = one(res);

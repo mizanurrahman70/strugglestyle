@@ -1,4 +1,4 @@
-import { cta, intro, media, one } from './util.js';
+import { cta, intro, media, one } from '../cms/normalize.js';
 
 // Sustainability Page -> { intro, sections, cta }. Section keys, anchors and the soft/flip flags are
 // presentation, so they come from code (`local.sustainabilitySections`, matched by position).

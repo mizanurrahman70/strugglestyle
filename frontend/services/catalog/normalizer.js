@@ -1,4 +1,4 @@
-import { byOrder, lines, media, rows } from './util.js';
+import { byOrder, lines, media, rows } from '../cms/normalize.js';
 
 const pairs = (flags) => lines(flags);
 

@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { fetchStrapi, fromCms, query, path } from './strapi.js';
-import { toMedia } from '../utils/media.js';
+import { toMedia } from '../../utils/media.js';
 
 const realFetch = globalThis.fetch;
 const realError = console.error;

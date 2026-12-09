@@ -1,4 +1,4 @@
-import { media, one, rows } from './util.js';
+import { media, one, rows } from '../cms/normalize.js';
 
 // Strapi's Blocks validator wants type:'text' on text nodes; the site's local shape omits it.
 const blocks = (body) =>

@@ -1,4 +1,4 @@
-import { link, lines, media, seo, rows, one } from './util.js';
+import { link, lines, media, seo, rows, one } from '../cms/normalize.js';
 
 const digits = (s) => String(s ?? '').replace(/\D/g, '');
 

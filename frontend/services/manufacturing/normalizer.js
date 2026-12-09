@@ -1,4 +1,4 @@
-import { byOrder, cta, intro, lines, media, one, rows } from './util.js';
+import { byOrder, cta, intro, lines, media, one, rows } from '../cms/normalize.js';
 
 const PHASE = { preProduction: 1, production: 2, delivery: 3 };
 const SIZE = { extraWide: 'xw', wide: 'w' };

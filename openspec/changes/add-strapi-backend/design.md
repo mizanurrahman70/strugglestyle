@@ -114,10 +114,10 @@ Content types are authored as schema files in `backend/src/api/*/content-types/*
 - Mapping from the data files' shapes to the CMS shapes lives in `backend/scripts/seed/mappers/*.js`, one file per data file. This is the inverse of the site's normalizers. A round-trip test (map, then normalize, then deep-equal the original) protects both directions.
 - Content in scope is everything listed in the table in D3. `frontend/data/lookbook.js`, `frontend/data/productBuilder.js` and the `product*` and `products` SEO keys are not seeded.
 
-### D6. Site side: `frontend/services/strapi.js` plus normalizers, with local fallback
+### D6. Site side: `frontend/services/cms/strapi.js` plus per-domain normalizers, with local fallback
 - `fetchStrapi(path, { tags })` calls `${STRAPI_URL}/api${path}` with `Authorization: Bearer ${STRAPI_API_TOKEN}`, `next: { tags, revalidate: 300 }`, and a `status=published` query (the Strapi 5 default for the REST API). It imports `server-only`.
 - `populate` uses explicit nested `populate` objects per query, so nothing is over-fetched. Strapi 5 has no `populate=deep`, and the comments in `frontend/services/*.js` that mention it are corrected.
-- Normalizers live in `frontend/services/normalizers/<type>.js`. They are pure functions that take a Strapi 5 response (flat attributes, `documentId`) and return the exact shape the local data has today, using `toMedia()` for media. Media URLs are made absolute with `STRAPI_URL` when Strapi returns a relative `/uploads/...` path.
+- Each domain has its own folder (`frontend/services/<domain>/` with `index.js`, `normalizer.js` and `queries.js`), and the shared client is in `services/cms/`. Normalizers live in `<domain>/normalizer.js`. They are pure functions that take a Strapi 5 response (flat attributes, `documentId`) and return the exact shape the local data has today, using `toMedia()` for media. Media URLs are made absolute with `STRAPI_URL` when Strapi returns a relative `/uploads/...` path.
 - Every in-scope service follows this pattern:
 
   ```js

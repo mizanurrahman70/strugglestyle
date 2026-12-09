@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getSiteSettings, getPageSeo } from './settings.js';
+import { getSiteSettings, getPageSeo } from './settings/index.js';
 
 test('site settings carry the legacy contact details', async () => {
   const s = await getSiteSettings();
@@ -22,7 +22,7 @@ test('page SEO matches legacy titles and falls back to the default description',
 });
 
 test('metadata helpers return the legacy title, description and theme colours', async () => {
-  const { buildMetadata, buildViewport } = await import('./seo.js');
+  const { buildMetadata, buildViewport } = await import('./seo/index.js');
   const m = await buildMetadata('productWoven');
   assert.equal(m.title, 'Woven | Struggle Style');
   assert.match(m.description, /^Build a woven look/);

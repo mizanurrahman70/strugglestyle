@@ -2,17 +2,17 @@
 // Strapi: Manufacturing Page, Order Process Steps, Partners, Partner Countries, Factories. Falls back to data/manufacturing.js.
 import 'server-only';
 import { cache } from 'react';
-import * as local from '../data/manufacturing.js';
-import { fetchStrapi, fromCms } from './strapi.js';
+import * as local from '../../data/manufacturing.js';
+import { fetchStrapi, fromCms } from '../cms/strapi.js';
 import { Q } from './queries.js';
-import { homeFromCms } from './home.js';
+import { homeFromCms } from '../home/index.js';
 import {
   normalizeFactories,
   normalizeManufacturingPage,
   normalizePartnerCountries,
   normalizePartnerRows,
   normalizeSteps,
-} from './normalizers/manufacturing.js';
+} from './normalizer.js';
 
 const get = (query, tag) => fetchStrapi(query, { tags: [tag] });
 const page = cache(async () => normalizeManufacturingPage(await get(Q.manufacturing, 'manufacturing-page'), local));

@@ -2,10 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { getFactories, getMfgIntro, getPartners, getProcess } from './manufacturing.js';
-import { getAbout } from './company.js';
-import { getSustainability } from './sustainability.js';
-import { getStory } from './news.js';
+import { getFactories, getMfgIntro, getPartners, getProcess } from './manufacturing/index.js';
+import { getAbout } from './company/index.js';
+import { getSustainability } from './sustainability/index.js';
+import { getStory } from './news/index.js';
 
 const read = (f) => readFileSync(new URL(`../legacy/${f}`, import.meta.url), 'utf8');
 const plain = (s) =>

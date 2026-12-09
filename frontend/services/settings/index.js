@@ -2,17 +2,18 @@
 // single type. Products SEO keys stay local. Falls back to data/settings.js (see fromCms).
 import 'server-only';
 import { cache } from 'react';
-import * as local from '../data/settings.js';
-import { fetchStrapi, fromCms, path } from './strapi.js';
+import * as local from '../../data/settings.js';
+import { fetchStrapi, fromCms, path } from '../cms/strapi.js';
 import { Q } from './queries.js';
-import { PAGE_SEO_SOURCES, normalizePageSeo, normalizeSettings } from './normalizers/settings.js';
+import { OFFICES } from '../cms/queries.js';
+import { PAGE_SEO_SOURCES, normalizePageSeo, normalizeSettings } from './normalizer.js';
 
 export const getSiteSettings = cache(async () =>
   fromCms(
     async () => {
       const [site, offices] = await Promise.all([
         fetchStrapi(Q.site, { tags: ['site-setting'] }),
-        fetchStrapi(Q.offices, { tags: ['offices'] }),
+        fetchStrapi(OFFICES, { tags: ['offices'] }),
       ]);
       return normalizeSettings(site, offices, local);
     },

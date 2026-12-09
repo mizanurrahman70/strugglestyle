@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
-import { getLookbook, getProductBuilder } from './products.js';
+import { getLookbook, getProductBuilder } from './products/index.js';
 
 const read = (f) => readFileSync(new URL(`../legacy/${f}`, import.meta.url), 'utf8');
 const evalLiteral = (src, name) => {

@@ -1,11 +1,11 @@
 // News service. Strapi: News Articles (newest first) and the News Page. Falls back to data/news.js.
 import 'server-only';
 import { cache } from 'react';
-import * as local from '../data/news.js';
-import { toMedia } from '../utils/media.js';
-import { fetchStrapi, fromCms } from './strapi.js';
+import * as local from '../../data/news.js';
+import { toMedia } from '../../utils/media.js';
+import { fetchStrapi, fromCms } from '../cms/strapi.js';
 import { Q } from './queries.js';
-import { normalizeArticles, normalizeNewsIntro, normalizeSingleArticle } from './normalizers/news.js';
+import { normalizeArticles, normalizeNewsIntro, normalizeSingleArticle } from './normalizer.js';
 
 const normalize = (s) => ({
   ...s,

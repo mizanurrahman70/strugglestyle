@@ -1,4 +1,4 @@
-import { intro, lines, media, one } from './util.js';
+import { intro, lines, media, one } from '../cms/normalize.js';
 
 // Home Page single type. The section intros that live on this page are returned too; the services
 // merge them over the code defaults (aria labels, clip tag, flow-chart text).

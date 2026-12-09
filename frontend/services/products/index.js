@@ -2,9 +2,9 @@
 // Strapi later: /api/looks?populate=*, /api/product-builders?filters[slug][$eq]=…
 import 'server-only';
 import { cache } from 'react';
-import { looks } from '../data/lookbook.js';
-import { productBuilders } from '../data/productBuilder.js';
-import { toMedia } from '../utils/media.js';
+import { looks } from '../../data/lookbook.js';
+import { productBuilders } from '../../data/productBuilder.js';
+import { toMedia } from '../../utils/media.js';
 
 export const getLookbook = cache(async () => looks.map((l) => ({ ...l, image: toMedia(l.image) })));
 

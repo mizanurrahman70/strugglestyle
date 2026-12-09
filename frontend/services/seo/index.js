@@ -1,7 +1,7 @@
 // Page metadata for Next.js `metadata` / `viewport` exports (spec: content-data-layer, "Per-page metadata").
 // Titles and descriptions come from the content layer (data/settings.js pageSeo), so Strapi can own them.
 import 'server-only';
-import { getPageSeo, getSiteSettings } from './settings.js';
+import { getPageSeo, getSiteSettings } from '../settings/index.js';
 
 // Metadata for a page key (home, products, about, article, productWoven …).
 export async function buildMetadata(key, overrides = {}) {

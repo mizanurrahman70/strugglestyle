@@ -2,9 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { getHeroSlides, getProofStats } from './home.js';
-import { getBrands, getCategories, getCertifications, getMarkets, getSwatches } from './catalog.js';
-import { getStories } from './news.js';
+import { getHeroSlides, getProofStats } from './home/index.js';
+import { getBrands, getCategories, getCertifications, getMarkets, getSwatches } from './catalog/index.js';
+import { getStories } from './news/index.js';
 
 const index = readFileSync(new URL('../legacy/index.html', import.meta.url), 'utf8');
 const news = readFileSync(new URL('../legacy/news.html', import.meta.url), 'utf8');

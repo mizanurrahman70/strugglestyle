@@ -2,15 +2,15 @@
 // category, brand, market, certification, fabric; section intros come from the Home Page. Falls back to data/*.js.
 import 'server-only';
 import { cache } from 'react';
-import { categories, categoriesIntro } from '../data/categories.js';
-import { brands, markets, reachIntro } from '../data/brands.js';
-import { certifications, certificationsIntro } from '../data/certifications.js';
-import { swatches, swatchesIntro } from '../data/swatches.js';
-import { toMedia } from '../utils/media.js';
-import { fetchStrapi, fromCms } from './strapi.js';
+import { categories, categoriesIntro } from '../../data/categories.js';
+import { brands, markets, reachIntro } from '../../data/brands.js';
+import { certifications, certificationsIntro } from '../../data/certifications.js';
+import { swatches, swatchesIntro } from '../../data/swatches.js';
+import { toMedia } from '../../utils/media.js';
+import { fetchStrapi, fromCms } from '../cms/strapi.js';
 import { Q } from './queries.js';
-import { homeFromCms } from './home.js';
-import { normalizeBrands, normalizeCategories, normalizeCertifications, normalizeFabrics, normalizeMarkets } from './normalizers/catalog.js';
+import { homeFromCms } from '../home/index.js';
+import { normalizeBrands, normalizeCategories, normalizeCertifications, normalizeFabrics, normalizeMarkets } from './normalizer.js';
 
 const get = (query, tag) => fetchStrapi(query, { tags: [tag] });
 

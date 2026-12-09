@@ -1,4 +1,4 @@
-import { byOrder, cta, intro, link, media, one, richParts, rows } from './util.js';
+import { byOrder, cta, intro, link, media, one, richParts, rows } from '../cms/normalize.js';
 
 // About Page + Team Members + Offices -> getAbout() shape. `local` = data/company.js (code defaults).
 export function normalizeAbout(pageRes, teamRes, officesRes, local) {
