@@ -1,8 +1,8 @@
-// Strapi calls this on publish, unpublish, delete and media update (design D7).
+// The CMS API calls this after a publish (spec: cms-site-integration).
 import { revalidateTag } from 'next/cache';
 import { createRevalidateHandler } from '@/utils/revalidate';
 
 export const POST = createRevalidateHandler({
-  getSecret: () => process.env.STRAPI_REVALIDATE_SECRET,
+  getSecret: () => process.env.REVALIDATE_SECRET,
   revalidate: revalidateTag,
 });

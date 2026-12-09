@@ -2,6 +2,7 @@ import './globals.css';
 import { buildViewport } from '@/services/seo';
 import { getSiteSettings } from '@/services/settings';
 import { RevealObserver } from '@/components/layout/RevealObserver';
+import { AdminBar } from '@/components/layout/AdminBar';
 import { SiteHeader } from '@/components/layout/Header/SiteHeader';
 
 export async function generateMetadata() {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }) {
         <SiteHeader />
         <RevealObserver />
         {children}
+        <AdminBar />
       </body>
     </html>
   );

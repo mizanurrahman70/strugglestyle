@@ -1,35 +1,15 @@
-// Strapi webhook -> cache tags (design D7). Tags match the `tags` each service passes to fetchStrapi:
-// single types use their singular name, collections their plural.
+// CMS API -> cache tags (spec: cms-site-integration). After a publish the API posts `{ tags: [...] }` with the
+// shared secret; the tags are the ones `services/cms/api.js` puts on its fetches: `page:<key>`,
+// `collection:<name>` and `entry:<name>:<slug>`.
 import { createHash, timingSafeEqual } from 'node:crypto';
 
-const SINGLES = ['site-setting', 'home-page', 'manufacturing-page', 'sustainability-page', 'about-page', 'news-page', 'quote-page'];
-const COLLECTIONS = {
-  article: 'articles',
-  brand: 'brands',
-  category: 'categories',
-  certification: 'certifications',
-  fabric: 'fabrics',
-  factory: 'factories',
-  look: 'looks',
-  market: 'markets',
-  office: 'offices',
-  'order-process-step': 'order-process-steps',
-  partner: 'partners',
-  'product-builder': 'product-builders',
-  'partner-country': 'partner-countries',
-  'product-collection': 'product-collections',
-  'team-member': 'team-members',
-};
-export const ALL_TAGS = [...SINGLES, ...Object.values(COLLECTIONS)];
+const TAG = /^(page|collection|entry):[A-Za-z0-9_-]+(:[A-Za-z0-9_-]+)?$/;
+const MAX_TAGS = 100;
 
-// Webhook body -> tags to revalidate. Any media event clears everything (images sit in many pages);
-// an unknown model (for example the admin's "Trigger" test) clears nothing.
-export function tagsForEvent(body) {
-  const event = String(body?.event ?? '');
-  if (event.startsWith('media.') || body?.model === 'file' || body?.uid === 'plugin::upload.file') return ALL_TAGS;
-  const model = body?.model;
-  if (SINGLES.includes(model)) return [model];
-  return COLLECTIONS[model] ? [COLLECTIONS[model]] : [];
+/** The valid tags in a request body, without duplicates. Anything that is not a known tag shape is dropped. */
+export function tagsFromBody(body) {
+  const list = Array.isArray(body?.tags) ? body.tags : [];
+  return [...new Set(list.filter((t) => typeof t === 'string' && TAG.test(t)))].slice(0, MAX_TAGS);
 }
 
 // Constant-time comparison (both sides hashed so the lengths match).
@@ -49,7 +29,7 @@ export const createRevalidateHandler = ({ getSecret, revalidate }) =>
     try {
       body = await request.json();
     } catch {}
-    const tags = tagsForEvent(body);
+    const tags = tagsFromBody(body);
     for (const tag of tags) revalidate(tag, 'max');
     return Response.json({ revalidated: true, tags });
   };

@@ -2,14 +2,11 @@ import { Button } from '@/components/ui/Button/Button';
 import { ArrowRightIcon } from '@/components/ui/icons/ArrowRightIcon';
 import { CheckIcon } from '@/components/ui/icons/CheckIcon';
 import { LeafIcon } from '@/components/ui/icons/LeafIcon';
-import { getQuoteBand } from '@/services/home';
-import { getSiteSettings } from '@/services/settings';
 
 // "Ready to source?" band (the #quote anchor): copy and two buttons on the left, what to send on the
 // right, and the contact email and phone from the site settings.
 // Quote band classes (legacy .rfq, .rfq-grid, .rfq-copy, .rfq-btns, .rfq-list, .rfq-contact).
-export async function QuoteBand() {
-  const [band, settings] = await Promise.all([getQuoteBand(), getSiteSettings()]);
+export function QuoteBandView({ band, settings }) {
   const { email, phone, phoneHref, whatsappHref } = settings.contact;
   return (
     <section className="relative isolate overflow-hidden bg-soft py-[104px] phone:py-20" id="quote">

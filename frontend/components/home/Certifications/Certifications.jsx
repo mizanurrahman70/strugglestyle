@@ -1,4 +1,3 @@
-import { getCertifications, getCertificationsIntro } from '@/services/catalog';
 import { CertMarquee } from './CertMarquee';
 
 // "Compliance you can verify": intro plus the certificate logo marquee. An async server section: Home
@@ -7,8 +6,7 @@ import { CertMarquee } from './CertMarquee';
 // Certifications band (legacy .certs-sec, .cert-intro, .cert-marquee). The marquee reuses the brand
 // marquee rules (same rows, tiles and animation); only its top margin and the tile size on short
 // screens differ.
-export async function Certifications() {
-  const [intro, certs] = await Promise.all([getCertificationsIntro(), getCertifications()]);
+export function CertificationsView({ intro, certs }) {
   return (
     <section
       className="flex min-h-[calc(100svh-84px)] flex-col justify-center bg-soft py-[clamp(40px,8vh,96px)]"

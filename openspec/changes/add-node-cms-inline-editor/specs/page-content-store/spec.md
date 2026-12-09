@@ -79,3 +79,25 @@ A signed-in admin SHALL be able to read the draft copy of any page or entry. Dra
 #### Scenario: Draft read without login
 - **WHEN** a request for the `home` draft has no admin token
 - **THEN** the API responds 401
+
+### Requirement: Linked sections
+A page section SHALL be able to link to a section on another page instead of holding its own content. Reads SHALL fill in the linked content from the source page: the published copy for visitors and the draft for admins. Publishing the source page SHALL refresh every page that links to it.
+
+#### Scenario: Home shows Manufacturing's process
+- **WHEN** the website reads the published `home` page, whose process section links to the Manufacturing procurement section
+- **THEN** the section comes back with Manufacturing's published process content
+
+#### Scenario: Publishing the source refreshes home
+- **WHEN** an admin publishes a change to the Manufacturing process section
+- **THEN** both the Manufacturing page and the home page are refreshed
+
+### Requirement: Link integrity
+A link to a missing page or section, to a section type that cannot be linked, or to another link SHALL be rejected on save. A section that other pages link to SHALL NOT be removable, and the refusal SHALL name the linking pages.
+
+#### Scenario: Link to a missing section
+- **WHEN** an admin saves a home draft whose process section links to a Manufacturing section id that does not exist
+- **THEN** the save is rejected with a message naming that section
+
+#### Scenario: Removing a linked source
+- **WHEN** an admin removes the procurement section from the Manufacturing draft while home links to it
+- **THEN** the save is refused with a message naming the home page

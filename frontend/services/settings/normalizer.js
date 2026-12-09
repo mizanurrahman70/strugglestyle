@@ -1,4 +1,4 @@
-import { link, lines, media, seo, rows, one } from '../cms/normalize.js';
+import { link, lines, seo, rows, one } from '../cms/normalize.js';
 
 const digits = (s) => String(s ?? '').replace(/\D/g, '');
 
@@ -6,20 +6,15 @@ const digits = (s) => String(s ?? '').replace(/\D/g, '');
 export function normalizeSettings(site, offices, local) {
   const s = one(site);
   const d = local.siteSettings;
-  const dim = (m, base) => ({ ...m, width: m.width ?? base.width, height: m.height ?? base.height });
-  const onLight = media(s.logoOnLight);
   return {
     id: 1,
     name: s.name,
     shortName: s.shortName,
     tagline: s.tagline,
     copyright: s.copyright,
-    logo: {
-      onDark: dim(media(s.logoOnDark), d.logo.onDark),
-      onLight: dim({ ...onLight, alt: d.logo.onLight.alt }, d.logo.onLight),
-      single: dim({ ...onLight, alt: d.logo.single.alt }, d.logo.single),
-      product: dim({ ...onLight, alt: d.logo.product.alt }, d.logo.product),
-    },
+    // The logos are brand assets that ship with the site (public/images), so they show on every page even when
+    // the media server is down.
+    logo: d.logo,
     contact: {
       email: s.email,
       phone: s.phone,

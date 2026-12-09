@@ -12,6 +12,7 @@
     "parity:el": "node scripts/parity/element.mjs"
   },
   "dependencies": {
+    "@strugglestyle/sections": "file:../shared/sections",
     "clsx": "^2.1.1",
     "next": "^16.5.1",
     "react": "^19.3.1",

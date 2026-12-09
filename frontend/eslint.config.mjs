@@ -16,6 +16,12 @@ export default defineConfig([
     files: ['data/**'],
     rules: { 'max-lines': 'off' },
   },
+  {
+    // Section components may be rendered by the editor in the browser too (spec: cms-site-integration), so they
+    // never import server-only code directly; the server-side reads live in services/.
+    files: ['components/sections/**'],
+    rules: { 'no-restricted-imports': ['error', { paths: [{ name: 'server-only', message: 'Sections render in the editor too: keep server-only code in services/.' }] }] },
+  },
   globalIgnores([
     '.next/**',
     'out/**',

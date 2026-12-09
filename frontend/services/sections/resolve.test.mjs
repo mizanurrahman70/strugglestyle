@@ -1,0 +1,89 @@
+// The resolvers turn seeded CMS content back into what the components took before the CMS: compared here with
+// the same data/*.js files the seed was built from, so a field the seed or a resolver drops shows up.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { loadData } from '../../../server/scripts/seed/lib/load-data.js';
+import { collectionEntries } from '../../../server/scripts/seed/mappers/collections.js';
+import { homeProps } from '../../../server/scripts/seed/mappers/home.js';
+import * as r from './resolve.js';
+
+const data = await loadData(['home', 'categories', 'swatches', 'manufacturing', 'certifications', 'brands', 'news']);
+const entries = collectionEntries(data);
+const props = homeProps(data);
+const urlOf = (m) => (m?.url ? `/${m.url.replace(/^\//, '')}` : null);
+
+test('the hero keeps every slide, text and picture', () => {
+  const { slides } = r.resolveHero(props.hero);
+  assert.equal(slides.length, data.home.heroSlides.length);
+  slides.forEach((s, i) => {
+    const want = data.home.heroSlides[i];
+    assert.deepEqual([s.id, s.label, s.titleLines, s.text], [i + 1, want.label, want.titleLines, want.text]);
+    assert.equal(s.image.url, urlOf(want.image));
+    assert.equal(s.mobileImage?.url ?? null, urlOf(want.mobileImage));
+  });
+});
+
+test('proof stats keep icon, value and caption and get ids', () => {
+  assert.deepEqual(r.resolveProofStats(props.proofStats).stats, data.home.proofStats);
+});
+
+test('swatches get their colourways back as [name, colour] pairs', () => {
+  const { swatches } = r.resolveSwatchStudio(props.swatchStudio, { fabrics: entries.fabrics });
+  assert.equal(swatches.length, data.swatches.swatches.length);
+  for (const [i, s] of swatches.entries()) {
+    const want = data.swatches.swatches[i];
+    assert.deepEqual([s.code, s.name, s.gsm, s.stretch, s.uses], [want.code, want.name, want.gsm, want.stretch, want.uses]);
+    assert.deepEqual(s.colors, want.colors);
+  }
+});
+
+test('process steps: home shows each step\'s own picture, the Manufacturing page the swapped one (step 8)', () => {
+  const need = { processSteps: entries.processSteps };
+  const home = r.resolveProcessFlow(props.processFlow, need, { mode: 'home' });
+  const page = r.resolveProcessFlow(props.processFlow, need, { mode: 'page' });
+  assert.equal(home.mode, 'home');
+  assert.equal(page.mode, 'page');
+  assert.equal(home.process.steps.length, 8);
+  home.process.steps.forEach((s, i) => {
+    const want = data.manufacturing.processSteps[i];
+    assert.deepEqual([s.id, s.phase, s.rail, s.title, s.does, s.you], [want.id, want.phase, want.rail, want.title, want.does, want.you]);
+    assert.deepEqual([s.node.number, s.node.terminal, s.node.title], [want.node.number, want.node.terminal, want.node.title]);
+    assert.equal(s.node.image, want.node.image ? urlOf({ url: want.node.image }) : null);
+  });
+  assert.equal(home.process.steps[7].image.url, urlOf(data.manufacturing.processSteps[7].image));
+  assert.equal(page.process.steps[7].image.url, urlOf(data.manufacturing.manufacturingProcessImages[8]));
+  assert.equal(page.process.steps[0].image.url, home.process.steps[0].image.url);
+});
+
+test('categories keep their link, gallery paths and clip', () => {
+  const { categories, variant } = r.resolveCategories(props.categories, { categories: entries.categories });
+  assert.equal(variant, 'home');
+  categories.forEach((c, i) => {
+    const want = data.categories.categories[i];
+    assert.deepEqual([c.slug, c.name, c.summary, c.href], [want.slug, want.name, want.summary, `/products/${want.slug}`]);
+    assert.deepEqual(c.gallery, (want.gallery ?? []).map((u) => urlOf({ url: u })));
+    assert.equal(c.clip?.url ?? null, want.clip ? urlOf({ url: want.clip.url }) : null);
+    assert.equal(Boolean(c.clip?.placeholder), Boolean(want.clip?.placeholder));
+  });
+  assert.equal(r.resolveCategories(props.categories, { categories: entries.categories }, { variant: 'products' }).variant, 'products');
+});
+
+test('certifications and brands keep their fields, and markets start with the built-in "All markets" pill', () => {
+  const { certs } = r.resolveCertifications(props.certifications, { certifications: entries.certifications });
+  certs.forEach((c, i) => {
+    const want = data.certifications.certifications[i];
+    assert.deepEqual([c.name, c.short, c.issuer, c.category, c.validUntil, c.colors], [want.name, want.short, want.issuer, want.category, want.validUntil, want.colors]);
+    assert.equal(Boolean(c.renewing), Boolean(want.renewing));
+  });
+  const reach = r.resolveBrandsReach(props.brandsReach, { brands: entries.brands, markets: entries.markets });
+  assert.deepEqual(reach.markets, data.brands.markets);
+  assert.deepEqual(reach.brands.map((b) => [b.name, b.market]), data.brands.brands.map((b) => [b.name, b.market ?? null]));
+});
+
+test('latest news shows the newest "count" stories as cards', () => {
+  const newest = [...entries.news].sort((a, b) => b.data.date.localeCompare(a.data.date));
+  const { stories } = r.resolveLatestNews({ intro: {}, count: 4 }, { news: newest });
+  assert.equal(stories.length, 4);
+  assert.deepEqual(stories.map((s) => s.slug), newest.slice(0, 4).map((e) => e.slug));
+  assert.ok(stories[0].homeImage.url && stories[0].title);
+});

@@ -17,6 +17,8 @@ The site's content is edited in the Strapi dashboard, a separate app whose forms
   - **Edit** goes to `/edit/<page path>` (for example `/edit` for home, `/edit/about`), which renders the page from the **draft**, with hover outlines and a click target on every section.
   - Clicking a section opens a side panel generated from its registry schema. For the hero it lists the 5 slides (image, mobile image, label, title lines, text). Slides can be added with **+**, removed and reordered.
   - Changes update the canvas as you type. **Preview** shows the draft full screen with the editor hidden. **Save** publishes the draft, the public pages refresh (tag revalidation), and the site is live. **Discard** goes back to the published copy.
+  - **Home first:** the editor is built and verified on the home page (`/edit`) before it is turned on for the other pages.
+  - **Linked sections:** a page can show a section that belongs to another page. Home shows the procurement flow ("From purchase order to shipped cartons") from Manufacturing and the categories carousel from Products. On `/edit`, a linked section is labelled "From Manufacturing" (or its source page), and clicking it opens the source page's editor at the real section (`/edit/manufacturing?section=<id>`), selected, scrolled into view and with its panel open, plus a "← Back to Home" link. Publishing the source updates every page that shows it.
 - Edit routes are hidden from search engines: `/edit/*`, `/admin/*` and `/login` send `X-Robots-Tag: noindex, nofollow` and `<meta name="robots" content="noindex,nofollow">`, are disallowed in `robots.txt`, are never in a sitemap, are never cached, and redirect anyone not logged in to `/login`.
 - Website services read the new API in place of Strapi. Function names and returned shapes stay the same. The local `data/*.js` fallback stays.
 - A seed script loads the current `data/*.js` content and `public/` images into MongoDB, and can be run again safely.
@@ -25,9 +27,9 @@ The site's content is edited in the Strapi dashboard, a separate app whose forms
 
 ### New Capabilities
 - `admin-auth`: admin accounts, login, logout, JWT access and refresh cookies, session checks, rate limiting, CSRF, and the first-admin command.
-- `page-content-store`: page and collection documents made of JSON sections, draft and published copies, publishing, version history, restoring a version, validation against the registry, and the public read API.
+- `page-content-store`: page and collection documents made of JSON sections, draft and published copies, publishing, version history, restoring a version, linked sections that reuse another page's section, validation against the registry, and the public read API.
 - `section-registry`: the shared section and field schemas that both the server validator and the editor form generator use, and how a new section type is added.
-- `inline-page-editor`: the admin bar, `/edit/*` routes, choosing a section, side panels generated from the schema, repeaters (add, remove, reorder), live canvas, Preview, Save/publish, Discard, and keeping edit routes out of search engines.
+- `inline-page-editor`: the admin bar, `/edit/*` routes, choosing a section, side panels generated from the schema, repeaters (add, remove, reorder), linked sections that open their source page's editor, deep links to a section (`?section=<id>`), live canvas, Preview, Save/publish, Discard, and keeping edit routes out of search engines.
 - `media-library`: image upload, validation, storage adapter, and choosing or replacing images in the editor.
 
 ### Modified Capabilities

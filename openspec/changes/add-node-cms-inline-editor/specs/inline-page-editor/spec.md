@@ -108,3 +108,25 @@ The editor SHALL offer Discard changes (reset the draft to published) and a vers
 #### Scenario: Discard
 - **WHEN** the admin presses Discard changes and confirms
 - **THEN** the canvas shows the published content again
+
+### Requirement: Linked section opens its source page
+In the edit view, a section whose content belongs to another page SHALL be marked with the name of that page and SHALL NOT be edited in place. Clicking it SHALL open the source page's edit view with that section selected, scrolled into view and its side panel open, with a link back to the page the admin came from. Unsaved draft changes SHALL be saved before leaving.
+
+#### Scenario: Process flow on the home editor
+- **WHEN** the admin clicks "From purchase order to shipped cartons" in `/edit`
+- **THEN** the section is labelled "From Manufacturing", the editor opens `/edit/manufacturing?section=<procurement section id>`, that section is selected with its panel open, and "Back to Home" returns to `/edit`
+
+#### Scenario: Categories on the home editor
+- **WHEN** the admin clicks the categories carousel in `/edit`
+- **THEN** the editor opens the Products edit view with the categories section selected
+
+#### Scenario: Edit at the source shows on home
+- **WHEN** the admin changes the process title in the Manufacturing editor and presses Save
+- **THEN** both the public `/manufacturing` and the public home page show the new title within one minute
+
+### Requirement: Deep link to a section
+An edit view opened with `?section=<id>` SHALL select that section, scroll it into view and open its panel. An id that is not on the page SHALL open the page with nothing selected.
+
+#### Scenario: Unknown section id
+- **WHEN** the admin opens `/edit/manufacturing?section=missing`
+- **THEN** the Manufacturing editor opens with no section selected and no error

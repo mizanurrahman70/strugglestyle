@@ -20,3 +20,6 @@ npm-debug.log*
 
 # parity reports
 /frontend/scripts/parity/out/
+
+# server
+/server/uploads/

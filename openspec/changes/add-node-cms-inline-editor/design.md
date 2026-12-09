@@ -42,6 +42,9 @@ media       { _id, key, url, mime, size, width, height, alt, uploadedBy, created
 admins      { _id, email (unique, lowercased), name, passwordHash, role: 'admin', tokenVersion, lastLoginAt }
 sessions    { _id, adminId, familyId, tokenHash, expiresAt, revokedAt }               // refresh tokens, TTL index
 section     = { id: nanoid, type, v (schema version), hidden: false, props: {...} }
+            | { id: nanoid, type, hidden: false, link: { page, sectionId }, display: {...} }   // linked section, see D13
+// "Which pages link to this page?" is an indexed lookup over `draft.sections.link.page` and
+// `published.sections.link.page`, not a stored list, so it cannot drift out of date (D13).
 ```
 - `draft.rev` is a counter used for optimistic concurrency: `PATCH` takes `baseRev`, and the update filter is `{ 'draft.rev': baseRev }`. No match returns 409.
 - An image prop is stored as `{ mediaId, url, alt, width, height }`, denormalised so that reads need no join. Media "in use" is found by querying the pages, entries and versions that hold `mediaId`, using a multikey index on a computed `mediaRefs[]` array that is kept up to date on save.
@@ -127,6 +130,17 @@ The publish service runs a Mongo transaction (this needs a replica set; Atlas an
 - `server/scripts/export-strapi.js` is run once, before `backend/` is deleted. It pulls published Strapi content and media over REST, so edits the client made in Strapi are not lost, and writes it through the same mappers.
 - The products page, builders and collections are seeded from `data/productBuilder.js` plus the Strapi export. The builder's validation rules from `add-product-builder-backend` are ported to the `productBuilder` collection schema.
 
+### D13. Linked sections (content owned by another page)
+Some home sections show content that belongs to another page. In the current code the home process flow and the manufacturing `#procurement` section both read `processIntro` and `processSteps` from `data/manufacturing.js`, and the home and `/products` category carousels both read `data/categories.js`. Copying that content into both page documents would let the two copies drift apart, so the content stays on its owning page and other pages link to it.
+- A linked section stores `link: { page, sectionId }` and no `props`. Only layout settings that belong to the page showing it (for example `ProcessFlow`'s `mode: 'home'`) stay local, in `display`. Only registry types marked `linkable: true` can be linked (`processFlow`, `categories`).
+- Resolving: the public read `GET /pages/:key` fills in the source's **published** props, and the draft read fills in the source's **draft** props, so the editor canvas shows what Preview and Save will show. It goes one level deep only, and a link to a link is rejected.
+- Saving a draft rejects a link to a page or section that does not exist or whose type is not linkable. Which pages link to a page is found with an indexed query over the sections themselves (`link.page`, in both copies), so there is no stored list to keep in step.
+- Publishing a page also revalidates `page:<key>` for every page whose published copy links to it. Publishing Manufacturing therefore refreshes home too.
+- A source section with links cannot be removed (409, naming the linking pages). Hiding it on the source page does not hide it on the linking page, because each page controls its own `hidden`.
+- Editor: `EditableSection` shows a linked section with a "From <Page>" badge and keeps it read-only in place. Clicking it (or its "Edit on <Page>" button) first flushes autosave, then navigates to `/edit/<source path>?section=<sectionId>&from=<current path>`. On load, `EditorShell` reads `?section`, selects that section, scrolls it into view and opens its panel. `from` shows a "← Back to <Page>" link in the toolbar. An unknown `section` id opens the page with nothing selected. The linking page can still hide, reorder or remove its link, which only affects that page.
+- The old Strapi model gave home its own `processIntro`. That override is dropped: home shows Manufacturing's title and lead. The Strapi export warns if the two differed so the client can pick the text to keep.
+- *Alternative:* copy the content and keep the copies in sync on publish. Rejected because it gives two places to edit the same text and the admin can't tell which one is live.
+
 ## Risks / Trade-offs
 
 - [Async components refactor touches many files] → Each split keeps the view's props and the visual output identical. The existing parity scripts (`npm run parity`) are run before and after.
@@ -142,7 +156,7 @@ The publish service runs a Mongo transaction (this needs a replica set; Atlas an
 1. Build `server/` and `shared/sections/` next to Strapi. The frontend still reads Strapi.
 2. Seed Mongo, then run `export-strapi.js` to bring over client edits.
 3. Switch `frontend/services/cms` to the new API behind `CMS_API_URL`, with `STRAPI_URL` unset. Compare with parity screenshots.
-4. Ship the editor routes, admin bar and noindex layers. Create the first admin with the CLI.
+4. Ship the editor routes, admin bar and noindex layers, with the editor turned on for the home page first (including its linked sections, which open the Manufacturing and Products editors). Turn the editor on for the remaining pages once home is verified. Create the first admin with the CLI.
 5. Deploy: the API (Node host plus MongoDB Atlas, or Mongo on a VM with a replica set), then the frontend with the new env.
 6. Rollback: set `STRAPI_URL` again and restore the old `services/cms/strapi.js` from git. `backend/` is deleted only after a stable period, as the last task.
 

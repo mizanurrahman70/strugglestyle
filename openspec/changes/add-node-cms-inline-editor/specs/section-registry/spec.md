@@ -47,3 +47,10 @@ Each definition SHALL carry a version number. When a definition changes shape, i
 #### Scenario: Field renamed
 - **WHEN** the hero definition moves to version 2, which renames `text` to `body`, with a migration
 - **THEN** pages saved with version 1 still render and open in the editor with `body` filled
+
+### Requirement: Linkable section types
+A definition SHALL be able to declare that other pages may link to its sections. Only linkable types SHALL be accepted as link targets. The process flow and categories types SHALL be linkable.
+
+#### Scenario: Linking a non-linkable type
+- **WHEN** a draft links to a section whose type is not linkable
+- **THEN** the save is rejected with a message naming that section

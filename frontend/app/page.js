@@ -1,58 +1,27 @@
-import { Suspense } from 'react';
-import { BrandsReach } from '@/components/home/Brands/BrandsReach';
-import { Certifications } from '@/components/home/Certifications/Certifications';
-import { Hero } from '@/components/home/Hero/Hero';
-import { LatestNews } from '@/components/home/LatestNews/LatestNews';
-import { ProofStats } from '@/components/home/ProofStats/ProofStats';
-import { QuoteBand } from '@/components/home/QuoteBand/QuoteBand';
-import { SwatchStudio } from '@/components/home/SwatchStudio/SwatchStudio';
+import { LegacyHome } from '@/components/home/LegacyHome';
 import { HashScroll } from '@/components/layout/HashScroll';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
-import { CardSkeleton } from '@/components/loading/CardSkeleton';
-import { CategorySection } from '@/components/shared/CategoryCarousel/CategorySection';
-import { ProcessFlow } from '@/components/shared/ProcessFlow/ProcessFlow';
-import { SectionBoundary } from '@/components/shared/SectionBoundary';
-import { getCategories, getCategoriesIntro, getSwatches, getSwatchesIntro } from '@/services/catalog';
-import { getHeroSlides, getProofStats } from '@/services/home';
-import { getProcess } from '@/services/manufacturing';
+import { SectionList } from '@/components/sections/SectionList';
+import { cmsUrl, getPage } from '@/services/cms/api';
 
-// Home, in legacy order. Above the fold (hero, proof, flow, categories) renders with the page; the
-// data-driven sections below it (certifications, brands, news) stream in behind Suspense and each sit
-// in an error boundary, so one failing or slow section never blocks the rest.
-// Anchors: #about (proof), #process, #products, #certifications, #quote.
+// Home renders from its page document in the CMS (task 6.4): the sections, their order and which are hidden are
+// content. Anchors: #about (proof), #process, #products, #certifications, #quote. While CMS_API_URL is unset
+// or the API has no home page, the page renders from the local data as before.
 export default async function HomePage() {
-  const [slides, stats, swatches, swatchIntro, process, categories, categoriesIntro] = await Promise.all([
-    getHeroSlides(),
-    getProofStats(),
-    getSwatches(),
-    getSwatchesIntro(),
-    getProcess('home'),
-    getCategories(),
-    getCategoriesIntro(),
-  ]);
+  let page = null;
+  if (cmsUrl()) {
+    try {
+      page = await getPage('home');
+    } catch (error) {
+      console.error(`[cms] home page unavailable, using local data: ${error?.message ?? error}`);
+    }
+  }
+  if (!page) return <LegacyHome />;
   return (
     <>
       <HashScroll />
       <main data-headings="500">
-        <Hero slides={slides} />
-        <ProofStats stats={stats} />
-        <SwatchStudio swatches={swatches} intro={swatchIntro} />
-        <ProcessFlow process={process} mode="home" />
-        <CategorySection intro={categoriesIntro} categories={categories} variant="home" />
-        <SectionBoundary>
-          <Suspense fallback={<CardSkeleton label="Loading certifications" />}>
-            <Certifications />
-          </Suspense>
-        </SectionBoundary>
-        <SectionBoundary>
-          <BrandsReach />
-        </SectionBoundary>
-        <SectionBoundary>
-          <Suspense fallback={<CardSkeleton label="Loading news" />}>
-            <LatestNews />
-          </Suspense>
-        </SectionBoundary>
-        <QuoteBand />
+        <SectionList sections={page.sections} />
       </main>
       <SiteFooter variant="home" />
     </>
