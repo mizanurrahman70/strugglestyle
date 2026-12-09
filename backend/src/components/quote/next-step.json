@@ -1,0 +1,18 @@
+{
+  "collectionName": "components_quote_next_steps",
+  "info": {
+    "displayName": "Next step",
+    "icon": "arrowRight",
+    "description": "One step shown under \"What happens next\"."
+  },
+  "options": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

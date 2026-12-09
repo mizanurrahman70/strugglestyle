@@ -1,0 +1,49 @@
+{
+  "kind": "singleType",
+  "collectionName": "sustainability_pages",
+  "info": {
+    "singularName": "sustainability-page",
+    "pluralName": "sustainability-pages",
+    "displayName": "Sustainability Page",
+    "description": "Everything on the Sustainability page."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false,
+      "description": "Title and description for Google and social sharing"
+    },
+    "title": {
+      "type": "string",
+      "description": "Page title",
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "description": "Paragraph under the title"
+    },
+    "focusLinks": {
+      "type": "component",
+      "component": "sustainability.focus-link",
+      "repeatable": true,
+      "description": "The four tiles that jump to a section"
+    },
+    "sections": {
+      "type": "component",
+      "component": "sustainability.section",
+      "repeatable": true,
+      "description": "Content sections, from top to bottom"
+    },
+    "cta": {
+      "type": "component",
+      "component": "shared.cta",
+      "repeatable": false,
+      "description": "Call to action at the bottom"
+    }
+  }
+}

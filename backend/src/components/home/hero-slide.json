@@ -1,0 +1,43 @@
+{
+  "collectionName": "components_home_hero_slides",
+  "info": {
+    "displayName": "Hero slide",
+    "icon": "picture",
+    "description": "One slide of the Home page slideshow."
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "Short tag shown above the title"
+    },
+    "title": {
+      "type": "text",
+      "required": true,
+      "description": "Shown in large type. One line per row."
+    },
+    "text": {
+      "type": "text",
+      "description": "Paragraph under the title"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Wide picture for desktop"
+    },
+    "mobileImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Picture for phones"
+    }
+  }
+}

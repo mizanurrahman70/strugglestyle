@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "partners",
+  "info": {
+    "singularName": "partner",
+    "pluralName": "partners",
+    "displayName": "Partner",
+    "description": "A machine maker or brand we work with. Show a logo only with permission."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "logo": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "country": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::partner-country.partner-country",
+      "description": "Country the partner comes from"
+    },
+    "row": {
+      "type": "enumeration",
+      "enum": [
+        "machineMakers",
+        "brands"
+      ],
+      "default": "machineMakers",
+      "required": true,
+      "description": "Which scrolling row the logo appears in"
+    },
+    "order": {
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "min": 1,
+      "description": "Position in the list: 1 comes first"
+    }
+  }
+}

@@ -1,9 +1,9 @@
 # dependencies
-/node_modules
+node_modules/
 
-# next.js
-/.next/
-/out/
+# next.js (frontend)
+/frontend/.next/
+/frontend/out/
 next-env.d.ts
 
 # misc
@@ -14,8 +14,9 @@ __pycache__/
 # debug
 npm-debug.log*
 
-# env files
+# env files (the backend also has its own .gitignore)
+.env
 .env*.local
 
 # parity reports
-/scripts/parity/out/
+/frontend/scripts/parity/out/

@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_about_ceo_facts",
+  "info": {
+    "displayName": "CEO fact",
+    "icon": "calendar",
+    "description": "A year and what happened."
+  },
+  "options": {},
+  "attributes": {
+    "year": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

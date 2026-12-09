@@ -1,0 +1,104 @@
+{
+  "kind": "collectionType",
+  "collectionName": "order_process_steps",
+  "info": {
+    "singularName": "order-process-step",
+    "pluralName": "order-process-steps",
+    "displayName": "Order Process Step",
+    "description": "One of the 8 stages from purchase order to shipment. The flow chart is built for 8 stages, so steps cannot be added or removed."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "phase": {
+      "type": "enumeration",
+      "enum": [
+        "preProduction",
+        "production",
+        "delivery"
+      ],
+      "default": "preProduction",
+      "required": true
+    },
+    "railLabel": {
+      "type": "string",
+      "required": true,
+      "description": "Short name in the stage selector"
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "text"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Main photo"
+    },
+    "manufacturingImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Photo on the Manufacturing page. If set, it replaces the main photo there."
+    },
+    "caption": {
+      "type": "string",
+      "description": "Small caption on the photo"
+    },
+    "whatWeDo": {
+      "type": "text",
+      "description": "What we do, one per line"
+    },
+    "signOffLabel": {
+      "type": "string",
+      "description": "e.g. Your sign-off"
+    },
+    "signOffText": {
+      "type": "string"
+    },
+    "nodeTerminal": {
+      "type": "boolean",
+      "default": false,
+      "description": "Flow chart: start or end box"
+    },
+    "nodeImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Flow chart: small picture"
+    },
+    "nodeNumber": {
+      "type": "string",
+      "description": "Flow chart: e.g. 02"
+    },
+    "nodeTitle": {
+      "type": "string",
+      "description": "Flow chart: box title"
+    },
+    "nodeSubtitle": {
+      "type": "string",
+      "description": "Flow chart: box subtitle"
+    },
+    "order": {
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "min": 1,
+      "description": "Position in the list: 1 comes first"
+    }
+  }
+}

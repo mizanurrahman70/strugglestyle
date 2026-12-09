@@ -1,0 +1,95 @@
+{
+  "kind": "singleType",
+  "collectionName": "quote_pages",
+  "info": {
+    "singularName": "quote-page",
+    "pluralName": "quote-pages",
+    "displayName": "Quote Page",
+    "description": "Texts and choice lists of the quote request form."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false,
+      "description": "Title and description for Google and social sharing"
+    },
+    "eyebrow": {
+      "type": "string",
+      "description": "Small line above the title"
+    },
+    "title": {
+      "type": "string",
+      "description": "Page title",
+      "required": true
+    },
+    "lead": {
+      "type": "text",
+      "description": "Paragraph under the title"
+    },
+    "categories": {
+      "type": "text",
+      "description": "Product choices in the form. One per line."
+    },
+    "shippingOptions": {
+      "type": "text",
+      "description": "Shipping choices in the form. One per line."
+    },
+    "countries": {
+      "type": "text",
+      "description": "Country choices in the form. One per line."
+    },
+    "consent": {
+      "type": "string",
+      "description": "Text of the consent tick box"
+    },
+    "submitLabel": {
+      "type": "string",
+      "description": "Text on the send button"
+    },
+    "submitNote": {
+      "type": "string",
+      "description": "Small note under the send button"
+    },
+    "doneTitle": {
+      "type": "string",
+      "description": "Heading after sending"
+    },
+    "doneText": {
+      "type": "text",
+      "description": "Text after sending, before the email address"
+    },
+    "doneBack": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false,
+      "description": "Link after sending"
+    },
+    "selectionTitle": {
+      "type": "string",
+      "description": "Heading of the box showing what was chosen in the builder"
+    },
+    "selectionBadge": {
+      "type": "string",
+      "description": "Small badge on that box"
+    },
+    "nextStepsTitle": {
+      "type": "string",
+      "description": "Heading of the \"what happens next\" list"
+    },
+    "nextSteps": {
+      "type": "component",
+      "component": "quote.next-step",
+      "repeatable": true,
+      "description": "Steps, in order"
+    },
+    "contactTitle": {
+      "type": "string",
+      "description": "Heading of the contact box"
+    }
+  }
+}

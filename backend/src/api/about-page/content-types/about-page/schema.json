@@ -1,0 +1,153 @@
+{
+  "kind": "singleType",
+  "collectionName": "about_pages",
+  "info": {
+    "singularName": "about-page",
+    "pluralName": "about-pages",
+    "displayName": "About Page",
+    "description": "Everything on the About page: CEO letter, journey, team and offices."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "seo": {
+      "type": "component",
+      "component": "shared.seo",
+      "repeatable": false,
+      "description": "Title and description for Google and social sharing"
+    },
+    "title": {
+      "type": "component",
+      "component": "shared.rich-title",
+      "repeatable": false,
+      "description": "Large title at the top"
+    },
+    "ceoName": {
+      "type": "string",
+      "description": "CEO name",
+      "required": true
+    },
+    "ceoInitials": {
+      "type": "string",
+      "description": "Initials shown if there is no photo"
+    },
+    "ceoRole": {
+      "type": "string",
+      "description": "CEO job title"
+    },
+    "ceoPhoto": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "CEO photo"
+    },
+    "ceoFacts": {
+      "type": "component",
+      "component": "about.ceo-fact",
+      "repeatable": true,
+      "description": "Short dated facts next to the photo"
+    },
+    "letterTitle": {
+      "type": "string",
+      "description": "Heading of the letter"
+    },
+    "letterIntro": {
+      "type": "text",
+      "description": "First sentence of the letter"
+    },
+    "letter": {
+      "type": "component",
+      "component": "about.letter-block",
+      "repeatable": true,
+      "description": "Letter paragraphs and quotes. Only the first paragraph is open at first; the rest appear as the visitor scrolls."
+    },
+    "signatureName": {
+      "type": "string",
+      "description": "Name under the letter"
+    },
+    "signatureRole": {
+      "type": "string",
+      "description": "Job title under the letter"
+    },
+    "journeyTitle": {
+      "type": "component",
+      "component": "shared.rich-title",
+      "repeatable": false,
+      "description": "Heading of the journey band"
+    },
+    "journeyText": {
+      "type": "text",
+      "description": "Paragraph under the journey heading"
+    },
+    "journeySteps": {
+      "type": "component",
+      "component": "about.journey-step",
+      "repeatable": true,
+      "description": "Numbered steps"
+    },
+    "journeyPrimary": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false,
+      "description": "Main button"
+    },
+    "journeySecondary": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false,
+      "description": "Second button"
+    },
+    "journeyImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Photo beside the journey text"
+    },
+    "journeyTagline": {
+      "type": "string",
+      "description": "Caption on the photo"
+    },
+    "journeyBadge": {
+      "type": "component",
+      "component": "shared.text-item",
+      "repeatable": false,
+      "description": "Badge on the photo"
+    },
+    "teamIntro": {
+      "type": "component",
+      "component": "shared.section-intro",
+      "repeatable": false,
+      "description": "Heading above the team"
+    },
+    "teamLink": {
+      "type": "component",
+      "component": "shared.link",
+      "repeatable": false,
+      "description": "Link under the team"
+    },
+    "locationsIntro": {
+      "type": "component",
+      "component": "shared.section-intro",
+      "repeatable": false,
+      "description": "Heading above the offices"
+    },
+    "openMapLabel": {
+      "type": "string",
+      "description": "Text of the \"open in Google Maps\" link"
+    },
+    "cta": {
+      "type": "component",
+      "component": "shared.cta",
+      "repeatable": false,
+      "description": "Call to action at the bottom"
+    }
+  }
+}

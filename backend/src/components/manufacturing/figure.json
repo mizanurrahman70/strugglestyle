@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_manufacturing_figures",
+  "info": {
+    "displayName": "Figure",
+    "icon": "chartCircle",
+    "description": "A number that counts up, e.g. 100K pieces per month."
+  },
+  "options": {},
+  "attributes": {
+    "value": {
+      "type": "integer",
+      "description": "The number. Leave empty if you use \"Text instead of number\"."
+    },
+    "suffix": {
+      "type": "string",
+      "description": "e.g. K or +"
+    },
+    "text": {
+      "type": "string",
+      "description": "Text instead of number, e.g. 2018"
+    },
+    "label": {
+      "type": "string",
+      "required": true
+    }
+  }
+}

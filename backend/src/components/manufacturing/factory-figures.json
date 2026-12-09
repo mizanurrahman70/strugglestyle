@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_manufacturing_factory_figures",
+  "info": {
+    "displayName": "Factory figures",
+    "icon": "industry",
+    "description": "One factory and its counting-up numbers."
+  },
+  "options": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "description": "Factory name"
+    },
+    "kind": {
+      "type": "string",
+      "description": "What it makes, e.g. Lingerie"
+    },
+    "figures": {
+      "type": "component",
+      "component": "manufacturing.figure",
+      "repeatable": true
+    }
+  }
+}

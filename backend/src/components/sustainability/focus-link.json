@@ -1,0 +1,34 @@
+{
+  "collectionName": "components_sustainability_focus_links",
+  "info": {
+    "displayName": "Focus link",
+    "icon": "link",
+    "description": "A tile at the top that jumps to a section below."
+  },
+  "options": {},
+  "attributes": {
+    "anchor": {
+      "type": "string",
+      "required": true,
+      "description": "Which section it jumps to, e.g. impact"
+    },
+    "icon": {
+      "type": "enumeration",
+      "enum": [
+        "leaf",
+        "cloud",
+        "recycle",
+        "gauge"
+      ],
+      "default": "leaf",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

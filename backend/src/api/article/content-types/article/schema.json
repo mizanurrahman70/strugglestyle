@@ -1,0 +1,80 @@
+{
+  "kind": "collectionType",
+  "collectionName": "articles",
+  "info": {
+    "singularName": "article",
+    "pluralName": "articles",
+    "displayName": "News Article",
+    "description": "A news story."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true,
+      "description": "Web address part. Must be unique."
+    },
+    "tag": {
+      "type": "string",
+      "description": "e.g. Denim"
+    },
+    "date": {
+      "type": "date",
+      "required": true
+    },
+    "dateLabel": {
+      "type": "string",
+      "description": "Date as shown, e.g. 12 Oct 2026"
+    },
+    "teaser": {
+      "type": "text",
+      "description": "Short text on cards"
+    },
+    "lead": {
+      "type": "text",
+      "description": "Opening paragraph"
+    },
+    "cardImage": {
+      "type": "media",
+      "multiple": false,
+      "required": true,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Picture on the News page card"
+    },
+    "homeImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Picture on the Home page card"
+    },
+    "figureImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Picture inside the article"
+    },
+    "figureCaption": {
+      "type": "string"
+    },
+    "body": {
+      "type": "blocks",
+      "description": "The story text"
+    }
+  }
+}
