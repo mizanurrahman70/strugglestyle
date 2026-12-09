@@ -24,7 +24,7 @@ export function CategoryCarousel({ categories, variant = 'home' }) {
       >
         {[0, 1, 2].flatMap((copy) =>
           categories.map((category) => (
-            <CategoryCard key={`${copy}-${category.id}`} category={category} hidden={copy > 0} />
+            <CategoryCard key={`${copy}-${category.id}`} category={category} hidden={copy > 0} variant={variant} />
           )),
         )}
       </div>

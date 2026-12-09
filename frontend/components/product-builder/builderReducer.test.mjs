@@ -63,3 +63,23 @@ test('a style puts its own garments on the avatar', () => {
   assert.deepEqual([s.sel.top, s.sel.bottom], ['shirt', 'skirt']);
   assert.equal(s.mode, 'turn');
 });
+
+test('the active collection tab starts on the first style and follows a style pick', () => {
+  const denim = productBuilders.denim;
+  const s = initBuilder({ cat: denim, style: denim.styles[0] });
+  assert.equal(s.styleId, 'jacket');
+  const next = builderReducer(s, { type: 'style', cat: denim, style: denim.styles[1] });
+  assert.equal(next.styleId, 'skirt');
+  assert.equal(builderReducer(next, { type: 'garment', cat: denim, id: 'dress' }).styleId, 'skirt'); // a garment pick keeps the tab
+  assert.equal(initBuilder({ cat: productBuilders.woven }).styleId, null);
+});
+
+test('a page opened on #skirt: the hash start picks that style, so the tab and the state agree', async () => {
+  const { tabForHash } = await import('./StyleBar/utils.js');
+  const denim = productBuilders.denim;
+  // useStyleBar calls onPick(styles[tabForHash(...)]) once the hash is known (design D4).
+  const picked = denim.styles[tabForHash(denim.styles, '#skirt')];
+  const s = builderReducer(initBuilder({ cat: denim, style: denim.styles[0] }), { type: 'style', cat: denim, style: picked });
+  assert.equal(s.styleId, 'skirt');
+  assert.deepEqual([s.sel.top, s.sel.bottom], ['shirt', 'skirt']);
+});

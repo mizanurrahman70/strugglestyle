@@ -185,9 +185,34 @@ const woven = {
 };
 
 // Denim page style bar (legacy denim.html STYLES); thumbs were relative to products/.
+// `details`: the detail photos shown under the builder while that tab is selected (in this order).
 const denimStyles = [
-  { id: 'jacket', label: 'Jacket & jeans', thumb: 'products/denim/half.webp', top: 'blazer', bottom: 'pants' },
-  { id: 'skirt', label: 'Vest & maxi skirt', thumb: 'products/denim/skirt/half.webp', top: 'shirt', bottom: 'skirt' },
+  {
+    id: 'jacket',
+    label: 'Jacket & jeans',
+    thumb: 'products/denim/half.webp',
+    top: 'blazer',
+    bottom: 'pants',
+    details: [
+      { url: 'products/denim/detail.webp', alt: 'Distressed knee and whiskered front of the light-wash jeans' },
+      { url: 'products/denim/hem.webp', alt: 'Raw-edge wide-leg jean hems over pointed denim boots' },
+      { url: 'products/denim/placket.webp', alt: 'Jacket front placket with metal shank buttons and flap chest pockets' },
+      { url: 'products/denim/wash.webp', alt: 'Close-up of the faded light-blue wash and side seam' },
+    ],
+  },
+  {
+    id: 'skirt',
+    label: 'Vest & maxi skirt',
+    thumb: 'products/denim/skirt/half.webp',
+    top: 'shirt',
+    bottom: 'skirt',
+    details: [
+      { url: 'products/denim/skirt/belt.webp', alt: 'Western belt with a silver buckle on the maxi skirt waistband' },
+      { url: 'products/denim/skirt/hem.webp', alt: 'Maxi skirt hem falling over open-toe denim heels' },
+      { url: 'products/denim/skirt/panels.webp', alt: 'Vertical seamed panels running down the maxi skirt' },
+      { url: 'products/denim/skirt/vest.webp', alt: 'Two-tone ribbed and woven denim halter vest with a patch pocket' },
+    ],
+  },
 ];
 
 // Sub-collections for the other pages: each tab puts a different top and bottom on the avatar. Thumbs reuse the

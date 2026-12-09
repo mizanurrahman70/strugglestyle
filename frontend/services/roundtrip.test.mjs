@@ -14,6 +14,7 @@ import * as sustainability from '../data/sustainability.js';
 import * as company from '../data/company.js';
 import * as quote from '../data/quote.js';
 import * as news from '../data/news.js';
+import * as productBuilder from '../data/productBuilder.js';
 import { toMedia } from '../utils/media.js';
 import { normalizeSettings, normalizePageSeo } from './settings/normalizer.js';
 import { normalizeHome } from './home/normalizer.js';
@@ -23,11 +24,12 @@ import { normalizeAbout } from './company/normalizer.js';
 import { normalizeSustainability } from './sustainability/normalizer.js';
 import { normalizeArticles, normalizeSingleArticle, normalizeNewsIntro } from './news/normalizer.js';
 import { normalizeQuotePage } from './quotePage/normalizer.js';
+import { normalizeBuilder, normalizeCollections } from './products/normalizer.js';
 import { richParts } from './cms/normalize.js';
 
 const require = createRequire(import.meta.url);
 const { buildPlan } = require('../../backend/scripts/seed/mappers/index.js');
-const data = { settings, home, categories, brands, certifications, swatches, manufacturing, sustainability, company, quote, news };
+const data = { settings, home, categories, brands, certifications, swatches, manufacturing, sustainability, company, quote, news, productBuilder };
 const plan = buildPlan(data);
 
 // Markers -> what Strapi's REST API returns. Components get sequential ids, as Strapi gives them.
@@ -93,7 +95,7 @@ test('catalog: markets, brands, categories, certifications, fabrics', () => {
   same(normalizeMarkets(collection(UID('market')), brands.markets[0]), brands.markets);
   const withMarket = { data: collection(UID('brand')).data.map((b) => ({ ...b, market: b.market })) };
   same(normalizeBrands(withMarket), brands.brands.map((b) => ({ ...b, logo: toMedia(b.logo, b.name) })));
-  same(normalizeCategories(collection(UID('category'))), categories.categories.map((c) => ({ ...c, image: media(c.image), clip: c.clip ? { ...c.clip } : null })).map((c) => ({ ...c, gallery: c.gallery })));
+  same(normalizeCategories(collection(UID('category'))), categories.categories.map((c) => ({ ...c, image: media(c.image), productImage: toMedia(c.productImage), clip: c.clip ? { ...c.clip } : null })).map((c) => ({ ...c, gallery: c.gallery })));
   same(normalizeCertifications(collection(UID('certification'))), certifications.certifications.map((c) => ({ ...c, logo: toMedia(c.logo, c.name) })));
   same(normalizeFabrics(collection(UID('fabric'))), swatches.swatches);
 });
@@ -141,4 +143,34 @@ test('rich-title emphasis split: found, not found, at the start and at the end',
   assert.deepEqual(richParts({ title: 'big day', emphasis: 'big' }), [{ text: 'big', em: true }, { text: ' day' }]);
   assert.deepEqual(richParts({ title: 'a big', emphasis: 'big' }), [{ text: 'a ' }, { text: 'big', em: true }]);
   assert.deepEqual(richParts({ title: 'plain' }), [{ text: 'plain' }]);
+});
+
+test('categories: product photo set (Denim) and empty (the others)', () => {
+  const byslug = Object.fromEntries(normalizeCategories(collection(UID('category'))).map((c) => [c.slug, c]));
+  assert.equal(byslug.denim.productImage.url, 'products/denim/model.webp');
+  assert.ok(byslug.denim.productImage.alt);
+  for (const slug of ['lingerie', 'sweater', 'woven', 'knit']) assert.equal(byslug[slug].productImage, null, slug);
+  // Every card links to its product page, from the CMS and from the local data.
+  for (const c of [...Object.values(byslug), ...categories.categories]) assert.equal(c.href, `/products/${c.slug}`, c.slug);
+});
+
+test('product collections: every page\'s tabs round-trip, details included', () => {
+  const rows = plan.filter((p) => p.uid === 'api::product-collection.product-collection');
+  for (const [slug, b] of Object.entries(productBuilder.productBuilders)) {
+    const res = { data: rows.filter((r) => r.data.category.$rel.value === slug).map((p, i) => ({ id: i + 1, ...fake(p.data) })) };
+    const local = b.styles.map((s) => ({ ...s, details: (s.details ?? []).map((d) => toMedia(d)) }));
+    same(normalizeCollections(res), local);
+  }
+});
+
+test('product builder: seed mapper -> normalizer gives the local builder content, related photos included', () => {
+  const rows = collection(UID('product-builder')).data;
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].name, 'Default');
+  assert.equal(rows[0].category, undefined); // the default has no category
+  // Strapi returns the related category with its name; the fake only has the slug the seed linked it by.
+  rows[0].related = rows[0].related.map((r) => ({ ...r, category: { ...r.category, name: categories.categories.find((c) => c.slug === r.category.slug).name } }));
+  const got = normalizeBuilder(rows[0]);
+  const { slug, name, category, seoKey, styles, look, swatch, quoteUrl, initial, ...editable } = productBuilder.productBuilders.woven;
+  same(got, editable);
 });

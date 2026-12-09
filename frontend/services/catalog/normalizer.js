@@ -29,6 +29,7 @@ export const normalizeCategories = (res) =>
     summary: c.summary,
     href: `/products/${c.slug}`,
     image: media(c.image),
+    productImage: media(c.productImage),
     gallery: (c.gallery ?? []).map((g) => media(g).url),
     clip: c.clip
       ? { url: media(c.clip).url, mime: c.clip.mime ?? 'video/mp4', ...(c.placeholderClip ? { placeholder: true } : {}) }

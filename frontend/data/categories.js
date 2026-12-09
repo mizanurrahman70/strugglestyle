@@ -1,5 +1,6 @@
 // Product categories: Strapi collection "category". Shared by the Home and Products carousels
 // (identical markup in legacy/index.html and legacy/products.html).
+// `productImage` (optional) replaces `image` on the Products page card only.
 // Every card has a clip (design D7a); Lingerie's is a placeholder until its own clip exists.
 import 'server-only';
 
@@ -22,6 +23,8 @@ export const categories = [
     summary: 'Jeans, jackets & vests',
     href: '/products/denim',
     image: { url: 'images/cat-denim.jpg', alt: 'Model wearing a denim vest' },
+    // Products page card only (Home keeps `image`). The other categories have none until their photography exists.
+    productImage: { url: 'products/denim/model.webp', alt: 'Model in a light-wash denim jacket and wide-leg jeans' },
     gallery: [
       'products/denim/model.webp',
       'products/denim/skirt/model.webp',

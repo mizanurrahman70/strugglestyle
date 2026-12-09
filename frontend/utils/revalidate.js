@@ -10,11 +10,14 @@ const COLLECTIONS = {
   certification: 'certifications',
   fabric: 'fabrics',
   factory: 'factories',
+  look: 'looks',
   market: 'markets',
   office: 'offices',
   'order-process-step': 'order-process-steps',
   partner: 'partners',
+  'product-builder': 'product-builders',
   'partner-country': 'partner-countries',
+  'product-collection': 'product-collections',
   'team-member': 'team-members',
 };
 export const ALL_TAGS = [...SINGLES, ...Object.values(COLLECTIONS)];

@@ -1,5 +1,5 @@
-// The builder's whole state and the rules for changing it (design D10): the selection, the showcase view, the
-// open rail flyout, the last kind of look change (it picks the transition), and the calculator fields.
+// The builder's whole state and the rules for changing it (design D10): the selection, the active collection tab,
+// the showcase view, the open rail flyout, the last kind of look change (it picks the transition), and the calculator fields.
 import { fabricOf, initialSelection, lookCm, lookMoq, pickColour, pickFabric, pickGarment } from './utils.js';
 
 // GSM follows the fabric, MOQ follows the garments and CM follows the garments' cut & make, each only when that
@@ -28,6 +28,7 @@ export function syncInputs(cat, state) {
 export function initBuilder({ cat, style = null }) {
   return syncInputs(cat, {
     sel: initialSelection(cat, style),
+    styleId: style?.id ?? null, // the active collection tab; its detail photos follow it
     view: 'look', // look | detail | fabric
     flyOpen: null, // colour | fabric | wash | size
     mode: undefined, // turn | drape: how the next look arrives (none for the first one)
@@ -55,7 +56,7 @@ export function builderReducer(state, action) {
       return changed(cat, state, pickFabric(cat, state.sel, action.id), 'drape');
     case 'style': {
       const sel = { ...state.sel, full: null, top: action.style.top, bottom: action.style.bottom };
-      return syncInputs(cat, { ...state, sel, mode: 'turn' });
+      return syncInputs(cat, { ...state, sel, styleId: action.style.id, mode: 'turn' });
     }
     case 'wash':
       return { ...state, sel: { ...state.sel, wash: action.id } };

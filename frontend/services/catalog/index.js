@@ -17,7 +17,7 @@ const get = (query, tag) => fetchStrapi(query, { tags: [tag] });
 export const getCategories = cache(async () =>
   fromCms(
     async () => normalizeCategories(await get(Q.categories, 'categories')),
-    () => categories.map((c) => ({ ...c, image: toMedia(c.image), clip: c.clip ? { ...c.clip } : null })),
+    () => categories.map((c) => ({ ...c, image: toMedia(c.image), productImage: toMedia(c.productImage), clip: c.clip ? { ...c.clip } : null })),
   ),
 );
 export const getCategoriesIntro = cache(async () =>

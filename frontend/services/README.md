@@ -19,8 +19,9 @@ Every service function is wrapped in React `cache()` (one call per request) and 
 |                       | `getBrands`, `getMarkets`, `getReachIntro`                          | collections `brand`, `market`                                 | `brands.js`         |
 |                       | `getCertifications`, `getCertificationsIntro`                       | collection `certification`                                    | `certifications.js` |
 |                       | `getSwatches`, `getSwatchesIntro`                                   | collection `fabric`                                           | `swatches.js`       |
-| `products/`        | `getLookbook`                                                       | collection `look`                                             | `lookbook.js`       |
-|                       | `getProductBuilder(slug)`, `getProductBuilderSlugs`                 | collection `product-builder`                                  | `productBuilder.js` |
+| `products/`        | `getLookbook`                                                       | none yet (local only)                                         | `lookbook.js`       |
+|                       | `getCollections(slug)`                                              | collection `product-collection` (tabs and detail photos)      | `productBuilder.js` |
+|                       | `getProductBuilder(slug)`, `getProductBuilderSlugs`                 | collection `product-builder` (options, rates, related cards): the page's category entry, else the default, via `getBuilderBase(slug)`; `styles` from `getCollections` | `productBuilder.js` |
 | `manufacturing/`   | `getProcess(page)`                                                  | collection `process-step` + single type                       | `manufacturing.js`  |
 |                       | `getMfgIntro`, `getFactories`, `getPartners`, `getManufacturingCta` | single type `manufacturing-page`, collection `partner`        | `manufacturing.js`  |
 | `company/`         | `getAbout`                                                          | single type `about-page`, collections `team-member`, `office` | `company.js`        |
@@ -39,7 +40,7 @@ Every service function is wrapped in React `cache()` (one call per request) and 
 
 ## Strapi (done) and the local fallback
 
-Every service except `products.js` now reads from Strapi. The swap changed only the inside of each service file: function names and returned shapes are the same, and components are untouched.
+Every service now reads from Strapi, except the parts of `products/` listed under **Still local** below. The swap changed only the inside of each service file: function names and returned shapes are the same, and components are untouched.
 
 ```
 page (server) -> services/<domain>/index.js -> fromCms(cmsFn, localFn)
@@ -61,7 +62,7 @@ services/
     index.js        the service: public functions, cache(), fromCms(cms, local)
     normalizer.js   pure: Strapi 5 response -> the shape in this README
     queries.js      the REST queries (explicit populate) for this domain
-  products/       still local (no Strapi model yet)
+  products/       collection tabs from Strapi (index.js, normalizer.js, queries.js); builder options and rates from the `product-builder` collection (queries.js, normalizer.js)
   quote/          client-safe quote submission
   seo/            Next.js metadata helpers
 ```
@@ -72,7 +73,9 @@ A domain that needs another's data imports its service (`catalog` and `manufactu
 - Each domain's `queries.js` holds its REST queries. Strapi 5 has no `populate=deep`, so each query lists its populate explicitly. Single types use the singular API name, collections the plural. Tags (`home-page`, `articles`, …) are what the revalidation webhook targets.
 - `<domain>/normalizer.js` files are pure functions. Code defaults that the CMS does not expose (aria labels, flow-chart text, row flags, section anchors and the soft/flip flags) are merged from `data/*.js`.
 - `utils/media.js` `toMedia` makes relative `/uploads/…` URLs absolute against `STRAPI_URL`.
-- **Still local:** `products.js` (`getLookbook`, `getProductBuilder`, `getProductBuilderSlugs`) and the product SEO keys. They have no Strapi model yet.
+- **Products:** `getCollections(slug)` reads the `product-collection` collection (filtered by category slug, tag `product-collections`) and `getProductBuilder(slug)` puts those tabs into the local builder catalogue as `styles`. When the CMS is unset, down, or has no collection for the page, the local styles are used, so a page never loses its tabs. Category cards on `/products` use the category's optional `productImage` (`getCategories`). A page exists only for the slugs in `data/productBuilder.js`; a CMS category or collection never creates one.
+- **Builder:** `getBuilderBase(slug)` reads every published `product-builder` entry in one request (tag `product-builders`) and uses the first one `normalizeBuilder` accepts, in this order: the entry whose category is the page's, the default entry (no category), then the local data. An entry replaces the default whole (no field-by-field merge), and a bad category entry falls back to the default, so it only affects its own page. `normalizeBuilder` returns today's catalogue shape (tuples and the `pricing` block included), so `pricing.js` and the components are unchanged. Look and swatch paths, the quote link and the first selection are tied to rendered images and code, so they always come from `data/productBuilder.js`.
+- **Still local:** `getProductBuilderSlugs` and the product SEO keys.
 - Environment: see `frontend/.env.example` (`STRAPI_URL`, `STRAPI_API_TOKEN`, `STRAPI_REVALIDATE_SECRET`).
 
 ## Tests

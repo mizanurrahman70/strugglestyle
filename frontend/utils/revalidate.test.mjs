@@ -37,6 +37,8 @@ test('valid article event revalidates the articles tag', async () => {
 test('single types map to their own tag; unknown model and the admin Trigger test clear nothing', async () => {
   assert.deepEqual(tagsForEvent({ model: 'home-page' }), ['home-page']);
   assert.deepEqual(tagsForEvent({ model: 'site-setting' }), ['site-setting']);
+  assert.deepEqual(tagsForEvent({ model: 'product-builder' }), ['product-builders']);
+  assert.deepEqual(tagsForEvent({ model: 'product-collection' }), ['product-collections']);
   assert.deepEqual(tagsForEvent({ model: 'order-process-step' }), ['order-process-steps']);
   assert.deepEqual(tagsForEvent({ event: 'trigger-test' }), []);
   const { POST, calls } = make();

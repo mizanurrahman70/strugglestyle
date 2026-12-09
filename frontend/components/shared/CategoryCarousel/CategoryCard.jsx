@@ -5,9 +5,11 @@ import { mediaUrl } from '@/utils/media';
 
 // One category card: photo, name, summary and an arrow. Its clip (data-clip) is attached by the
 // carousel controller. `hidden` marks the repeated copies that make the loop endless: they are
-// hidden from screen readers and skipped by Tab.
-export function CategoryCard({ category, hidden = false }) {
-  const { name, summary, href, image, clip, holdIntro } = category;
+// hidden from screen readers and skipped by Tab. On the Products page (`variant="products"`) the card shows
+// the category's product photo when it has one; Home always shows the category image.
+export function CategoryCard({ category, hidden = false, variant = 'home' }) {
+  const { name, summary, href, image, productImage, clip, holdIntro } = category;
+  const photo = variant === 'products' ? (productImage ?? image) : image;
   return (
     <Link
       href={href}
@@ -24,7 +26,7 @@ export function CategoryCard({ category, hidden = false }) {
         }
       >
         <Photo
-          media={image}
+          media={photo}
           sizes="(min-width: 860px) 20vw, (min-width: 520px) 34vw, 100vw"
           className="absolute inset-0 size-full object-cover [object-position:center_top] [-webkit-user-drag:none] [transition:transform_1.2s_var(--ease)] group-[.active]/cat:[transform:scale(1.04)]"
           draggable={false}
