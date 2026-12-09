@@ -870,6 +870,40 @@ export interface ApiHomePageHomePage extends Struct.SingleTypeSchema {
   };
 }
 
+export interface ApiLookRenderLookRender extends Struct.CollectionTypeSchema {
+  collectionName: 'look_renders';
+  info: {
+    description: "One picture of the avatar wearing a garment pair in a fabric and colours, shown in the Product Builder. Keys must match the Product Builder's garment, fabric and colour keys.";
+    displayName: 'Look Render';
+    pluralName: 'look-renders';
+    singularName: 'look-render';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    colourFirst: Schema.Attribute.String;
+    colourSecond: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    fabric: Schema.Attribute.String & Schema.Attribute.Required;
+    first: Schema.Attribute.String & Schema.Attribute.Required;
+    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::look-render.look-render'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    second: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiLookLook extends Struct.CollectionTypeSchema {
   collectionName: 'looks';
   info: {
@@ -2116,6 +2150,7 @@ declare module '@strapi/strapi' {
       'api::fabric.fabric': ApiFabricFabric;
       'api::factory.factory': ApiFactoryFactory;
       'api::home-page.home-page': ApiHomePageHomePage;
+      'api::look-render.look-render': ApiLookRenderLookRender;
       'api::look.look': ApiLookLook;
       'api::manufacturing-page.manufacturing-page': ApiManufacturingPageManufacturingPage;
       'api::market.market': ApiMarketMarket;

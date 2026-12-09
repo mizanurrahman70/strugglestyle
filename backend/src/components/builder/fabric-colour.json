@@ -10,7 +10,7 @@
     "key": {
       "type": "string",
       "required": true,
-      "description": "Fixed identifier the site's images and code use. Cannot be changed."
+      "description": "Identifier used by Look Renders. Lowercase letters, digits and dashes, unique within the fabric."
     },
     "name": {
       "type": "string",
@@ -22,6 +22,22 @@
       "required": true,
       "regex": "^#[0-9A-Fa-f]{6}$",
       "description": "Hex code, e.g. #B8CDE3. It also tints the look background."
+    },
+    "swatch": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Swatch image on the colour picker and the floating card."
+    },
+    "smallSwatch": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Small swatch for the chips and rows."
     }
   }
 }

@@ -10,7 +10,7 @@
     "key": {
       "type": "string",
       "required": true,
-      "description": "Fixed identifier the site's images and code use. Cannot be changed."
+      "description": "Identifier used by Look Renders. Lowercase letters, digits and dashes, unique in this list. Changing it breaks the renders that name it."
     },
     "label": {
       "type": "string",
@@ -25,7 +25,7 @@
     "code": {
       "type": "string",
       "required": true,
-      "description": "Fixed. Two letters used in the look code."
+      "description": "Two letters used in the look code."
     },
     "composition": {
       "type": "string",
@@ -51,17 +51,17 @@
     },
     "weave": {
       "type": "string",
-      "description": "e.g. Plain weave, 40s \u00d7 40s"
+      "description": "e.g. Plain weave, 40s × 40s"
     },
     "care": {
       "type": "string",
-      "description": "e.g. Machine wash 30\u00b0C"
+      "description": "e.g. Machine wash 30°C"
     },
     "colours": {
       "type": "component",
       "component": "builder.fabric-colour",
       "repeatable": true,
-      "description": "Edit the names and codes. Do not add or remove: each colour needs its own pictures."
+      "description": "Colour choices. Each colour needs its renders (see Look Render) before the entry can be published."
     }
   }
 }

@@ -23,6 +23,7 @@ const COLLECTIONS = {
   'api::partner.partner': { mainField: 'name', sort: BY_ORDER, list: ['name', 'country', 'row', 'order'] },
   'api::product-builder.product-builder': { mainField: 'name', sort: { defaultSortBy: 'name', defaultSortOrder: 'ASC' }, list: ['name', 'category'] },
   'api::product-collection.product-collection': { mainField: 'name', sort: BY_ORDER, list: ['name', 'key', 'category', 'order'] },
+  'api::look-render.look-render': { mainField: 'fabric', sort: { defaultSortBy: 'fabric', defaultSortOrder: 'ASC' }, list: ['first', 'second', 'fabric', 'colourFirst', 'colourSecond'] },
   'api::look.look': { mainField: 'name', sort: BY_ORDER, list: ['name', 'code', 'category', 'order'] },
   'api::team-member.team-member': { mainField: 'name', sort: BY_ORDER, list: ['name', 'role', 'order'] },
 };

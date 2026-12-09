@@ -312,3 +312,85 @@ test('ten looks seeded in ring order, each linked to a category with its pieces'
   const firstLook = plan.findIndex((p) => p.uid.endsWith('look.look'));
   assert.ok(plan.findLastIndex((p) => p.uid.endsWith('category.category')) < firstLook);
 });
+
+// --- Look renders, swatches and tiles ------------------------------------------------------------
+const { parseRenderName, parseRenders } = require('./mappers/renders');
+const { fillBuilderPictures } = require('./lib/fill');
+const { renderKey, requiredKeys } = require('../../src/api/look-render/renders');
+
+test('render file names parse against the builder, dashes in colour ids included', async () => {
+  const b = (await loadData()).productBuilder.productBuilders.woven;
+  assert.deepEqual(parseRenderName('shirt-skirt-ss-w06-white-sky.webp', b), { first: 'shirt', second: 'skirt', fabric: 'ss-w06', colourFirst: 'white', colourSecond: 'sky' });
+  assert.deepEqual(parseRenderName('blazer-pants-ss-s07-emerald.webp', b), { first: 'blazer', second: 'pants', fabric: 'ss-s07', colourFirst: 'emerald', colourSecond: 'emerald' });
+  assert.deepEqual(parseRenderName('none-pants-ss-w06-sage.webp', b), { first: 'none', second: 'pants', fabric: 'ss-w06', colourFirst: undefined, colourSecond: 'sage' });
+  assert.deepEqual(parseRenderName('dress-none-ss-s07-lilac.webp', b), { first: 'dress', second: undefined, fabric: 'ss-s07', colourFirst: 'lilac', colourSecond: undefined });
+  // a fabric the builder does not have, an unknown colour, an unknown garment
+  assert.equal(parseRenderName('blazer-none-ss-d01-mid-wash.webp', b), null);
+  assert.equal(parseRenderName('shirt-pants-ss-w06-pink.webp', b), null);
+  assert.equal(parseRenderName('cape-none-ss-w06-white.webp', b), null);
+});
+
+test('the shipped renders are exactly the set the default builder requires; the unused fabric is reported', async () => {
+  const data = await loadData();
+  const { items, skipped } = parseRenders(data);
+  const b = data.productBuilder.productBuilders.woven;
+  const required = requiredKeys({
+    garments: b.garments.map((g) => ({ key: g.id, type: g.type })),
+    fabrics: b.fabrics.map((f) => ({ key: f.id, colours: f.colours.map(([key]) => ({ key })) })),
+  });
+  assert.equal(items.length, 168);
+  assert.deepEqual(items.map((i) => i.key).sort(), [...required].sort());
+  assert.equal(skipped.length, 84);
+  assert.ok(skipped.every((f) => f.includes('ss-d01')));
+  assert.ok(items.every((i) => i.data.image.$media.startsWith('products/woven/looks/')));
+});
+
+test('renders come before the builder in the plan, and a second run adds none', async () => {
+  const renders = plan.filter((p) => p.uid.endsWith('look-render.look-render'));
+  assert.equal(renders.length, 168);
+  assert.ok(plan.indexOf(renders.at(-1)) < plan.findIndex((p) => p.uid.endsWith('product-builder')));
+  const rows = [];
+  const documents = () => ({
+    findMany: async ({ filters }) => rows.filter((r) => r.fabric === filters.fabric),
+    create: async ({ data }) => rows.push({ documentId: `r${rows.length}`, ...data, second: data.second ?? null }),
+  });
+  const ctx = { getMedia: async (src) => src, getDocumentId: async () => null };
+  const sample = renders.slice(0, 20);
+  assert.deepEqual(await runPlan(sample, { documents, ctx }), { created: 20, updated: 0, skipped: 0 });
+  assert.deepEqual(await runPlan(sample, { documents, ctx }), { created: 0, updated: 0, skipped: 20 });
+  assert.equal(rows.length, 20);
+  assert.equal(new Set(rows.map(renderKey)).size, 20);
+});
+
+test('the default builder carries swatches, small swatches, tiles, the initial selection and the quote link', () => {
+  const d = builder()[0].data;
+  const shirt = d.garments.find((g) => g.key === 'shirt');
+  const pants = d.garments.find((g) => g.key === 'pants');
+  assert.equal(shirt.tile.$media, 'products/woven/looks/shirt-none-ss-w06-white.webp');
+  assert.equal(pants.tile.$media, 'products/woven/looks/none-pants-ss-w06-white.webp');
+  assert.deepEqual(d.garments.filter((g) => g.initial).map((g) => g.key), ['shirt', 'pants']);
+  assert.ok(d.garments.every((g) => g.quoteLink === '/quote'));
+  const sky = d.fabrics[0].colours.find((c) => c.key === 'sky');
+  assert.equal(sky.swatch.$media, 'images/swatches/ss-w06-sky.webp');
+  assert.equal(sky.smallSwatch.$media, 'images/swatches/ss-w06-sky-sm.webp');
+  const { validateBuilder } = require('../../src/api/product-builder/validate');
+  assert.deepEqual(validateBuilder(d), []);
+});
+
+test('an existing builder gets the missing pictures once, and edited ones are left alone', () => {
+  const desired = { garments: [{ key: 'shirt', tile: 7, quoteLink: '/quote', initial: true }, { key: 'pants', tile: 8, quoteLink: '/quote', initial: true }],
+    fabrics: [{ key: 'f', colours: [{ key: 'a', swatch: 1, smallSwatch: 2 }, { key: 'b', swatch: 3, smallSwatch: 4 }] }] };
+  const existing = {
+    garments: [{ id: 1, key: 'shirt', tile: { id: 99 }, quoteLink: '/products/woven', initial: false }, { id: 2, key: 'pants', tile: null, quoteLink: null, initial: false }],
+    fabrics: [{ id: 1, key: 'f', colours: [{ id: 1, key: 'a', swatch: { id: 50 }, smallSwatch: null }, { id: 2, key: 'b', swatch: null, smallSwatch: null }] }],
+  };
+  const patch = fillBuilderPictures(existing, desired);
+  assert.deepEqual(patch.garments.map((g) => [g.tile, g.quoteLink, g.initial]), [[99, '/products/woven', true], [8, '/quote', true]]);
+  assert.deepEqual(patch.fabrics[0].colours.map((c) => [c.swatch, c.smallSwatch]), [[50, 2], [3, 4]]);
+  // what the patch writes, read back populated, needs nothing more
+  const again = {
+    garments: patch.garments.map((g) => ({ ...g, tile: { id: g.tile } })),
+    fabrics: [{ ...patch.fabrics[0], colours: patch.fabrics[0].colours.map((c) => ({ ...c, swatch: { id: c.swatch }, smallSwatch: { id: c.smallSwatch } })) }],
+  };
+  assert.equal(fillBuilderPictures(again, desired), null);
+});

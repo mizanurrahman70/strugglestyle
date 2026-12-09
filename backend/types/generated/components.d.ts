@@ -90,6 +90,8 @@ export interface BuilderFabricColour extends Struct.ComponentSchema {
     hex: Schema.Attribute.String & Schema.Attribute.Required;
     key: Schema.Attribute.String & Schema.Attribute.Required;
     name: Schema.Attribute.String & Schema.Attribute.Required;
+    smallSwatch: Schema.Attribute.Media<'images'>;
+    swatch: Schema.Attribute.Media<'images'>;
   };
 }
 
@@ -129,6 +131,7 @@ export interface BuilderGarment extends Struct.ComponentSchema {
         },
         number
       >;
+    initial: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     key: Schema.Attribute.String & Schema.Attribute.Required;
     label: Schema.Attribute.String & Schema.Attribute.Required;
     leadMax: Schema.Attribute.Integer &
@@ -155,6 +158,8 @@ export interface BuilderGarment extends Struct.ComponentSchema {
         },
         number
       >;
+    quoteLink: Schema.Attribute.String;
+    tile: Schema.Attribute.Media<'images'>;
     type: Schema.Attribute.Enumeration<['top', 'bottom', 'full']> &
       Schema.Attribute.Required;
     use: Schema.Attribute.Decimal &

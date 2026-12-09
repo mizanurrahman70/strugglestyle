@@ -3,6 +3,7 @@ const { mapSettings } = require('./settings');
 const { mapHome } = require('./home');
 const { mapCatalog } = require('./catalog');
 const { mapBuilder } = require('./builder');
+const { mapRenders } = require('./renders');
 const { mapManufacturing } = require('./manufacturing');
 const { mapSustainability } = require('./sustainability');
 const { mapAbout } = require('./about');
@@ -16,6 +17,7 @@ function buildPlan(data) {
   return [
     ...mapSettings(d.settings),
     ...mapCatalog(d),
+    ...mapRenders(d), // before the builder: publishing it needs every render
     ...mapBuilder(d), // after the categories: its related cards point at them
     ...mapManufacturing(d),
     ...mapSustainability(d),

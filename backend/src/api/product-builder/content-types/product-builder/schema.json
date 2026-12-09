@@ -27,13 +27,13 @@
       "type": "component",
       "component": "builder.garment",
       "repeatable": true,
-      "description": "Edit the values. Do not add or remove: each garment needs its own pictures."
+      "description": "Add, remove or edit garments. Each garment needs its renders before the entry can be published."
     },
     "fabrics": {
       "type": "component",
       "component": "builder.fabric",
       "repeatable": true,
-      "description": "Edit the values. Do not add or remove: each fabric needs its own pictures."
+      "description": "Add, remove or edit fabrics. Each fabric needs its renders before the entry can be published."
     },
     "washes": {
       "type": "component",

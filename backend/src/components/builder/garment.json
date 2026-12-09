@@ -10,7 +10,7 @@
     "key": {
       "type": "string",
       "required": true,
-      "description": "Fixed identifier the site's images and code use. Cannot be changed."
+      "description": "Identifier used by Look Renders and the look code. Lowercase letters, digits and dashes, unique in this list. Changing it breaks the renders that name it."
     },
     "label": {
       "type": "string",
@@ -25,12 +25,12 @@
         "full"
       ],
       "required": true,
-      "description": "Fixed. A top, a bottom or a full-length piece."
+      "description": "A top, a bottom or a full-length piece."
     },
     "code": {
       "type": "string",
       "required": true,
-      "description": "Fixed. Two letters used in the look code."
+      "description": "Two letters used in the look code."
     },
     "moq": {
       "type": "integer",
@@ -66,19 +66,37 @@
       "type": "decimal",
       "min": 0,
       "required": true,
-      "description": "Fixed. Vertical centre of the garment in the avatar picture, in percent.",
+      "description": "Vertical centre of the garment in the avatar picture, in percent.",
       "max": 100
     },
     "focusZoom": {
       "type": "decimal",
       "min": 0.5,
       "required": true,
-      "description": "Fixed. Zoom that fills the garment tile.",
+      "description": "Zoom that fills the garment tile.",
       "max": 10
     },
     "build": {
       "type": "text",
       "description": "Build notes under the garment. One per line."
+    },
+    "tile": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Picture on the garment tile: just this piece. Falls back to the render of this garment alone."
+    },
+    "initial": {
+      "type": "boolean",
+      "default": false,
+      "description": "Worn when the builder opens. Tick one top and one bottom, or one full piece."
+    },
+    "quoteLink": {
+      "type": "string",
+      "regex": "^/(quote|products|contact)([/?#].*)?$",
+      "description": "Where Order now sends the buyer when this garment is worn, e.g. /quote. Leave empty for /quote."
     }
   }
 }

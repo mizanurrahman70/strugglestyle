@@ -1,0 +1,50 @@
+{
+  "kind": "collectionType",
+  "collectionName": "look_renders",
+  "info": {
+    "singularName": "look-render",
+    "pluralName": "look-renders",
+    "displayName": "Look Render",
+    "description": "One picture of the avatar wearing a garment pair in a fabric and colours, shown in the Product Builder. Keys must match the Product Builder's garment, fabric and colour keys."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "first": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$",
+      "description": "Garment key in the first slot (the top or full piece), e.g. shirt. Use none when only a bottom is worn."
+    },
+    "second": {
+      "type": "string",
+      "regex": "^[a-z0-9-]+$",
+      "description": "Garment key in the second slot (the bottom), e.g. pants. Leave empty when nothing is worn there."
+    },
+    "fabric": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$",
+      "description": "Fabric key, e.g. ss-w06"
+    },
+    "colourFirst": {
+      "type": "string",
+      "regex": "^[a-z0-9-]+$",
+      "description": "Colour key of the first garment, e.g. white. Empty when the first slot is none."
+    },
+    "colourSecond": {
+      "type": "string",
+      "regex": "^[a-z0-9-]+$",
+      "description": "Colour key of the second garment, e.g. sky. Empty when the second slot is empty."
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "required": true,
+      "description": "The render. Fill in the alternative text."
+    }
+  }
+}

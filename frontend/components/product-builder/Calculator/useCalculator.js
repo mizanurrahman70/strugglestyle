@@ -11,11 +11,12 @@ export function useCalculator(cat, state) {
   const ship = cat.pricing.shipping.find((s) => s.id === inputs.ship);
   const wash = washOf(cat, sel);
   const size = sizeOf(cat, sel);
+  const quoteUrl = garments.find((g) => g.quote)?.quote ?? cat.quoteUrl; // the first worn garment's link, else the default
   const parsed = readInputs(inputs);
   const checks = checkInputs(parsed, cat.pricing);
   const price = checks.valid ? calcPrice({ garments, fabric, ship, wash, size, ...parsed }, cat.pricing) : null;
   const quoteHref = price
-    ? withQuery(cat.quoteUrl, {
+    ? withQuery(quoteUrl, {
         order: 'now',
         category: cat.category,
         style: lookCode(cat, sel),
@@ -30,7 +31,7 @@ export function useCalculator(cat, state) {
         shipping: ship.label,
         estimate: usd.format(price.unit),
       })
-    : cat.quoteUrl;
+    : quoteUrl;
   return {
     checks,
     price,

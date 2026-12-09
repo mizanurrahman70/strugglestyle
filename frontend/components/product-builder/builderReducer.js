@@ -1,6 +1,6 @@
 // The builder's whole state and the rules for changing it (design D10): the selection, the active collection tab,
 // the showcase view, the open rail flyout, the last kind of look change (it picks the transition), and the calculator fields.
-import { fabricOf, initialSelection, lookCm, lookMoq, pickColour, pickFabric, pickGarment } from './utils.js';
+import { fabricOf, initialSelection, lookCm, lookMoq, normalizeSelection, pickColour, pickFabric, pickGarment } from './utils.js';
 
 // GSM follows the fabric, MOQ follows the garments and CM follows the garments' cut & make, each only when that
 // source changes: a value the buyer typed stays until the garments or fabric change again (legacy syncCalc).
@@ -40,7 +40,7 @@ export function initBuilder({ cat, style = null }) {
 // A look change always syncs the calculator; a garment change also leaves the swatch view for the whole look.
 function changed(cat, state, sel, mode) {
   if (sel === state.sel) return state;
-  return syncInputs(cat, { ...state, sel, mode });
+  return syncInputs(cat, { ...state, sel: normalizeSelection(cat, sel), mode });
 }
 
 export function builderReducer(state, action) {

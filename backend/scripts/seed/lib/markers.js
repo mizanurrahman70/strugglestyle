@@ -19,6 +19,7 @@ const UID = {
   productCollection: 'api::product-collection.product-collection',
   productBuilder: 'api::product-builder.product-builder',
   look: 'api::look.look',
+  lookRender: 'api::look-render.look-render',
   certification: 'api::certification.certification',
   fabric: 'api::fabric.fabric',
   step: 'api::order-process-step.order-process-step',

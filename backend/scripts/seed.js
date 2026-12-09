@@ -29,6 +29,8 @@ async function main() {
 
   const data = await loadData();
   const plan = buildPlan(data);
+  const { skipped } = require('./seed/mappers/renders').parseRenders(data);
+  if (skipped.length) console.warn(`[seed] ${skipped.length} render file(s) skipped (fabric not in the builder, or name not understood): ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ', ...' : ''}`);
 
   const appContext = await compileStrapi();
   const strapi = await createStrapi(appContext).load();
@@ -66,6 +68,24 @@ async function main() {
     reset,
     onWritten: (item) => docIds.delete(`${item.uid}|${item.keyField}|${item.key}`),
   });
+
+  // A builder seeded before pictures lived in the CMS: add the tiles, swatches and fields it lacks, keep the rest.
+  if (!reset) {
+    const { fillBuilderPictures } = require('./seed/lib/fill');
+    const { resolve } = require('./seed/lib/resolve');
+    for (const item of plan.filter((p) => p.uid === 'api::product-builder.product-builder')) {
+      const docs = strapi.documents(item.uid);
+      const existing = await docs.findFirst({
+        filters: { name: item.key },
+        populate: { garments: { populate: ['tile'] }, fabrics: { populate: { colours: { populate: ['swatch', 'smallSwatch'] } } } },
+      });
+      const patch = existing && fillBuilderPictures(existing, await resolve(item.data, ctx));
+      if (patch) {
+        await docs.update({ documentId: existing.documentId, data: patch, status: 'published' });
+        console.log(`[seed] builder "${item.key}": added missing tiles, swatches and fields`);
+      }
+    }
+  }
 
   console.log(`[seed] created ${counts.created}, updated ${counts.updated}, skipped ${counts.skipped}`);
   if (uploader.missing.size) console.log(`[seed] ${uploader.missing.size} missing file(s): ${[...uploader.missing].join(', ')}`);
