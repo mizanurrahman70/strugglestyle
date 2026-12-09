@@ -43,6 +43,23 @@ const CONTENT_TYPES = {
   'api::office.office': COLLECTION_FULL,
   'api::factory.factory': COLLECTION_FULL,
   'api::fabric.fabric': COLLECTION_FULL,
+  // A builder per product page, plus the default (no category). Keys, codes, types and zoom focus are tied to the
+  // rendered images. The Editor adds or removes a category entry; a save check keeps the default and one entry per category.
+  'api::product-builder.product-builder': {
+    editor: {
+      actions: ['C', 'R', 'U', 'D', 'P'],
+      lock: [
+        'garments.key', 'garments.type', 'garments.code', 'garments.focusY', 'garments.focusZoom',
+        'fabrics.key', 'fabrics.code', 'fabrics.colours.key',
+        'washes.key', 'sizeTypes.key', 'shippingMethods.key',
+      ],
+    },
+    writer: { actions: ['R'] },
+    token: ['find', 'findOne'],
+  },
+  // Product page collection tabs; a tab for an unknown category creates no page.
+  'api::product-collection.product-collection': COLLECTION_FULL,
+  'api::look.look': COLLECTION_FULL,
 
   // Each slug maps to a /products/<slug> page in code.
   'api::category.category': FIXED_LIST(['slug']),

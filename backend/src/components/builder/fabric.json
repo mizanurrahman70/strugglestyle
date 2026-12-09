@@ -1,0 +1,67 @@
+{
+  "collectionName": "components_builder_fabrics",
+  "info": {
+    "displayName": "Fabric",
+    "icon": "layer",
+    "description": "A fabric the buyer can choose in the builder. SAMPLE values: confirm with Struggle Style."
+  },
+  "options": {},
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "description": "Fixed identifier the site's images and code use. Cannot be changed."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "e.g. Cotton poplin"
+    },
+    "short": {
+      "type": "string",
+      "required": true,
+      "description": "Short name, e.g. Poplin"
+    },
+    "code": {
+      "type": "string",
+      "required": true,
+      "description": "Fixed. Two letters used in the look code."
+    },
+    "composition": {
+      "type": "string",
+      "required": true,
+      "description": "e.g. 100% cotton"
+    },
+    "gsm": {
+      "type": "string",
+      "required": true,
+      "description": "Shown weight, e.g. 115 GSM"
+    },
+    "grams": {
+      "type": "integer",
+      "min": 1,
+      "required": true,
+      "description": "Weight as a number, grams per square metre, e.g. 115"
+    },
+    "pricePerKg": {
+      "type": "decimal",
+      "min": 0,
+      "required": true,
+      "description": "Fabric price in US dollars per kg, e.g. 7.5"
+    },
+    "weave": {
+      "type": "string",
+      "description": "e.g. Plain weave, 40s \u00d7 40s"
+    },
+    "care": {
+      "type": "string",
+      "description": "e.g. Machine wash 30\u00b0C"
+    },
+    "colours": {
+      "type": "component",
+      "component": "builder.fabric-colour",
+      "repeatable": true,
+      "description": "Edit the names and codes. Do not add or remove: each colour needs its own pictures."
+    }
+  }
+}

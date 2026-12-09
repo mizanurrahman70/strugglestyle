@@ -1,0 +1,78 @@
+{
+  "kind": "collectionType",
+  "collectionName": "product_collections",
+  "info": {
+    "singularName": "product-collection",
+    "pluralName": "product-collections",
+    "displayName": "Product Collection",
+    "description": "A collection tab on a product page (for example Denim's \"Jacket & jeans\"), with its detail photos."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true,
+      "description": "Tab label, e.g. Jacket & jeans"
+    },
+    "key": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$",
+      "description": "Short id used in the page link (#skirt). Lowercase letters, digits and dashes; unique within its product."
+    },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::category.category",
+      "description": "The product page this tab belongs to"
+    },
+    "thumb": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Portrait thumbnail on the tab"
+    },
+    "top": {
+      "type": "enumeration",
+      "enum": [
+        "shirt",
+        "blazer",
+        "dress",
+        "pants",
+        "skirt"
+      ],
+      "description": "Top the avatar wears. Only garment pairs that already have a rendered look show a picture."
+    },
+    "bottom": {
+      "type": "enumeration",
+      "enum": [
+        "shirt",
+        "blazer",
+        "dress",
+        "pants",
+        "skirt"
+      ],
+      "description": "Bottom the avatar wears. Leave empty for none."
+    },
+    "details": {
+      "type": "media",
+      "multiple": true,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Detail photos shown under the builder while this tab is selected. Fill in each photo's alternative text."
+    },
+    "order": {
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "min": 1,
+      "description": "Position in the tab bar: 1 comes first"
+    }
+  }
+}

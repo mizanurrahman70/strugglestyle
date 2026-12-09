@@ -21,6 +21,9 @@ const COLLECTIONS = {
   'api::order-process-step.order-process-step': { mainField: 'title', sort: BY_ORDER, list: ['title', 'phase', 'order'] },
   'api::partner-country.partner-country': { mainField: 'label', sort: BY_ORDER, list: ['label', 'code', 'order'] },
   'api::partner.partner': { mainField: 'name', sort: BY_ORDER, list: ['name', 'country', 'row', 'order'] },
+  'api::product-builder.product-builder': { mainField: 'name', sort: { defaultSortBy: 'name', defaultSortOrder: 'ASC' }, list: ['name', 'category'] },
+  'api::product-collection.product-collection': { mainField: 'name', sort: BY_ORDER, list: ['name', 'key', 'category', 'order'] },
+  'api::look.look': { mainField: 'name', sort: BY_ORDER, list: ['name', 'code', 'category', 'order'] },
   'api::team-member.team-member': { mainField: 'name', sort: BY_ORDER, list: ['name', 'role', 'order'] },
 };
 

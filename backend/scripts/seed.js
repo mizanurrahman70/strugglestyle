@@ -25,7 +25,7 @@ async function main() {
   const { loadData } = require('./seed/lib/load-data');
   const { buildPlan } = require('./seed/mappers');
   const { createUploader } = require('./seed/lib/upload');
-  const { resolve } = require('./seed/lib/resolve');
+  const { runPlan } = require('./seed/lib/run');
 
   const data = await loadData();
   const plan = buildPlan(data);
@@ -60,29 +60,12 @@ async function main() {
   };
   const ctx = { getMedia: (src, alt) => uploader.get(src, alt), getDocumentId };
 
-  const counts = { created: 0, updated: 0, skipped: 0 };
-  for (const item of plan) {
-    const body = await resolve(item.data, ctx);
-    const docs = strapi.documents(item.uid);
-    let existing;
-    if (item.kind === 'single') existing = await docs.findFirst({ status: 'published' }) || (await docs.findFirst());
-    else existing = await docs.findFirst({ filters: { [item.keyField]: item.key } });
-
-    if (existing && !reset) { counts.skipped++; continue; }
-    try {
-      if (existing) {
-        await docs.update({ documentId: existing.documentId, data: body, status: 'published' });
-        counts.updated++;
-      } else {
-        await docs.create({ data: body, status: 'published' });
-        counts.created++;
-      }
-    } catch (e) {
-      const why = (e.details?.errors || []).map((x) => `${(x.path || []).join('.')}: ${x.message}`).join('; ') || e.message;
-      throw new Error(`[seed] ${item.uid} "${item.key ?? 'single'}" failed: ${why}`);
-    }
-    if (item.kind === 'collection') docIds.delete(`${item.uid}|${item.keyField}|${item.key}`);
-  }
+  const counts = await runPlan(plan, {
+    documents: (uid) => strapi.documents(uid),
+    ctx,
+    reset,
+    onWritten: (item) => docIds.delete(`${item.uid}|${item.keyField}|${item.key}`),
+  });
 
   console.log(`[seed] created ${counts.created}, updated ${counts.updated}, skipped ${counts.skipped}`);
   if (uploader.missing.size) console.log(`[seed] ${uploader.missing.size} missing file(s): ${[...uploader.missing].join(', ')}`);

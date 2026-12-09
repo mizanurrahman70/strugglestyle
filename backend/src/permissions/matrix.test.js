@@ -8,6 +8,18 @@ const path = require('node:path');
 const { CONTENT_TYPES, ACTION_IDS } = require('./matrix');
 
 const apiDir = path.join(__dirname, '..', 'api');
+const compDir = path.join(__dirname, '..', 'components');
+
+// Field paths of a schema, with components expanded: `garments`, `garments.key`, `fabrics.colours.key`...
+function fieldPaths(attributes, prefix = '') {
+  return Object.entries(attributes).flatMap(([name, a]) => {
+    const here = `${prefix}${name}`;
+    if (a.type !== 'component') return [here];
+    const [group, file] = a.component.split('.');
+    const comp = JSON.parse(fs.readFileSync(path.join(compDir, group, `${file}.json`), 'utf8'));
+    return [here, ...fieldPaths(comp.attributes, `${here}.`)];
+  });
+}
 const apiUids = fs
   .readdirSync(apiDir, { withFileTypes: true })
   .filter((d) => d.isDirectory())
@@ -16,7 +28,7 @@ const apiUids = fs
     if (!fs.existsSync(ctDir)) return [];
     return fs.readdirSync(ctDir).map((name) => {
       const schema = JSON.parse(fs.readFileSync(path.join(ctDir, name, 'schema.json'), 'utf8'));
-      return { uid: `api::${d.name}.${schema.info.singularName}`, kind: schema.kind, fields: Object.keys(schema.attributes) };
+      return { uid: `api::${d.name}.${schema.info.singularName}`, kind: schema.kind, fields: fieldPaths(schema.attributes) };
     });
   });
 

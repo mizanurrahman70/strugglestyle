@@ -129,8 +129,7 @@ test('the Manufacturing photo override lands on step 8 only', () => {
   assert.equal(steps[7].image.$media, 'images/heros/shipping1.jpg');
 });
 
-test('unseeded types are absent (look, product builder, products SEO)', () => {
-  assert.ok(!plan.some((p) => /look|product-builder|lookbook/.test(p.uid)));
+test('unseeded types are absent (products SEO)', () => {
   assert.ok(!JSON.stringify(plan).includes('"productWoven"'));
 });
 
@@ -139,4 +138,177 @@ test('every media path in the plan exists under frontend/public', async () => {
   const paths = new Set(JSON.stringify(plan).match(/"\$media":"[^"]+"/g).map((m) => m.slice(10, -1)));
   const missing = [...paths].filter((p) => !fs.existsSync(path.resolve(__dirname, '../../../frontend/public', p)));
   assert.deepEqual(missing, []);
+});
+
+// --- Product collections and the Products page card photo -------------------------------------
+const { runPlan } = require('./lib/run');
+
+test('Denim gets a product photo; the other categories leave it empty', () => {
+  const cats = one('category.category').map((c) => c.data);
+  const withPhoto = cats.filter((c) => c.productImage);
+  assert.deepEqual(withPhoto.map((c) => c.slug), ['denim']);
+  assert.equal(withPhoto[0].productImage.$media, 'products/denim/model.webp');
+  assert.ok(withPhoto[0].productImage.alt);
+});
+
+test('one product collection per style tab, linked to its category, ordered per page', async () => {
+  const { productBuilder } = await loadData();
+  const cols = one('product-collection.product-collection');
+  const expected = Object.entries(productBuilder.productBuilders).flatMap(([slug, b]) => b.styles.map((s, i) => [`${slug}/${s.id}`, slug, i + 1]));
+  assert.deepEqual(cols.map((c) => [c.key, c.data.category.$rel.value, c.data.order]), expected);
+  for (const c of cols) assert.deepEqual(c.filters, { key: c.data.key, category: { slug: c.data.category.$rel.value } });
+  // Every collection comes after the category it points at.
+  const firstCollection = plan.findIndex((p) => p.uid.endsWith('product-collection'));
+  assert.ok(plan.findLastIndex((p) => p.uid.endsWith('category.category')) < firstCollection);
+});
+
+test('Denim collections carry their detail photos with alt text', () => {
+  const by = Object.fromEntries(one('product-collection.product-collection').map((c) => [c.key, c.data]));
+  assert.equal(by['denim/jacket'].name, 'Jacket & jeans');
+  assert.deepEqual(by['denim/jacket'].details.map((d) => d.$media), ['detail', 'hem', 'placket', 'wash'].map((n) => `products/denim/${n}.webp`));
+  assert.deepEqual(by['denim/skirt'].details.map((d) => d.$media), ['belt', 'hem', 'panels', 'vest'].map((n) => `products/denim/skirt/${n}.webp`));
+  for (const d of [...by['denim/jacket'].details, ...by['denim/skirt'].details]) assert.ok(d.alt, d.$media);
+  assert.deepEqual(by['woven/shirt-trouser'].details, []);
+});
+
+test('an unknown garment fails the mapper loudly', () => {
+  const { mapProductCollections } = require('./mappers/catalog');
+  assert.throws(() => mapProductCollections({ x: { styles: [{ id: 'a', label: 'A', top: 'cape' }] } }), /unknown garment "cape"/);
+});
+
+// A tiny document store: findFirst honours flat filters and one level of relation filters.
+function fakeDocuments() {
+  const tables = new Map();
+  const matches = (row, filters) =>
+    Object.entries(filters).every(([k, v]) =>
+      v && typeof v === 'object' ? Object.entries(v).every(([f, x]) => row[k]?.[f] === x) : row[k] === v,
+    );
+  const documents = (uid) => {
+    if (!tables.has(uid)) tables.set(uid, []);
+    const rows = tables.get(uid);
+    return {
+      findFirst: async ({ filters } = {}) => rows.find((r) => !filters || matches(r, filters)) ?? null,
+      create: async ({ data }) => rows.push({ documentId: `${uid}#${rows.length}`, ...data }),
+      update: async ({ documentId, data }) => Object.assign(rows.find((r) => r.documentId === documentId), data),
+    };
+  };
+  return { documents, tables };
+}
+
+test('a second seed run creates no duplicate product collections', async () => {
+  const cols = one('product-collection.product-collection');
+  const { documents, tables } = fakeDocuments();
+  // Relations resolve to the category slug so the fake store can filter on category.slug.
+  const ctx = { getMedia: async (src) => src, getDocumentId: async (_u, _f, v) => v };
+  const store = (uid) => {
+    const d = documents(uid);
+    return { ...d, create: ({ data }) => d.create({ data: { ...data, category: { slug: data.category } } }) };
+  };
+  const first = await runPlan(cols, { documents: store, ctx });
+  const second = await runPlan(cols, { documents: store, ctx });
+  assert.deepEqual(first, { created: cols.length, updated: 0, skipped: 0 });
+  assert.deepEqual(second, { created: 0, updated: 0, skipped: cols.length });
+  assert.equal(tables.get('api::product-collection.product-collection').length, cols.length);
+});
+
+test('a missing detail photo is reported and skipped; the collection is still created', async () => {
+  const jacket = one('product-collection.product-collection').find((c) => c.key === 'denim/jacket');
+  const { u, logs } = (() => {
+    const logs = [];
+    const u = createUploader({
+      publicDir: '/pub',
+      findByName: async () => null,
+      upload: async (f) => ({ id: f.name }),
+      exists: (p) => !p.endsWith('hem.webp'),
+      stat: () => ({ size: 1 }),
+      log: (m) => logs.push(m),
+    });
+    return { u, logs };
+  })();
+  const { documents, tables } = fakeDocuments();
+  const ctx = { getMedia: (src, alt) => u.get(src, alt), getDocumentId: async () => 'doc-denim' };
+  const counts = await runPlan([jacket], { documents, ctx });
+  assert.equal(counts.created, 1);
+  const saved = tables.get('api::product-collection.product-collection')[0];
+  assert.deepEqual(saved.details, ['products/denim/detail.webp', 'products/denim/placket.webp', 'products/denim/wash.webp']);
+  assert.deepEqual([...u.missing], ['products/denim/hem.webp']);
+  assert.match(logs[0], /missing file.*hem\.webp/);
+});
+
+// --- Product builder ----------------------------------------------------------------------------
+const builder = () => one('product-builder.product-builder');
+
+test('the product builder is one default entry with every garment, fabric, option and rate', () => {
+  assert.equal(builder().length, 1);
+  const d = builder()[0].data;
+  assert.equal(builder()[0].kind, 'collection');
+  assert.equal(builder()[0].key, 'Default');
+  assert.equal(d.category, undefined); // no category: this is the default
+  assert.equal(d.name, 'Default');
+  assert.deepEqual(
+    [d.garments.length, d.fabrics.length, d.fabrics.map((f) => f.colours.length), d.washes.length, d.sizeTypes.length, d.shippingMethods.length, d.volumeTiers.length, d.related.length],
+    [5, 2, [4, 4], 5, 4, 4, 3, 4],
+  );
+  assert.deepEqual(d.garments.map((g) => g.key), ['shirt', 'blazer', 'dress', 'pants', 'skirt']);
+  assert.deepEqual([d.sampleDaysMin, d.sampleDaysMax, d.gsmMin, d.gsmMax, d.margin, d.smallRunCap], [7, 10, 60, 400, 0.12, 0.4]);
+});
+
+test('the builder content passes the CMS save check, so the seed is accepted', () => {
+  const { validateBuilder } = require('../../src/api/product-builder/validate');
+  assert.deepEqual(validateBuilder(builder()[0].data), []);
+});
+
+test('related cards point at existing categories by slug, and every photo is a marker', () => {
+  const slugs = new Set(one('category.category').map((c) => c.data.slug));
+  for (const r of builder()[0].data.related) {
+    assert.ok(slugs.has(r.category.$rel.value), r.label);
+    assert.equal(r.category.$rel.uid, 'api::category.category');
+    assert.ok(r.photo.$media && r.hoverPhoto.$media, r.label);
+  }
+  const firstBuilder = plan.findIndex((p) => p.uid.endsWith('product-builder'));
+  assert.ok(plan.findLastIndex((p) => p.uid.endsWith('category.category')) < firstBuilder);
+});
+
+test('a second run leaves the default alone and adds no second default; --reset overwrites it', async () => {
+  const item = builder()[0];
+  const { documents, tables } = fakeDocuments();
+  const ctx = { getMedia: async (src) => src, getDocumentId: async (_u, _f, v) => v };
+  assert.deepEqual(await runPlan([item], { documents, ctx }), { created: 1, updated: 0, skipped: 0 });
+  assert.deepEqual(await runPlan([item], { documents, ctx }), { created: 0, updated: 0, skipped: 1 });
+  assert.deepEqual(await runPlan([item], { documents, ctx, reset: true }), { created: 0, updated: 1, skipped: 0 });
+  assert.equal(tables.get('api::product-builder.product-builder').length, 1);
+});
+
+test('a missing related photo is reported and skipped; the builder is still created', async () => {
+  const logs = [];
+  const u = createUploader({
+    publicDir: '/pub', findByName: async () => null, upload: async (f) => ({ id: f.name }),
+    exists: (p) => !p.endsWith('look-denimjacket.jpg'), stat: () => ({ size: 1 }), log: (m) => logs.push(m),
+  });
+  const { documents, tables } = fakeDocuments();
+  const ctx = { getMedia: (src, alt) => u.get(src, alt), getDocumentId: async (_u, _f, v) => v };
+  const counts = await runPlan([builder()[0]], { documents, ctx });
+  assert.equal(counts.created, 1);
+  const saved = tables.get('api::product-builder.product-builder')[0];
+  const denim = saved.related.find((r) => r.label === 'Cropped denim jacket');
+  assert.equal(denim.photo, undefined);
+  assert.deepEqual([...u.missing], ['images/look-denimjacket.jpg']);
+});
+
+// --- Lookbook looks ---------------------------------------------------------------------------
+test('ten looks seeded in ring order, each linked to a category with its pieces', async () => {
+  const { lookbook } = await loadData();
+  const looks = one('look.look');
+  assert.equal(looks.length, lookbook.looks.length);
+  assert.equal(looks.length, 10);
+  assert.deepEqual(looks.map((l) => l.key), lookbook.looks.map((l) => l.code));
+  assert.deepEqual(looks.map((l) => l.data.order), looks.map((_, i) => i + 1));
+  looks.forEach((l, i) => {
+    assert.ok(l.data.category.$rel.value);
+    assert.equal(l.data.image.$media, lookbook.looks[i].image.url);
+    assert.equal(l.data.pieces.length, lookbook.looks[i].pieces.length);
+    for (const p of l.data.pieces) assert.ok(p.name && p.moq && p.swatch.$media);
+  });
+  const firstLook = plan.findIndex((p) => p.uid.endsWith('look.look'));
+  assert.ok(plan.findLastIndex((p) => p.uid.endsWith('category.category')) < firstLook);
 });

@@ -1,0 +1,38 @@
+{
+  "collectionName": "components_builder_shipping_methods",
+  "info": {
+    "displayName": "Shipping method",
+    "icon": "truck",
+    "description": "A shipping choice in the calculator."
+  },
+  "options": {},
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "description": "Fixed identifier the site's images and code use. Cannot be changed."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "e.g. Sea freight"
+    },
+    "perKg": {
+      "type": "decimal",
+      "min": 0,
+      "required": true,
+      "description": "Freight in US dollars per kg, e.g. 1.1"
+    },
+    "minimum": {
+      "type": "decimal",
+      "min": 0,
+      "required": true,
+      "description": "Minimum freight charge in US dollars"
+    },
+    "days": {
+      "type": "string",
+      "required": true,
+      "description": "e.g. 25\u201335 days in transit"
+    }
+  }
+}

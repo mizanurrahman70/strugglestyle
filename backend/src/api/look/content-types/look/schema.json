@@ -1,0 +1,42 @@
+{
+  "kind": "collectionType",
+  "collectionName": "looks",
+  "info": {
+    "singularName": "look",
+    "pluralName": "looks",
+    "displayName": "Look",
+    "description": "A look in the Products page lookbook ring, with the pieces it is made of."
+  },
+  "options": { "draftAndPublish": true },
+  "pluginOptions": {},
+  "attributes": {
+    "name": { "type": "string", "required": true, "description": "e.g. Silk sleep set" },
+    "code": { "type": "uid", "required": true, "description": "Style code, e.g. SS-L01" },
+    "category": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::category.category",
+      "description": "Product category shown as 'Category · Lingerie'"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"],
+      "required": true,
+      "description": "Portrait photo on the ring. Fill in the alternative text."
+    },
+    "pieces": {
+      "type": "component",
+      "repeatable": true,
+      "component": "look.piece",
+      "description": "Pieces in this look"
+    },
+    "order": {
+      "type": "integer",
+      "required": true,
+      "default": 1,
+      "min": 1,
+      "description": "Position on the ring: 1 comes first"
+    }
+  }
+}

@@ -3,9 +3,12 @@
 const { applyContentManagerConfig } = require('./admin-config/content-manager');
 const { syncPermissions } = require('./permissions/sync');
 const { syncRevalidateWebhook } = require('./webhooks/revalidate');
+const { registerBuilderValidation } = require('./api/product-builder/validate');
 
 module.exports = {
-  register(/*{ strapi }*/) {},
+  register({ strapi }) {
+    registerBuilderValidation(strapi);
+  },
 
   async bootstrap({ strapi }) {
     await applyContentManagerConfig(strapi);

@@ -1,0 +1,27 @@
+{
+  "collectionName": "components_builder_fabric_colours",
+  "info": {
+    "displayName": "Fabric colour",
+    "icon": "brush",
+    "description": "A colour choice for a builder fabric."
+  },
+  "options": {},
+  "attributes": {
+    "key": {
+      "type": "string",
+      "required": true,
+      "description": "Fixed identifier the site's images and code use. Cannot be changed."
+    },
+    "name": {
+      "type": "string",
+      "required": true,
+      "description": "e.g. Sky"
+    },
+    "hex": {
+      "type": "string",
+      "required": true,
+      "regex": "^#[0-9A-Fa-f]{6}$",
+      "description": "Hex code, e.g. #B8CDE3. It also tints the look background."
+    }
+  }
+}

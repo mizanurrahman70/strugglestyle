@@ -43,6 +43,250 @@ export interface AboutLetterBlock extends Struct.ComponentSchema {
   };
 }
 
+export interface BuilderFabric extends Struct.ComponentSchema {
+  collectionName: 'components_builder_fabrics';
+  info: {
+    description: 'A fabric the buyer can choose in the builder. SAMPLE values: confirm with Struggle Style.';
+    displayName: 'Fabric';
+    icon: 'layer';
+  };
+  attributes: {
+    care: Schema.Attribute.String;
+    code: Schema.Attribute.String & Schema.Attribute.Required;
+    colours: Schema.Attribute.Component<'builder.fabric-colour', true>;
+    composition: Schema.Attribute.String & Schema.Attribute.Required;
+    grams: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    gsm: Schema.Attribute.String & Schema.Attribute.Required;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    pricePerKg: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    short: Schema.Attribute.String & Schema.Attribute.Required;
+    weave: Schema.Attribute.String;
+  };
+}
+
+export interface BuilderFabricColour extends Struct.ComponentSchema {
+  collectionName: 'components_builder_fabric_colours';
+  info: {
+    description: 'A colour choice for a builder fabric.';
+    displayName: 'Fabric colour';
+    icon: 'brush';
+  };
+  attributes: {
+    hex: Schema.Attribute.String & Schema.Attribute.Required;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface BuilderGarment extends Struct.ComponentSchema {
+  collectionName: 'components_builder_garments';
+  info: {
+    description: 'One garment the buyer can put on the avatar. SAMPLE values: confirm with Struggle Style.';
+    displayName: 'Garment';
+    icon: 'shirt';
+  };
+  attributes: {
+    build: Schema.Attribute.Text;
+    cm: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    code: Schema.Attribute.String & Schema.Attribute.Required;
+    focusY: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 100;
+          min: 0;
+        },
+        number
+      >;
+    focusZoom: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 10;
+          min: 0.5;
+        },
+        number
+      >;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    leadMax: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    leadMin: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    moq: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    type: Schema.Attribute.Enumeration<['top', 'bottom', 'full']> &
+      Schema.Attribute.Required;
+    use: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+  };
+}
+
+export interface BuilderRelatedLook extends Struct.ComponentSchema {
+  collectionName: 'components_builder_related_looks';
+  info: {
+    description: 'One card under "You may also like".';
+    displayName: 'Related look';
+    icon: 'heart';
+  };
+  attributes: {
+    category: Schema.Attribute.Relation<'oneToOne', 'api::category.category'>;
+    hoverPhoto: Schema.Attribute.Media<'images'>;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    moq: Schema.Attribute.String & Schema.Attribute.Required;
+    photo: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+  };
+}
+
+export interface BuilderShippingMethod extends Struct.ComponentSchema {
+  collectionName: 'components_builder_shipping_methods';
+  info: {
+    description: 'A shipping choice in the calculator.';
+    displayName: 'Shipping method';
+    icon: 'truck';
+  };
+  attributes: {
+    days: Schema.Attribute.String & Schema.Attribute.Required;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    minimum: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    perKg: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+  };
+}
+
+export interface BuilderSizeType extends Struct.ComponentSchema {
+  collectionName: 'components_builder_size_types';
+  info: {
+    description: 'A size type and the extra fabric it needs.';
+    displayName: 'Size type';
+    icon: 'ruler';
+  };
+  attributes: {
+    extraFabric: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 1;
+          min: 0;
+        },
+        number
+      >;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    sizeRun: Schema.Attribute.String;
+  };
+}
+
+export interface BuilderVolumeTier extends Struct.ComponentSchema {
+  collectionName: 'components_builder_volume_tiers';
+  info: {
+    description: 'A volume discount.';
+    displayName: 'Volume tier';
+    icon: 'stack';
+  };
+  attributes: {
+    discount: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 1;
+          min: 0;
+        },
+        number
+      >;
+    fromQty: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+  };
+}
+
+export interface BuilderWash extends Struct.ComponentSchema {
+  collectionName: 'components_builder_washs';
+  info: {
+    description: 'A wash option and what it adds to the price.';
+    displayName: 'Wash';
+    icon: 'droplet';
+  };
+  attributes: {
+    costPerPiece: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    note: Schema.Attribute.String;
+  };
+}
+
 export interface FabricColour extends Struct.ComponentSchema {
   collectionName: 'components_fabric_colours';
   info: {
@@ -86,6 +330,21 @@ export interface HomeProofStat extends Struct.ComponentSchema {
       Schema.Attribute.DefaultTo<'sprout'>;
     label: Schema.Attribute.String & Schema.Attribute.Required;
     value: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
+export interface LookPiece extends Struct.ComponentSchema {
+  collectionName: 'components_look_pieces';
+  info: {
+    description: 'One piece in a lookbook look.';
+    displayName: 'Piece';
+    icon: 'shirt';
+  };
+  attributes: {
+    detail: Schema.Attribute.String;
+    moq: Schema.Attribute.String & Schema.Attribute.Required;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    swatch: Schema.Attribute.Media<'images'>;
   };
 }
 
@@ -329,9 +588,18 @@ declare module '@strapi/strapi' {
       'about.ceo-fact': AboutCeoFact;
       'about.journey-step': AboutJourneyStep;
       'about.letter-block': AboutLetterBlock;
+      'builder.fabric': BuilderFabric;
+      'builder.fabric-colour': BuilderFabricColour;
+      'builder.garment': BuilderGarment;
+      'builder.related-look': BuilderRelatedLook;
+      'builder.shipping-method': BuilderShippingMethod;
+      'builder.size-type': BuilderSizeType;
+      'builder.volume-tier': BuilderVolumeTier;
+      'builder.wash': BuilderWash;
       'fabric.colour': FabricColour;
       'home.hero-slide': HomeHeroSlide;
       'home.proof-stat': HomeProofStat;
+      'look.piece': LookPiece;
       'manufacturing.cert-logo': ManufacturingCertLogo;
       'manufacturing.factory-figures': ManufacturingFactoryFigures;
       'manufacturing.factory-number': ManufacturingFactoryNumber;

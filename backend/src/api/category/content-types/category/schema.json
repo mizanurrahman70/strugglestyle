@@ -35,6 +35,15 @@
       ],
       "description": "Card picture"
     },
+    "productImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ],
+      "description": "Photo on the Products page card. Leave empty to use the card picture."
+    },
     "gallery": {
       "type": "media",
       "multiple": true,

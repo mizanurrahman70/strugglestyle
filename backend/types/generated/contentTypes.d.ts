@@ -647,6 +647,7 @@ export interface ApiCategoryCategory extends Struct.CollectionTypeSchema {
       Schema.Attribute.DefaultTo<1>;
     placeholderClip: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<false>;
+    productImage: Schema.Attribute.Media<'images'>;
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
     summary: Schema.Attribute.String;
@@ -863,6 +864,45 @@ export interface ApiHomePageHomePage extends Struct.SingleTypeSchema {
     seo: Schema.Attribute.Component<'shared.seo', false>;
     swatchesIntro: Schema.Attribute.Component<'shared.section-intro', false>;
     swatchesNote: Schema.Attribute.Text;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiLookLook extends Struct.CollectionTypeSchema {
+  collectionName: 'looks';
+  info: {
+    description: 'A look in the Products page lookbook ring, with the pieces it is made of.';
+    displayName: 'Look';
+    pluralName: 'looks';
+    singularName: 'look';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
+    code: Schema.Attribute.UID & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    image: Schema.Attribute.Media<'images'> & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::look.look'> &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    order: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<1>;
+    pieces: Schema.Attribute.Component<'look.piece', true>;
+    publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1171,6 +1211,188 @@ export interface ApiPartnerPartner extends Struct.CollectionTypeSchema {
     row: Schema.Attribute.Enumeration<['machineMakers', 'brands']> &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'machineMakers'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiProductBuilderProductBuilder
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'product_builders';
+  info: {
+    description: 'What the look builder on a product page offers: garments, fabrics, washes, sizes and the price rates. The entry with no category is the default every page uses. Give a category its own entry to change only that page. SAMPLE rates: confirm with Struggle Style before launch.';
+    displayName: 'Product Builder';
+    pluralName: 'product-builders';
+    singularName: 'product-builder';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    category: Schema.Attribute.Relation<'oneToOne', 'api::category.category'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    fabrics: Schema.Attribute.Component<'builder.fabric', true>;
+    garments: Schema.Attribute.Component<'builder.garment', true>;
+    gsmMax: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    gsmMin: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::product-builder.product-builder'
+    > &
+      Schema.Attribute.Private;
+    margin: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 1;
+          min: 0;
+        },
+        number
+      >;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    packing: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    packKg: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    publishedAt: Schema.Attribute.DateTime;
+    related: Schema.Attribute.Component<'builder.related-look', true>;
+    sampleDaysMax: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    sampleDaysMin: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      >;
+    shippingMethods: Schema.Attribute.Component<
+      'builder.shipping-method',
+      true
+    >;
+    sizeTypes: Schema.Attribute.Component<'builder.size-type', true>;
+    smallRunCap: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 1;
+          min: 0;
+        },
+        number
+      >;
+    smallRunStep: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 1;
+          min: 0;
+        },
+        number
+      >;
+    trims: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    volumeTiers: Schema.Attribute.Component<'builder.volume-tier', true>;
+    washes: Schema.Attribute.Component<'builder.wash', true>;
+    wastage: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 1;
+          min: 0;
+        },
+        number
+      >;
+  };
+}
+
+export interface ApiProductCollectionProductCollection
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'product_collections';
+  info: {
+    description: 'A collection tab on a product page (for example Denim\'s "Jacket & jeans"), with its detail photos.';
+    displayName: 'Product Collection';
+    pluralName: 'product-collections';
+    singularName: 'product-collection';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    bottom: Schema.Attribute.Enumeration<
+      ['shirt', 'blazer', 'dress', 'pants', 'skirt']
+    >;
+    category: Schema.Attribute.Relation<'manyToOne', 'api::category.category'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    details: Schema.Attribute.Media<'images', true>;
+    key: Schema.Attribute.String & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::product-collection.product-collection'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    order: Schema.Attribute.Integer &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 1;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<1>;
+    publishedAt: Schema.Attribute.DateTime;
+    thumb: Schema.Attribute.Media<'images'>;
+    top: Schema.Attribute.Enumeration<
+      ['shirt', 'blazer', 'dress', 'pants', 'skirt']
+    >;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1894,6 +2116,7 @@ declare module '@strapi/strapi' {
       'api::fabric.fabric': ApiFabricFabric;
       'api::factory.factory': ApiFactoryFactory;
       'api::home-page.home-page': ApiHomePageHomePage;
+      'api::look.look': ApiLookLook;
       'api::manufacturing-page.manufacturing-page': ApiManufacturingPageManufacturingPage;
       'api::market.market': ApiMarketMarket;
       'api::news-page.news-page': ApiNewsPageNewsPage;
@@ -1901,6 +2124,8 @@ declare module '@strapi/strapi' {
       'api::order-process-step.order-process-step': ApiOrderProcessStepOrderProcessStep;
       'api::partner-country.partner-country': ApiPartnerCountryPartnerCountry;
       'api::partner.partner': ApiPartnerPartner;
+      'api::product-builder.product-builder': ApiProductBuilderProductBuilder;
+      'api::product-collection.product-collection': ApiProductCollectionProductCollection;
       'api::quote-page.quote-page': ApiQuotePageQuotePage;
       'api::site-setting.site-setting': ApiSiteSettingSiteSetting;
       'api::sustainability-page.sustainability-page': ApiSustainabilityPageSustainabilityPage;

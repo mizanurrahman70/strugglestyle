@@ -46,9 +46,10 @@ Permissions are code, not clicks. `src/permissions/matrix.js` holds one row per 
 | | Editor (the client) | News Writer | Website token |
 |---|---|---|---|
 | Home, Manufacturing, Sustainability, About, News, Quote pages | read, edit, publish | read | find |
+| Product Builder (garments, fabrics, washes, sizes, price rates, related cards) | create, read, edit, delete, publish. Item keys, garment type, code and zoom focus are read-only. Garments, fabrics and colours cannot be added or removed: a save without exactly the known ones is refused | read | find, findOne |
 | Site Settings | read, edit, publish. Menus, header button, theme colours and logos are read-only | read | find |
 | News Articles | everything | create, read, edit own drafts. No publish, no delete | find, findOne |
-| Brands, Certifications, Partners, Team Members, Offices, Factories, Fabrics | everything | read | find, findOne |
+| Brands, Certifications, Partners, Team Members, Offices, Factories, Fabrics, Product Collections | everything | read | find, findOne |
 | Product Categories | read, edit, publish. The slug is read-only. No create or delete | read | find, findOne |
 | Markets, Partner Countries | read, edit, publish. Code and flags are read-only. No create or delete | read | find, findOne |
 | Order Process Steps | read, edit, publish. No create or delete | read | find, findOne |
@@ -57,6 +58,8 @@ Permissions are code, not clicks. `src/permissions/matrix.js` holds one row per 
 Adding a content type? Add a row to the matrix. `npm test` fails until you do.
 
 ### Community Edition check (task 4.3)
+
+**Product Builder entries.** The entry with no category is the default every product page uses. To give one page its own garments, fabrics or rates, duplicate the default, set its **category** (Woven, Denim, Lingerie, Sweater or Knit) and edit the copy: that entry replaces the default whole for that page, and deleting it returns the page to the default. A save is refused if it would make a second default or a second entry for the same category, and the default cannot be deleted.
 
 Custom roles, field-level permissions and the "Is creator" condition all work on the installed Community Edition (Strapi 5.65), so no fallback was needed. The Editor role is Strapi's built-in one, so it keeps its name and code (`strapi-editor`). The built-in **Author** role is not managed here: do not assign it.
 
