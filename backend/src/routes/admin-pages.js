@@ -1,7 +1,7 @@
 // Admin routes for page drafts (spec admin-auth, task 3.6). Every route needs a signed-in admin, and writes need the CSRF token.
 // The guards sit on each route, not on the router, so the public `GET /pages/:key` after this router is never affected.
 import { Router } from 'express';
-import { HttpError } from '../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 
 export function adminPagesRouter(content, guard = []) {
   const router = Router();

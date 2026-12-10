@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import express from 'express';
-import { assertValidKey } from './keys.js';
+import { assertValidKey } from '#integrations/storage/keys.js';
 
 /**
  * @param {object} options

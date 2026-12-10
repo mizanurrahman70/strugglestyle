@@ -2,9 +2,9 @@
 //   npm run create-admin -- <username> [--name "Full Name"] [--password "..."]
 // The password can also come from CREATE_ADMIN_PASSWORD, or be typed when asked.
 import { createInterface } from 'node:readline/promises';
-import { ConfigError, loadConfig } from '../config/env.js';
-import { connectDatabase, DatabaseError, disconnectDatabase } from '../db/connect.js';
-import { HttpError } from '../lib/http-error.js';
+import { ConfigError, loadConfig } from '#config/env.js';
+import { connectDatabase, DatabaseError, disconnectDatabase } from '#database/connect.js';
+import { HttpError } from '#common/errors/http-error.js';
 import '../models/index.js';
 import { createAuthService } from '../services/auth/index.js';
 

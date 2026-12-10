@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { createApp } from '../src/app.js';
-import { loadConfig } from '../src/config/env.js';
-import { createStorage } from '../src/services/storage/index.js';
-import { createLocalStorage } from '../src/services/storage/local.js';
+import { loadConfig } from '#config/env.js';
+import { createStorage } from '#integrations/storage/index.js';
+import { createLocalStorage } from '#integrations/storage/local.js';
 import { testEnv } from './helpers/env.js';
 import { serve } from './helpers/http.js';
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { createRevalidator } from '../src/services/revalidate.js';
+import { createRevalidator } from '#integrations/revalidate.js';
 
 const make = (responses, options = {}) => {
   const requests = [];

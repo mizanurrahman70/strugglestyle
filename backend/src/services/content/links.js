@@ -1,7 +1,7 @@
 // Linked sections (design D13): a section on one page that shows a section owned by another page, so the content
 // is edited in one place. "Which pages link to this page?" is an indexed lookup over the sections themselves.
 import { isPageKey, pageOf } from '@strugglestyle/sections';
-import { HttpError } from '../../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 import { Page } from '../../models/page.js';
 import { isLinked, migrateSections } from './sections.js';
 

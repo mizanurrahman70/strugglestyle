@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet, MongoMemoryServer } from 'mongodb-memory-server';
-import { assertReplicaSet, connectDatabase, DatabaseError, disconnectDatabase, isDatabaseReady, redactUri } from '../src/db/connect.js';
+import { assertReplicaSet, connectDatabase, DatabaseError, disconnectDatabase, isDatabaseReady, redactUri } from '#database/connect.js';
 
 const uniqueSlug = new mongoose.Schema({ key: { type: String, required: true, unique: true }, tags: [String] });
 uniqueSlug.index({ tags: 1 });

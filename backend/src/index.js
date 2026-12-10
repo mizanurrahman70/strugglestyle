@@ -1,13 +1,13 @@
 // Server entry point: validate the environment, connect to MongoDB, then listen.
 // Any startup failure prints one clear message and exits with code 1.
 import { createApp } from './app.js';
-import { ConfigError, loadConfig } from './config/env.js';
+import { ConfigError, loadConfig } from '#config/env.js';
 import './models/index.js';
 import { createAuthService } from './services/auth/index.js';
 import { createContentService } from './services/content/index.js';
-import { createRevalidator } from './services/revalidate.js';
-import { createStorage } from './services/storage/index.js';
-import { connectDatabase, DatabaseError, disconnectDatabase, isDatabaseReady } from './db/connect.js';
+import { createRevalidator } from '#integrations/revalidate.js';
+import { createStorage } from '#integrations/storage/index.js';
+import { connectDatabase, DatabaseError, disconnectDatabase, isDatabaseReady } from '#database/connect.js';
 
 let config;
 try {

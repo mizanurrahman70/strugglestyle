@@ -1,10 +1,9 @@
-// requireAdmin, CSRF and origin checks, login rate limiting and key sanitising (spec admin-auth, design D8).
+// requireAdmin, CSRF and origin checks and login rate limiting (spec admin-auth, design D8).
 import { timingSafeEqual } from 'node:crypto';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { COOKIES } from '../lib/cookies.js';
-import { HttpError } from '../lib/http-error.js';
-
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+import { HttpError } from '#common/errors/http-error.js';
+import { originOf, SAFE_METHODS } from '#common/utils/origin.js';
 
 /** Sets `req.admin` from the access-token cookie, or answers 401. */
 export function requireAdmin(auth) {
@@ -15,14 +14,6 @@ export function requireAdmin(auth) {
     next();
   };
 }
-
-const originOf = (value) => {
-  try {
-    return new URL(value).origin;
-  } catch {
-    return null;
-  }
-};
 
 /** Cookie-authenticated writes must come from an allowed origin (Origin, or Referer when there is none). */
 export function requireAllowedOrigin(config) {
@@ -73,17 +64,4 @@ export function loginRateLimits({ limit = 5, windowMs = 15 * 60 * 1000 } = {}) {
     keyGenerator: (req) => `u:${typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : ''}`,
   });
   return [byIp, byUsername];
-}
-
-/** Rejects JSON bodies and queries with keys that start with `$` or contain `.` (NoSQL operator injection). */
-export function rejectUnsafeKeys() {
-  const unsafe = (value, depth = 0) => {
-    if (!value || typeof value !== 'object' || depth > 50) return false;
-    return Object.entries(value).some(([k, v]) => k.startsWith('$') || k.includes('.') || unsafe(v, depth + 1));
-  };
-  return (req, _res, next) => {
-    if (unsafe(req.body) || unsafe(req.query))
-      return next(new HttpError(400, 'invalid_keys', 'Field names must not start with "$" or contain "."'));
-    next();
-  };
 }

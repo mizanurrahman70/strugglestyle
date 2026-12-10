@@ -2,7 +2,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { HttpError } from '../../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 import { Admin, Session } from '../../models/index.js';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;

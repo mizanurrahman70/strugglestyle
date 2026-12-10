@@ -4,7 +4,7 @@ import { after, before, describe, test } from 'node:test';
 import { collections, entryChangeErrors, isValidSlug, validateProps } from '@strugglestyle/sections';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
-import { connectDatabase, disconnectDatabase } from '../src/db/connect.js';
+import { connectDatabase, disconnectDatabase } from '#database/connect.js';
 import { Entry } from '../src/models/index.js';
 import { blocksToHtml } from '../scripts/seed/lib/html.js';
 import { loadData } from '../scripts/seed/lib/load-data.js';

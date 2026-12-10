@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ConfigError, loadConfig } from '../src/config/env.js';
+import { ConfigError, loadConfig } from '#config/env.js';
 import { testEnv } from './helpers/env.js';
 
 test('a complete environment loads with defaults filled in', () => {

@@ -3,8 +3,9 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { rejectUnsafeKeys, requireAdmin, requireCsrf } from './middleware/auth.js';
-import { errorHandler, notFound } from './middleware/error.js';
+import { requireAdmin, requireCsrf } from './middleware/auth.js';
+import { rejectUnsafeKeys } from '#common/middleware/reject-unsafe-keys.js';
+import { errorHandler, notFound } from '#common/middleware/error-handler.js';
 import { authRouter } from './routes/auth.js';
 import { collectionsRouter } from './routes/collections.js';
 import { adminCollectionsRouter } from './routes/admin-collections.js';
@@ -16,7 +17,7 @@ export const JSON_LIMIT = '1mb';
 
 /**
  * @param {object} options
- * @param {ReturnType<import('./config/env.js').loadConfig>} options.config
+ * @param {ReturnType<import('#config/env.js').loadConfig>} options.config
  * @param {{ handler?: import('express').RequestHandler }} [options.storage] Storage driver; its files are served at /uploads.
  * @param {() => boolean} [options.dbReady] Reports whether MongoDB is connected, for /health.
  * @param {ReturnType<import('./services/content/index.js').createContentService>} [options.content] The content service the admin routes use (they are mounted when `auth` is also given).

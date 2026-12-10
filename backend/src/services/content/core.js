@@ -7,7 +7,7 @@
 // User content only ever enters an aggregation pipeline through `$literal`, so text such as "$100" is stored as text.
 import { isDeepStrictEqual } from 'node:util';
 import mongoose from 'mongoose';
-import { HttpError } from '../../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 import { Version } from '../../models/version.js';
 import { collectMediaRefs } from './media-refs.js';
 

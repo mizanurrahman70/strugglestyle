@@ -1,7 +1,7 @@
 // Admin routes for collection entries ("Manage items" in the editor). Like the admin page routes, every route needs a
 // signed-in admin and writes need the CSRF token. `_list` cannot be a slug, so it never shadows a public entry.
 import { Router } from 'express';
-import { HttpError } from '../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 
 export function adminCollectionsRouter(content, guard = []) {
   const router = Router();

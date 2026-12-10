@@ -1,6 +1,6 @@
 // 404 and central error handling (design D8). Every error answers as JSON `{ error: { code, message, details? } }`.
 // Internal errors never reveal their message or stack in production.
-import { HttpError } from '../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 
 export function notFound(req, _res, next) {
   next(new HttpError(404, 'not_found', `No route for ${req.method} ${req.path}`));

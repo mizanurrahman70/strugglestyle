@@ -2,10 +2,10 @@
 //   (no flag)  create what is missing and leave existing pages and entries alone
 //   --reset    write the seed content over existing pages and entries (their old versions stay in history)
 import { fileURLToPath } from 'node:url';
-import { ConfigError, loadConfig } from '../src/config/env.js';
-import { connectDatabase, DatabaseError, disconnectDatabase } from '../src/db/connect.js';
+import { ConfigError, loadConfig } from '#config/env.js';
+import { connectDatabase, DatabaseError, disconnectDatabase } from '#database/connect.js';
 import '../src/models/index.js';
-import { createStorage } from '../src/services/storage/index.js';
+import { createStorage } from '#integrations/storage/index.js';
 import { publicReader } from './seed/lib/link-media.js';
 import { loadData } from './seed/lib/load-data.js';
 import { runSeed, SEED_DATA_FILES, summarize } from './seed/run.js';

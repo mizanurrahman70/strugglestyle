@@ -2,7 +2,7 @@
 // content only"). These functions never return a draft, an id or who published, and they answer with the same
 // 404 whether a page does not exist or has never been published, so a visitor cannot tell the two apart.
 import { collections, isPageKey, isValidSlug, registry } from '@strugglestyle/sections';
-import { HttpError } from '../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 import { Entry } from '../models/entry.js';
 import { Page } from '../models/page.js';
 import { resolveLinks } from './content/links.js';

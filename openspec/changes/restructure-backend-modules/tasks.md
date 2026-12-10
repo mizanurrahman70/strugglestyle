@@ -10,8 +10,8 @@
 
 ## 2. Shared foundation (common, config, database, integrations)
 
-- [ ] 2.1 Move `lib/http-error.js` → `common/errors/http-error.js`, `middleware/error.js` → `common/middleware/error-handler.js`, and `rejectUnsafeKeys` → `common/middleware/reject-unsafe-keys.js`; extract `SAFE_METHODS`/`originOf` into `common/utils/origin.js`; update importers; verify `npm test` is green
-- [ ] 2.2 Add `common/middleware/validate.js` (`validate({ body, params, query })` on zod, 400 `invalid_request` with a custom message plus `details.issues`, no coercion) with unit tests in `test/common/validate.test.js`; verify the tests cover a pass, a failing body with its exact message, and an untouched `req.body` on success
+- [x] 2.1 Move `lib/http-error.js` → `common/errors/http-error.js`, `middleware/error.js` → `common/middleware/error-handler.js`, and `rejectUnsafeKeys` → `common/middleware/reject-unsafe-keys.js`; extract `SAFE_METHODS`/`originOf` into `common/utils/origin.js`; update importers; verify `npm test` is green
+- [x] 2.2 Add `common/middleware/validate.js` (`validate({ body, params, query })` on zod, 400 `invalid_request` with a custom message plus `details.issues`, no coercion) with unit tests in `test/common/validate.test.js`; verify the tests cover a pass, a failing body with its exact message, and an untouched `req.body` on success
 - [ ] 2.3 Move `db/connect.js` → `database/connect.js`, and `services/storage/*` and `services/revalidate.js` → `integrations/`; update importers in `src/`, `scripts/` and `test/` to the `#…` aliases; verify `npm test` is green
 
 ## 3. Content module

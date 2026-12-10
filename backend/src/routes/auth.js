@@ -1,7 +1,7 @@
 // /auth: login, refresh, logout and who-am-I (spec admin-auth). There is no sign-up route.
 import { Router } from 'express';
 import { clearSessionCookies, COOKIES, setSessionCookies } from '../lib/cookies.js';
-import { HttpError } from '../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 import { loginRateLimits, requireAdmin, requireAllowedOrigin } from '../middleware/auth.js';
 
 export function authRouter({ auth, config, rateLimit }) {

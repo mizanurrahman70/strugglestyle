@@ -1,6 +1,6 @@
 // Chooses the storage driver from STORAGE_DRIVER. A driver implements { put, delete, urlFor } and may expose
 // an Express `handler` that serves its files.
-import { createLocalStorage } from './local.js';
+import { createLocalStorage } from '#integrations/storage/local.js';
 
 export function createStorage(config) {
   switch (config.storageDriver) {

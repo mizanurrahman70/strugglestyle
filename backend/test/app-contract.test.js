@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { createApp } from '../src/app.js';
-import { loadConfig } from '../src/config/env.js';
-import { isDatabaseReady } from '../src/db/connect.js';
+import { loadConfig } from '#config/env.js';
+import { isDatabaseReady } from '#database/connect.js';
 import { createAuthService } from '../src/services/auth/index.js';
 import { createContentService } from '../src/services/content/index.js';
 import { startTestDatabase } from './helpers/db.js';

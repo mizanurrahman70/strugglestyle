@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, test } from 'node:test';
 import { createApp } from '../src/app.js';
-import { loadConfig } from '../src/config/env.js';
-import { HttpError } from '../src/lib/http-error.js';
+import { loadConfig } from '#config/env.js';
+import { HttpError } from '#common/errors/http-error.js';
 import { testEnv } from './helpers/env.js';
 import { serve } from './helpers/http.js';
 

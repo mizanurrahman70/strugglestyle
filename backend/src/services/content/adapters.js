@@ -9,7 +9,7 @@ import {
   registry as defaultRegistry,
   validateProps,
 } from '@strugglestyle/sections';
-import { HttpError } from '../../lib/http-error.js';
+import { HttpError } from '#common/errors/http-error.js';
 import { Entry } from '../../models/entry.js';
 import { Page } from '../../models/page.js';
 import { assertLinkedSectionsKept, loadLinkSources, pagesShowing, resolveLinks } from './links.js';
