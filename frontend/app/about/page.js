@@ -1,28 +1,20 @@
-import { CeoMessage } from '@/components/about/CeoLetter/CeoMessage';
-import { Journey } from '@/components/about/Journey/Journey';
-import { Locations } from '@/components/about/Locations/Locations';
-import { Team } from '@/components/about/Team/Team';
+import { LegacyAbout } from '@/components/about/LegacyAbout';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
-import { PageTitle } from '@/components/shared/PageTitle/PageTitle';
-import { PoCta } from '@/components/shared/PoCta/PoCta';
-import { getAbout } from '@/services/company';
+import { SectionList } from '@/components/sections/SectionList';
+import { loadPage } from '@/services/cms/api';
 import { buildMetadata } from '@/services/seo';
 
 export const generateMetadata = () => buildMetadata('about');
 
-// About: title band, message from the CEO, the journey band, the team, the offices with a map,
-// and the closing call to action.
+// About renders from its page document in the CMS (task 6.4): its sections, their order and which are hidden are
+// content. While CMS_API_URL is unset or the API has no such page, it renders from the local data as before.
 export default async function AboutPage() {
-  const about = await getAbout();
+  const page = await loadPage('about');
+  if (!page) return <LegacyAbout />;
   return (
     <>
       <main data-headings="500">
-        <PageTitle variant="about" title={about.title} />
-        <CeoMessage ceo={about.ceo} />
-        <Journey journey={about.journey} />
-        <Team team={about.team} />
-        <Locations locations={about.locations} />
-        <PoCta {...about.cta} />
+        <SectionList sections={page.sections} />
       </main>
       <SiteFooter variant="doc" />
     </>

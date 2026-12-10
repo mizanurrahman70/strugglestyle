@@ -93,12 +93,92 @@ export const resolveBrandsReach = ({ intro }, { brands, markets }) => ({
   brands: brands.map((e, i) => ({ id: i + 1, name: e.data.name, market: e.data.market ?? null, logo: image(e.data.logo) })),
 });
 
+const story = (e) => {
+  const d = data(e);
+  const { homeImage: _legacy, ...rest } = d; // older entries may still carry a separate home image; the card image is the single source
+  return { id: e.slug, ...rest, cardImage: image(d.cardImage), figure: d.figure && { ...d.figure, image: image(d.figure.image) } };
+};
+
 export const resolveLatestNews = ({ intro, count }, { news }) => ({
   intro,
-  stories: news.slice(0, count).map((e) => {
-    const d = data(e);
-    return { id: e.slug, ...d, cardImage: image(d.cardImage), homeImage: image(d.homeImage), figure: d.figure && { ...d.figure, image: image(d.figure.image) } };
-  }),
+  stories: news.slice(0, count).map(story),
 });
 
 export const resolveQuoteBand = (props) => ({ band: props });
+
+// The other pages. Props are stored in the editor's shape; these give the existing components the shape they take
+// (ids for React keys, tuples for the spec sheet, `type` for the letter).
+const withIds = (list) => list.map((item, i) => ({ id: i + 1, ...item }));
+const titleParts = (parts) => parts.map((p) => ({ text: p.text, ...(p.em ? { em: true } : {}) }));
+
+export const resolvePageTitle = ({ title }) => ({ title: titleParts(title) });
+
+export const resolveCeoMessage = (props) => ({
+  ceo: {
+    ...props,
+    photo: image(props.photo),
+    letter: props.letter.map(({ kind, text, emphasis }) => ({ type: kind, text, ...(kind === 'quote' && emphasis ? { emphasis } : {}) })),
+  },
+});
+
+export const resolveJourney = (props) => ({
+  journey: { ...props, title: titleParts(props.title), media: { ...props.media, image: image(props.media.image) } },
+});
+
+export const resolveTeam = (props) => ({
+  team: { ...props, members: withIds(props.members.map((m) => ({ ...m, photo: image(m.photo) }))) },
+});
+
+export const resolveLocations = (props) => ({ locations: { ...props, offices: withIds(props.offices) } });
+
+export const resolvePoCta = (props, _collections, display = {}) => ({ ...props, ...display });
+
+export const resolveMfgIntro = (props) => ({
+  intro: { ...props, images: { main: image(props.images.main), inset: image(props.images.inset) } },
+});
+
+export const resolveFactoryGlance = ({ intro, factories }) => ({
+  intro,
+  factories: withIds(
+    factories.map((fa) => ({
+      ...fa,
+      certsPending: fa.certsPending || null,
+      certLogos: fa.certLogos.map((c) => ({ ...image(c.image), alt: c.alt, ...(c.size && c.size !== 'normal' ? { size: c.size } : {}) })),
+      specs: fa.specs.map((s) => [s.label, s.value]),
+    })),
+  ),
+});
+
+export const resolvePartners = ({ intro, countries, rows }) => ({
+  partners: {
+    intro,
+    countries,
+    rows: rows.map((row) => ({
+      visibleRepeat: row.visibleRepeat,
+      hiddenCopies: row.hiddenCopies ?? 0,
+      items: row.items.map((it) => ({ country: it.country, logo: { ...image(it.logo), alt: it.alt } })),
+    })),
+  },
+});
+
+export const resolveSustainabilityIntro = (props) => ({ intro: props });
+
+/** `section` is the stored section: its id keys the row and labels its heading. */
+export const resolveContentRow = (props, _collections, display = {}, section = {}) => ({
+  section: {
+    key: section.id ?? 'row',
+    ...props,
+    anchor: props.anchor || null,
+    more: props.more ?? [],
+    checks: (props.checks ?? []).map((c) => [c.lead, c.rest ?? '']),
+    // No intrinsic size: the row sets its own 4:3 frame, and stored dimensions made the picture grow to full height.
+    image: props.image?.url ? { url: props.image.url, alt: props.image.alt ?? '' } : null,
+  },
+  fullHeight: Boolean(display.fullHeight),
+});
+
+export const resolveNewsGrid = (props, { news }) => ({ ...props, stories: news.map(story) });
+
+export const resolveQuoteRequest = (props) => ({ page: { ...props, nextSteps: { ...props.nextSteps, steps: withIds(props.nextSteps.steps) } } });
+
+export const resolveLookbook = (props) => props;

@@ -155,7 +155,7 @@ export const f = Object.freeze({
       const min = count('repeater', 'min', x.min, x.required ? 1 : 0);
       const max = count('repeater', 'max', x.max, 50);
       if (min > max) throw new TypeError('f.repeater(): min cannot be greater than max');
-      if (x.itemLabel !== undefined && item[x.itemLabel]?.kind !== 'text') {
+      if (x.itemLabel !== undefined && !['text', 'textarea'].includes(item[x.itemLabel]?.kind)) {
         throw new TypeError(`f.repeater(): itemLabel "${x.itemLabel}" must name a text field of the item`);
       }
       if (x.defaultItem !== undefined && typeof x.defaultItem !== 'function') {

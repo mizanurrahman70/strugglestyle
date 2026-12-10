@@ -1,39 +1,28 @@
 {
-  "name": "backend",
+  "name": "strugglestyle-server",
   "version": "0.1.0",
   "private": true,
-  "description": "A Strapi application",
+  "description": "Content API for the Struggle Style website (Express + MongoDB).",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "strapi build",
-    "console": "strapi console",
-    "deploy": "strapi deploy",
-    "dev": "strapi develop",
-    "develop": "strapi develop",
-    "start": "strapi start",
-    "strapi": "strapi",
-    "upgrade": "npx @strapi/upgrade latest",
-    "upgrade:dry": "npx @strapi/upgrade latest --dry",
-    "seed": "node --conditions=react-server scripts/seed.js",
-    "test": "node --conditions=react-server --test src/permissions/ src/webhooks/ src/api/product-builder/ src/api/look-render/ scripts/seed/"
+    "dev": "node --watch --env-file-if-exists=.env src/index.js",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --conditions=react-server --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "seed": "node --conditions=react-server --env-file-if-exists=.env scripts/seed.js"
   },
   "dependencies": {
-    "@strapi/database": "5.65.0",
-    "@strapi/plugin-cloud": "5.65.0",
-    "@strapi/plugin-users-permissions": "5.65.0",
-    "@strapi/strapi": "5.65.0",
-    "pg": "8.20.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
-    "react-router-dom": "^6.30.3",
-    "styled-components": "^6.0.0"
+    "@strugglestyle/sections": "file:../shared/sections",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "mongoose": "^9.13.3",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
-  "devDependencies": {},
-  "engines": {
-    "node": ">=22.0.0 <=26.x.x",
-    "npm": ">=6.0.0"
-  },
-  "strapi": {
-    "uuid": "bda2efad-03bd-4c88-b03a-6c9cdf108770",
-    "installId": "3d0ccc2a3512fffcc0cb1317a8991540f13cfa016792994c7ce64d9a2d8d58a5"
+  "devDependencies": {
+    "mongodb-memory-server": "^12.0.0"
   }
 }

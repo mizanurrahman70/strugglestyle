@@ -10,8 +10,25 @@ import processFlow from './processFlow.js';
 import proofStats from './proofStats.js';
 import quoteBand from './quoteBand.js';
 import swatchStudio from './swatchStudio.js';
+import ceoMessage from './ceoMessage.js';
+import contentRow from './contentRow.js';
+import factoryGlance from './factoryGlance.js';
+import journey from './journey.js';
+import locations from './locations.js';
+import lookbook from './lookbook.js';
+import mfgIntro from './mfgIntro.js';
+import newsGrid from './newsGrid.js';
+import pageTitle from './pageTitle.js';
+import partners from './partners.js';
+import poCta from './poCta.js';
+import quoteRequest from './quoteRequest.js';
+import sustainabilityIntro from './sustainabilityIntro.js';
+import team from './team.js';
 
-// Home page sections, in page order.
-export const sectionTypes = [hero, proofStats, swatchStudio, processFlow, categories, certifications, brandsReach, latestNews, quoteBand];
+// Section types, home first and then the other pages.
+export const sectionTypes = [
+  hero, proofStats, swatchStudio, processFlow, categories, certifications, brandsReach, latestNews, quoteBand,
+  ceoMessage, contentRow, factoryGlance, journey, locations, lookbook, mfgIntro, newsGrid, pageTitle, partners, poCta, quoteRequest, sustainabilityIntro, team,
+];
 
 export const registry = createRegistry(sectionTypes);

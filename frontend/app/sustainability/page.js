@@ -1,27 +1,20 @@
+import { LegacySustainability } from '@/components/sustainability/LegacySustainability';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
-import { PageTitle } from '@/components/shared/PageTitle/PageTitle';
-import { ContentRow } from '@/components/shared/ContentRow/ContentRow';
-import { PoCta } from '@/components/shared/PoCta/PoCta';
-import { FocusLinks } from '@/components/sustainability/FocusLinks/FocusLinks';
-import { getSustainability } from '@/services/sustainability';
+import { SectionList } from '@/components/sections/SectionList';
+import { loadPage } from '@/services/cms/api';
 import { buildMetadata } from '@/services/seo';
 
 export const generateMetadata = () => buildMetadata('sustainability');
 
-// Sustainability: the title with four focus links, five alternating text + image rows (the first
-// fills the screen on desktop), and the closing call to action.
+// Sustainability renders from its page document in the CMS (task 6.4): its sections, their order and which are hidden are
+// content. While CMS_API_URL is unset or the API has no such page, it renders from the local data as before.
 export default async function SustainabilityPage() {
-  const { intro, sections, cta } = await getSustainability();
+  const page = await loadPage('sustainability');
+  if (!page) return <LegacySustainability />;
   return (
     <>
       <main data-headings="500">
-        <PageTitle variant="sustainability" title={intro.title} lead={intro.lead}>
-          <FocusLinks focus={intro.focus} />
-        </PageTitle>
-        {sections.map((section, i) => (
-          <ContentRow key={section.key} section={section} fullHeight={i === 0} />
-        ))}
-        <PoCta {...cta} />
+        <SectionList sections={page.sections} />
       </main>
       <SiteFooter variant="doc" />
     </>

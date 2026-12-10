@@ -11,8 +11,10 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Edit page', robots: { index: false, follow: false, nocache: true } };
 
 // Every page with a public path opens in the editor, so the header and footer links never drop out of edit mode.
-// A page with no section types yet (about, sustainability, news, quote) opens with an empty canvas.
 const ENABLED = PAGE_KEYS.filter((k) => PAGES[k].path !== null);
+
+// The footer each page has on the site.
+const FOOTERS = { home: 'home', about: 'doc', sustainability: 'doc', products: 'doc' };
 
 const keyFor = (segments = []) => PAGE_KEYS.find((k) => PAGES[k].path !== null && PAGES[k].path === `/${segments.join('/')}`.replace(/\/$/, '') || (k === 'home' && segments.length === 0));
 
@@ -53,7 +55,7 @@ export default async function EditPage({ params, searchParams }) {
       hasUnpublished={draft.hasUnpublishedChanges}
       exitHref={PAGES[key].path}
     >
-      <SiteFooter variant={key === 'home' ? 'home' : 'base'} />
+      <SiteFooter variant={FOOTERS[key] ?? 'base'} />
     </EditorShell>
   );
 }

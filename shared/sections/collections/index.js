@@ -1,4 +1,4 @@
-// Every registered collection. Add a collection here and in server/scripts/seed (the data mapper).
+// Every registered collection. Add a collection here and in backend/scripts/seed (the data mapper).
 import { createRegistry } from '../src/registry.js';
 import brands from './brands.js';
 import categories from './categories.js';

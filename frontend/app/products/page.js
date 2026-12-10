@@ -1,23 +1,20 @@
-import { Suspense } from 'react';
-import { LookbookSkeleton } from '@/components/loading/LookbookSkeleton';
+import { LegacyProducts } from '@/components/products/LegacyProducts';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
-import { Lookbook } from '@/components/products/Lookbook/Lookbook';
-import { CategorySection } from '@/components/shared/CategoryCarousel/CategorySection';
-import { getCategories, getCategoriesIntro } from '@/services/catalog';
+import { SectionList } from '@/components/sections/SectionList';
+import { loadPage } from '@/services/cms/api';
 import { buildMetadata } from '@/services/seo';
 
 export const generateMetadata = () => buildMetadata('products');
 
-// Products: the category carousel, then the 360° lookbook. The lookbook streams in its own Suspense boundary.
+// Products renders from its page document in the CMS (task 6.4): its sections, their order and which are hidden are
+// content. While CMS_API_URL is unset or the API has no such page, it renders from the local data as before.
 export default async function ProductsPage() {
-  const [categories, intro] = await Promise.all([getCategories(), getCategoriesIntro()]);
+  const page = await loadPage('products');
+  if (!page) return <LegacyProducts />;
   return (
     <>
       <main data-headings="500" data-page="products" className="pt-[84px] phone:pt-[72px]">
-        <CategorySection intro={intro} categories={categories} variant="products" />
-        <Suspense fallback={<LookbookSkeleton />}>
-          <Lookbook />
-        </Suspense>
+        <SectionList sections={page.sections} />
       </main>
       <SiteFooter variant="doc" />
     </>

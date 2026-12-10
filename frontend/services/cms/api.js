@@ -1,4 +1,4 @@
-// Site-side client for the CMS API in server/ (spec: cms-site-integration). Server-only: it runs while rendering.
+// Site-side client for the CMS API in backend/ (spec: cms-site-integration). Server-only: it runs while rendering.
 // The API serves published content only; the website never holds a secret to read it.
 import 'server-only';
 
@@ -45,4 +45,15 @@ export const getPage = (key) => fetchCms(`/pages/${encodeURIComponent(key)}`, { 
 export async function getCollection(name) {
   const { entries } = await fetchCms(`/collections/${encodeURIComponent(name)}`, { tags: [`collection:${name}`] });
   return entries;
+}
+
+/** A page's published document, or null when the CMS is not configured or has no such page (the site then renders from local data). */
+export async function loadPage(key) {
+  if (!cmsUrl()) return null;
+  try {
+    return await getPage(key);
+  } catch (error) {
+    console.error(`[cms] ${key} page unavailable, using local data: ${error?.message ?? error}`);
+    return null;
+  }
 }

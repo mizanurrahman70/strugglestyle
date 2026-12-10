@@ -2,9 +2,9 @@
 // the same data/*.js files the seed was built from, so a field the seed or a resolver drops shows up.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loadData } from '../../../server/scripts/seed/lib/load-data.js';
-import { collectionEntries } from '../../../server/scripts/seed/mappers/collections.js';
-import { homeProps } from '../../../server/scripts/seed/mappers/home.js';
+import { loadData } from '../../../backend/scripts/seed/lib/load-data.js';
+import { collectionEntries } from '../../../backend/scripts/seed/mappers/collections.js';
+import { homeProps } from '../../../backend/scripts/seed/mappers/home.js';
 import * as r from './resolve.js';
 
 const data = await loadData(['home', 'categories', 'swatches', 'manufacturing', 'certifications', 'brands', 'news']);
@@ -85,5 +85,42 @@ test('latest news shows the newest "count" stories as cards', () => {
   const { stories } = r.resolveLatestNews({ intro: {}, count: 4 }, { news: newest });
   assert.equal(stories.length, 4);
   assert.deepEqual(stories.map((s) => s.slug), newest.slice(0, 4).map((e) => e.slug));
-  assert.ok(stories[0].homeImage.url && stories[0].title);
+  assert.ok(stories[0].cardImage.url && stories[0].title);
+});
+
+// The other pages.
+test('the CEO letter keeps its paragraphs and pull-quote in order', () => {
+  const { ceo } = r.resolveCeoMessage({
+    photo: { url: '/a.jpg', alt: 'A' },
+    letter: [{ kind: 'paragraph', text: 'One', emphasis: '' }, { kind: 'quote', text: 'Two ', emphasis: 'Three' }],
+  });
+  assert.deepEqual(ceo.letter, [{ type: 'paragraph', text: 'One' }, { type: 'quote', text: 'Two ', emphasis: 'Three' }]);
+  assert.equal(ceo.photo.url, '/a.jpg');
+});
+
+test('title parts only carry "em" when emphasised', () => {
+  assert.deepEqual(r.resolvePageTitle({ title: [{ text: 'a', em: false }, { text: 'b', em: true }] }).title, [{ text: 'a' }, { text: 'b', em: true }]);
+});
+
+test('factory specs become [label, value] pairs and logos keep their size', () => {
+  const { factories } = r.resolveFactoryGlance({
+    intro: {},
+    factories: [{ certsPending: '', certLogos: [{ image: { url: '/c.webp', alt: '' }, alt: 'C', size: 'xw' }, { image: { url: '/d.webp', alt: '' }, alt: 'D', size: 'normal' }], specs: [{ label: 'A', value: 'B' }] }],
+  });
+  assert.deepEqual(factories[0].specs, [['A', 'B']]);
+  assert.equal(factories[0].certsPending, null);
+  assert.equal(factories[0].id, 1);
+  assert.deepEqual([factories[0].certLogos[0].size, factories[0].certLogos[1].size], ['xw', undefined]);
+});
+
+test('a content row is keyed by its section id and an empty anchor becomes none', () => {
+  const out = r.resolveContentRow({ anchor: '', title: 't', more: [], checks: [{ lead: 'Bold', rest: ' rest' }], image: { url: '/i.png', alt: '' } }, {}, { fullHeight: true }, { id: 'waste' });
+  assert.equal(out.section.key, 'waste');
+  assert.equal(out.section.anchor, null);
+  assert.deepEqual(out.section.checks, [['Bold', ' rest']]);
+  assert.equal(out.fullHeight, true);
+});
+
+test('the call to action takes its hover colour from the page layout settings', () => {
+  assert.deepEqual(r.resolvePoCta({ title: 'T' }, {}, { hover: 'green' }), { title: 'T', hover: 'green' });
 });

@@ -1,19 +1,20 @@
-import { PostGrid } from '@/components/news/PostGrid/PostGrid';
+import { LegacyNews } from '@/components/news/LegacyNews';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
-import { PageTitle } from '@/components/shared/PageTitle/PageTitle';
-import { getNewsIntro, getStories } from '@/services/news';
+import { SectionList } from '@/components/sections/SectionList';
+import { loadPage } from '@/services/cms/api';
 import { buildMetadata } from '@/services/seo';
 
 export const generateMetadata = () => buildMetadata('news');
 
-// News: the title band and a grid of story cards, newest first.
+// News renders from its page document in the CMS (task 6.4): its sections, their order and which are hidden are
+// content. While CMS_API_URL is unset or the API has no such page, it renders from the local data as before.
 export default async function NewsPage() {
-  const [intro, stories] = await Promise.all([getNewsIntro(), getStories()]);
+  const page = await loadPage('news');
+  if (!page) return <LegacyNews />;
   return (
     <>
       <main>
-        <PageTitle variant="news" title={intro.title} lead={intro.lead} titleId="news-title" />
-        <PostGrid stories={stories} readMore={intro.readMore} label={intro.ariaLabel} />
+        <SectionList sections={page.sections} />
       </main>
       <SiteFooter />
     </>

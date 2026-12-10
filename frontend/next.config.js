@@ -10,7 +10,7 @@ if (process.env.STRAPI_URL) {
   strapiPatterns.push({ protocol: protocol.replace(':', ''), hostname, port, pathname: '/uploads/**' });
 }
 
-// The CMS API (server/): the browser reaches it through the /cms rewrite below, so cookies stay same-origin.
+// The CMS API (backend/): the browser reaches it through the /cms rewrite below, so cookies stay same-origin.
 const cmsUrl = (process.env.CMS_API_URL || '').replace(/\/+$/, '');
 const isLocal = (url) => ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname);
 if (cmsUrl) {

@@ -22,7 +22,6 @@ export default defineCollection({
     teaser: f.textarea({ label: 'Card text', required: true, max: 300 }),
     lead: f.textarea({ label: 'Opening paragraph', required: true, max: 600 }),
     cardImage: f.image({ label: 'Card image', required: true }),
-    homeImage: f.image({ label: 'Home page image', help: 'Optional. Defaults to the card image.' }),
     figure: f.group({
       label: 'Picture inside the article',
       fields: {

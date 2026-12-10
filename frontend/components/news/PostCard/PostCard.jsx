@@ -14,7 +14,7 @@ import { cn } from '@/utils/cn';
 // its photo, which has an 8px margin, and the body has its own padding.
 export function PostCard({ story, index = 0, readMore = 'Read article', variant = 'home' }) {
   const news = variant === 'news';
-  const image = news ? story.cardImage : story.homeImage;
+  const image = story.cardImage;
   return (
     <Link
       href={`/news/${story.slug}`}

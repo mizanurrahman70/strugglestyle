@@ -1,110 +1,113 @@
-# Struggle Style CMS (Strapi 5)
+# Content API (`backend/`)
 
-The content backend for the website in `../frontend`. Strapi 5, JavaScript, PostgreSQL.
+The Node.js + MongoDB backend for the Struggle Style website. It stores each page as a JSON document of sections and serves it to the site and to the inline editor. It replaces the Strapi app in `backend/`.
 
-## Setup (your own PostgreSQL, no Docker)
+You need **Node 22 or newer** and **MongoDB 7 or newer running as a replica set**.
 
-1. In Beekeeper Studio or `psql`, create the user and database:
+## 1. Install
 
-   ```sql
-   CREATE USER strapi WITH PASSWORD 'choose-a-password';
-   CREATE DATABASE strugglestyle_cms OWNER strapi;
-   ```
+```bash
+cd backend
+npm install
+```
 
-2. Copy `.env.example` to `.env` and fill in the values below.
-3. `npm install`, then `npm run develop`. Open <http://localhost:1337/admin> and create the first Super Admin (the developer).
+`npm install` also links the shared section registry from `../shared/sections` (`@strugglestyle/sections`), so keep the `shared/` folder next to `backend/`.
 
-Strapi creates and migrates its own tables on start. Nobody creates tables by hand.
+## 2. Start MongoDB
 
-### Environment variables
+Publishing a page changes several documents at once, which MongoDB only does inside a transaction, and transactions need a **replica set**. A replica set can have one member, so a normal local install is enough. The server refuses to start on a standalone MongoDB and says why.
 
-| Variable | Meaning |
-|---|---|
-| `HOST`, `PORT` | Where Strapi listens (default `0.0.0.0:1337`) |
-| `APP_KEYS`, `API_TOKEN_SALT`, `ADMIN_JWT_SECRET`, `TRANSFER_TOKEN_SALT`, `JWT_SECRET`, `ENCRYPTION_KEY` | Secrets. Generate your own; never commit them. |
-| `DATABASE_CLIENT` | `postgres` |
-| `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Your PostgreSQL connection |
-| `DATABASE_SSL` | `true` or `false` |
-| `DATABASE_SCHEMA` | Optional, default `public` |
-| `SITE_URL`, `STRAPI_REVALIDATE_SECRET` | The website's address and the shared secret for the publish webhook (used from group 8) |
+### Option A: local MongoDB (no Docker)
 
-`.env` files are git-ignored.
+Install MongoDB Community Server 7 or newer from <https://www.mongodb.com/docs/manual/administration/install-community/>, then start it as a one-member replica set called `rs0`:
 
-## Edit content in the admin, not in Beekeeper Studio
+```bash
+mkdir -p ~/data/strugglestyle-db
+mongod --replSet rs0 --dbpath ~/data/strugglestyle-db --bind_ip 127.0.0.1 --port 27017
+```
 
-Strapi keeps drafts, published versions, relations and components in linked tables. Editing rows by hand can break those links. Use Beekeeper Studio to read data and take backups only.
+Leave that running. In a second terminal, switch the replica set on. This is needed **once** per data folder:
 
-## Permissions
+```bash
+mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
+```
 
-Permissions are code, not clicks. `src/permissions/matrix.js` holds one row per content type and role (design D4b). On every start, `src/index.js` calls `src/permissions/sync.js`, which:
+It prints `ok: 1`. The connection string for `.env` is:
 
-- sets the **Editor** (Strapi's built-in role) and **News Writer** roles to exactly the matrix: it adds what is missing and removes everything else;
-- deletes every permission of the **Public** role, so anonymous visitors get nothing.
+```
+mongodb://127.0.0.1:27017/strugglestyle?replicaSet=rs0
+```
 
-**A permission you change by hand in Settings → Roles is overwritten on the next start.** To change who can do what, edit the matrix and restart.
+If MongoDB is installed as a service, set `replication: { replSetName: rs0 }` in `mongod.conf` instead of passing `--replSet`, restart the service, then run the `rs.initiate` line once.
 
-| | Editor (the client) | News Writer | Website token |
-|---|---|---|---|
-| Home, Manufacturing, Sustainability, About, News, Quote pages | read, edit, publish | read | find |
-| Product Builder (garments, fabrics, washes, sizes, price rates, related cards) | create, read, edit, delete, publish. Item keys, garment type, code and zoom focus are read-only. Garments, fabrics and colours cannot be added or removed: a save without exactly the known ones is refused | read | find, findOne |
-| Site Settings | read, edit, publish. Menus, header button, theme colours and logos are read-only | read | find |
-| News Articles | everything | create, read, edit own drafts. No publish, no delete | find, findOne |
-| Brands, Certifications, Partners, Team Members, Offices, Factories, Fabrics, Product Collections | everything | read | find, findOne |
-| Product Categories | read, edit, publish. The slug is read-only. No create or delete | read | find, findOne |
-| Markets, Partner Countries | read, edit, publish. Code and flags are read-only. No create or delete | read | find, findOne |
-| Order Process Steps | read, edit, publish. No create or delete | read | find, findOne |
-| Media Library | everything | read, upload, edit own | none |
+### Option B: MongoDB Atlas (hosted)
 
-Adding a content type? Add a row to the matrix. `npm test` fails until you do.
+Create a free cluster at <https://www.mongodb.com/atlas>. Atlas clusters are replica sets already. Add a database user, allow your IP address, and copy the `mongodb+srv://...` connection string with a database name added (for example `/strugglestyle`).
 
-### Community Edition check (task 4.3)
+### Look at the data with Compass
 
-**Product Builder entries.** The entry with no category is the default every product page uses. To give one page its own garments, fabrics or rates, duplicate the default, set its **category** (Woven, Denim, Lingerie, Sweater or Knit) and edit the copy: that entry replaces the default whole for that page, and deleting it returns the page to the default. A save is refused if it would make a second default or a second entry for the same category, and the default cannot be deleted.
+Install [MongoDB Compass](https://www.mongodb.com/products/tools/compass), paste the same connection string and connect. The `strugglestyle` database holds one collection per model, created when the server first starts.
 
-Custom roles, field-level permissions and the "Is creator" condition all work on the installed Community Edition (Strapi 5.65), so no fallback was needed. The Editor role is Strapi's built-in one, so it keeps its name and code (`strapi-editor`). The built-in **Author** role is not managed here: do not assign it.
+## 3. Configure
 
-## The "Website" API token
+```bash
+cp .env.example .env
+```
 
-Tokens are secrets, so they are created by hand, once per environment.
+Fill in `.env`. The three secrets must each be at least 32 characters. Generate them with:
 
-1. Settings → API Tokens → **Create new API Token**.
-2. Name: `Website`. Token type: **Custom**. Duration: unlimited.
-3. Tick only `find` and `findOne` under each content type, as in the matrix above (single types: `find` only). Nothing else.
-4. Save, copy the token once, and put it in `frontend/.env.local` as `STRAPI_API_TOKEN`.
+```bash
+openssl rand -base64 48
+```
 
-Check it: without a token `GET /api/articles` is refused (401); with it, 200; `POST /api/articles` and `GET /api/users` give 403.
+| Variable             | Required | What it is                                                                                         |
+| -------------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `MONGODB_URI`        | yes      | The connection string from step 2.                                                                 |
+| `JWT_ACCESS_SECRET`  | yes      | Signs the admin access token. The website's `proxy.js` needs the same value (server side only).    |
+| `JWT_REFRESH_SECRET` | yes      | Signs refresh tokens.                                                                              |
+| `REVALIDATE_SECRET`  | yes      | Shared with the website. Sent as `x-revalidate-secret` when a page is published.                   |
+| `SITE_URL`           | no       | The website's public URL. Default `http://localhost:3000`. It is always an allowed browser origin. |
+| `ALLOWED_ORIGINS`    | no       | Extra browser origins, comma-separated (for example a staging site).                               |
+| `STORAGE_DRIVER`     | no       | `local` (default, files go to `backend/uploads`) or `s3` (later).                                   |
+| `PORT`               | no       | Default `4000`.                                                                                    |
+| `NODE_ENV`           | no       | `development` (default), `production` or `test`. Production hides error details from clients.      |
 
-## Accounts
+The server checks all of this when it starts. If something is missing or wrong it prints every problem and exits with code 1, for example `MONGODB_URI is required`.
 
-In Settings → Users → **Invite new user** (Super Admin only):
+## 4. Run
 
-- **The client**: role **Editor**.
-- **A staff writer**: role **News Writer**. They draft stories; the Editor reviews and publishes.
+```bash
+npm run dev
+```
 
-The developer keeps **Super Admin**.
+`npm run dev` restarts on file changes. Use `npm start` for a plain run. Check it:
 
-## How to edit your site
+```bash
+curl http://localhost:4000/health
+# {"status":"ok","db":"up"}
+```
 
-Everything is under **Content Manager**. Pages are under **Single Types**, repeating things under **Collection Types**.
+`/health` answers 503 with `"db":"down"` when MongoDB is unreachable.
 
-- **Home Page**: the slideshow, the three highlight numbers, section headings and the "Ready to source?" band.
-- **Manufacturing Page**: the production intro, the counting-up numbers, section headings and the bottom call to action.
-- **Sustainability Page**: the title, the four tiles and every content section.
-- **About Page**: the title, the CEO letter, the journey band, the team and offices headings.
-- **News Page**: the headings and labels on the News list and on article pages.
-- **Quote Page**: the form texts and the lists of products, shipping options and countries.
-- **Site Settings**: company name, contact details, footer and social links. (The menus and theme colours are changed by the developer.)
-- **News Articles**: one entry per story. Set the date and the pictures, write the story, then **Publish**.
-- **Brands, Certifications, Partners, Team Members, Offices, Factories, Fabrics**: add, edit or remove entries. Use the **Order** number (1, 2, 3 ...) to set the position on the site.
-- **Product Categories, Markets, Partner Countries, Order Process Steps**: edit the text and pictures. They can't be added or removed, because the site has a fixed page for each.
+## Scripts
 
-Nothing shows on the website until you press **Publish**. Saving keeps a draft.
+| Command        | What it does                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run dev`  | Starts the API and restarts it when a file changes.                                             |
+| `npm start`    | Starts the API.                                                                                 |
+| `npm test`     | Runs the tests. They start their own in-memory MongoDB, so no database setup is needed. The first run downloads a MongoDB binary (about 90 MB). |
 
-## Commands
+## Layout
 
-| Command | What it does |
-|---|---|
-| `npm run develop` | Start with auto-reload |
-| `npm run start` | Start without auto-reload |
-| `npm run build` | Build the admin panel |
-| `npm test` | Unit tests (the permission matrix covers every content type) |
+```
+backend/
+  src/
+    index.js        entry: validate env, connect, listen
+    app.js          builds the Express app (helmet, CORS, JSON limit, routes, error handler)
+    config/env.js   reads and validates the environment with Zod
+    db/connect.js   MongoDB connection, replica-set check, collections and indexes
+    middleware/     error handling (auth and CSRF are added with admin authentication)
+    routes/         HTTP routes
+  test/             node:test tests
+../shared/sections/ the section registry shared with the website (@strugglestyle/sections)
+```

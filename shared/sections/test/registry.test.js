@@ -3,11 +3,13 @@ import { describe, test } from 'node:test';
 import { createRegistry, defaultItem, defaultProps, defineSection, f, isPageKey, PAGE_KEYS, registry, validateProps } from '../index.js';
 import { bad } from './helpers.js';
 
+const OTHER = ['pageTitle', 'ceoMessage', 'journey', 'team', 'locations', 'poCta', 'mfgIntro', 'factoryGlance', 'partners', 'sustainabilityIntro', 'contentRow', 'newsGrid', 'quoteRequest', 'lookbook'];
 const HOME = ['hero', 'proofStats', 'swatchStudio', 'processFlow', 'categories', 'certifications', 'brandsReach', 'latestNews', 'quoteBand'];
 
 describe('registry invariants (apply to every section type, now and later)', () => {
   test('home sections are registered in page order', () => {
-    assert.deepEqual(registry.types(), HOME);
+    assert.deepEqual(registry.types().slice(0, HOME.length), HOME);
+    assert.deepEqual([...registry.types()].sort(), [...HOME, ...OTHER].sort());
   });
 
   test('every definition lists only real pages', () => {
@@ -59,9 +61,13 @@ describe('home sections', () => {
 
   test('which sections can be added to which page', () => {
     assert.deepEqual(registry.forPage('home').map((d) => d.type), HOME);
-    assert.deepEqual(registry.forPage('manufacturing').map((d) => d.type), ['processFlow']);
-    assert.deepEqual(registry.forPage('products').map((d) => d.type), ['categories']);
-    assert.deepEqual(registry.forPage('about'), []);
+    const on = (page) => registry.forPage(page).map((d) => d.type).sort();
+    assert.deepEqual(on('manufacturing'), ['factoryGlance', 'mfgIntro', 'partners', 'poCta', 'processFlow']);
+    assert.deepEqual(on('products'), ['categories', 'lookbook']);
+    assert.deepEqual(on('about'), ['ceoMessage', 'journey', 'locations', 'pageTitle', 'poCta', 'team']);
+    assert.deepEqual(on('sustainability'), ['contentRow', 'poCta', 'sustainabilityIntro']);
+    assert.deepEqual(on('news'), ['newsGrid']);
+    assert.deepEqual(on('quote'), ['quoteRequest']);
   });
 
   test('hero: 1 to 8 slides, each needs a label, a title and an image', () => {

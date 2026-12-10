@@ -1,35 +1,20 @@
-import { FactoryGlance } from '@/components/manufacturing/FactoryGlance/FactoryGlance';
-import { MfgIntro } from '@/components/manufacturing/MfgIntro/MfgIntro';
-import { Partners } from '@/components/manufacturing/Partners/Partners';
+import { LegacyManufacturing } from '@/components/manufacturing/LegacyManufacturing';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
-import { PoCta } from '@/components/shared/PoCta/PoCta';
-import { ProcessFlow } from '@/components/shared/ProcessFlow/ProcessFlow';
-import { SectionBoundary } from '@/components/shared/SectionBoundary';
-import { getFactories, getManufacturingCta, getMfgIntro, getPartners, getProcess } from '@/services/manufacturing';
+import { SectionList } from '@/components/sections/SectionList';
+import { loadPage } from '@/services/cms/api';
 import { buildMetadata } from '@/services/seo';
 
 export const generateMetadata = () => buildMetadata('manufacturing');
 
-// Manufacturing: the order process (the page's h1), production capacity, the factories at a glance,
-// our partners, and the closing call to action.
+// Manufacturing renders from its page document in the CMS (task 6.4): its sections, their order and which are hidden are
+// content. While CMS_API_URL is unset or the API has no such page, it renders from the local data as before.
 export default async function ManufacturingPage() {
-  const [process, intro, glance, partners, cta] = await Promise.all([
-    getProcess('manufacturing'),
-    getMfgIntro(),
-    getFactories(),
-    getPartners(),
-    getManufacturingCta(),
-  ]);
+  const page = await loadPage('manufacturing');
+  if (!page) return <LegacyManufacturing />;
   return (
     <>
       <main className="pt-[var(--header-h)]">
-        <ProcessFlow process={process} mode="page" />
-        <MfgIntro intro={intro} />
-        <FactoryGlance intro={glance.intro} factories={glance.factories} />
-        <SectionBoundary>
-          <Partners partners={partners} />
-        </SectionBoundary>
-        <PoCta {...cta} hover="green" motion="full" compactAt="lt-760" />
+        <SectionList sections={page.sections} />
       </main>
       <SiteFooter />
     </>

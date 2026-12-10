@@ -2,6 +2,24 @@
 // collections its type needs (`needs`) and hands pure props to a view. `defer` streams the section behind a
 // skeleton, as Home always did for the sections below the fold. Keep in step with @strugglestyle/sections
 // (a test fails when a type has no component or a component has no type).
+import { CeoMessage } from '@/components/about/CeoLetter/CeoMessage';
+import { Journey } from '@/components/about/Journey/Journey';
+import { Locations } from '@/components/about/Locations/Locations';
+import { Team } from '@/components/about/Team/Team';
+import { LookbookSkeleton } from '@/components/loading/LookbookSkeleton';
+import { FactoryGlance } from '@/components/manufacturing/FactoryGlance/FactoryGlance';
+import { MfgIntro } from '@/components/manufacturing/MfgIntro/MfgIntro';
+import { Partners } from '@/components/manufacturing/Partners/Partners';
+import { PostGrid } from '@/components/news/PostGrid/PostGrid';
+import { Lookbook } from '@/components/products/Lookbook/Lookbook';
+import { QuoteForm } from '@/components/quote/QuoteForm/QuoteForm';
+import { QuoteHead } from '@/components/quote/QuoteHead/QuoteHead';
+import { QuoteSide } from '@/components/quote/QuoteSide/QuoteSide';
+import { readBuilder, readPrefill, summaryRows } from '@/components/quote/utils';
+import { ContentRow } from '@/components/shared/ContentRow/ContentRow';
+import { PageTitle } from '@/components/shared/PageTitle/PageTitle';
+import { PoCta } from '@/components/shared/PoCta/PoCta';
+import { FocusLinks } from '@/components/sustainability/FocusLinks/FocusLinks';
 import { BrandsReachView } from '@/components/home/Brands/BrandsReach';
 import { CertificationsView } from '@/components/home/Certifications/Certifications';
 import { Hero } from '@/components/home/Hero/Hero';
@@ -37,4 +55,59 @@ export const SECTION_VIEWS = {
     extra: async () => ({ settings: await getSiteSettings() }),
     render: (p, x) => <QuoteBandView {...p} {...x} />,
   },
+  // About
+  pageTitle: { needs: [], resolve: r.resolvePageTitle, render: (p) => <PageTitle variant="about" title={p.title} /> },
+  ceoMessage: { needs: [], resolve: r.resolveCeoMessage, render: (p) => <CeoMessage {...p} /> },
+  journey: { needs: [], resolve: r.resolveJourney, render: (p) => <Journey {...p} /> },
+  team: { needs: [], resolve: r.resolveTeam, render: (p) => <Team {...p} /> },
+  locations: { needs: [], resolve: r.resolveLocations, render: (p) => <Locations {...p} /> },
+  // Shared by About, Manufacturing and Sustainability; the hover colour and padding are the page's layout settings.
+  poCta: { needs: [], resolve: r.resolvePoCta, render: (p) => <PoCta {...p} /> },
+  // Manufacturing
+  mfgIntro: { needs: [], resolve: r.resolveMfgIntro, render: (p) => <MfgIntro {...p} /> },
+  factoryGlance: { needs: [], resolve: r.resolveFactoryGlance, render: (p) => <FactoryGlance {...p} /> },
+  partners: { needs: [], resolve: r.resolvePartners, render: (p) => <Partners {...p} /> },
+  // Sustainability
+  sustainabilityIntro: {
+    needs: [],
+    resolve: r.resolveSustainabilityIntro,
+    render: ({ intro }) => (
+      <PageTitle variant="sustainability" title={intro.title} lead={intro.lead}>
+        <FocusLinks focus={intro.focus} />
+      </PageTitle>
+    ),
+  },
+  contentRow: { needs: [], resolve: r.resolveContentRow, render: (p) => <ContentRow {...p} /> },
+  // News
+  newsGrid: {
+    needs: ['news'],
+    resolve: r.resolveNewsGrid,
+    render: (p) => (
+      <>
+        <PageTitle variant="news" title={p.title} lead={p.lead} titleId="news-title" />
+        <PostGrid stories={p.stories} readMore={p.readMore} label={p.ariaLabel} />
+      </>
+    ),
+  },
+  // Quote: the form is prefilled from the page's search params (`context`), read on the server so the first paint has them.
+  quoteRequest: {
+    needs: [],
+    resolve: r.resolveQuoteRequest,
+    extra: async () => ({ settings: await getSiteSettings() }),
+    render: ({ page }, { settings }, context = {}) => {
+      const params = context.searchParams ?? {};
+      const prefill = readPrefill(params, { shippingOptions: page.shippingOptions, categories: page.categories });
+      return (
+        <div className="wrap">
+          <QuoteHead head={page.head} />
+          <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-8 lt-1024:grid-cols-[minmax(0,1fr)]">
+            <QuoteForm page={page} prefill={prefill} builder={readBuilder(params)} email={settings.contact.email} />
+            <QuoteSide page={page} summary={summaryRows(params)} contact={settings.contact} />
+          </div>
+        </div>
+      );
+    },
+  },
+  // Products: the looks are product data kept in the site; the 360° ring streams in behind its own skeleton.
+  lookbook: { needs: [], resolve: r.resolveLookbook, defer: 'Loading lookbook', fallback: <LookbookSkeleton />, render: (p) => <Lookbook heading={p.heading} /> },
 };
