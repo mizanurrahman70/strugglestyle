@@ -14,7 +14,9 @@ export function adminPagesRouter(content, guard = []) {
   router.post('/:key/publish', ...guard, async (req, res) => res.json(await content.pages.publish(req.params.key)));
   router.post('/:key/discard', ...guard, async (req, res) => res.json(await content.pages.discard(req.params.key)));
   router.get('/:key/versions', ...guard, async (req, res) => res.json({ versions: await content.pages.versions(req.params.key) }));
-  router.post('/:key/versions/:id/restore', ...guard, async (req, res) => res.json(await content.pages.restore(req.params.key, req.params.id)));
+  router.post('/:key/versions/:id/restore', ...guard, async (req, res) =>
+    res.json(await content.pages.restore(req.params.key, req.params.id)),
+  );
   // A page is part of the site's structure: it can be edited, never deleted.
   router.delete('/:key', ...guard, (_req, res) => {
     res.set('Allow', 'GET, PATCH, POST');

@@ -123,7 +123,10 @@ export function otherProps({ company, manufacturing, sustainability, news, quote
         submit: pick(quote.quotePage.submit, ['label', 'note']),
         done: { title: quote.quotePage.done.title, before: quote.quotePage.done.before, back: link(quote.quotePage.done.back) },
         selection: pick(quote.quotePage.selection, ['title', 'badge']),
-        nextSteps: { title: quote.quotePage.nextSteps.title, steps: quote.quotePage.nextSteps.steps.map((s) => pick(s, ['title', 'text'])) },
+        nextSteps: {
+          title: quote.quotePage.nextSteps.title,
+          steps: quote.quotePage.nextSteps.steps.map((s) => pick(s, ['title', 'text'])),
+        },
         contactTitle: quote.quotePage.contactTitle,
       },
     },

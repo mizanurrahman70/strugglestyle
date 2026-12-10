@@ -10,7 +10,11 @@ import { createLocalStorage } from '../src/services/storage/local.js';
 import { testEnv } from './helpers/env.js';
 import { serve } from './helpers/http.js';
 
-const exists = (path) => access(path).then(() => true, () => false);
+const exists = (path) =>
+  access(path).then(
+    () => true,
+    () => false,
+  );
 
 describe('local storage driver', () => {
   let dir;
@@ -36,7 +40,10 @@ describe('local storage driver', () => {
     await storage.put('same.txt', Buffer.from('one'));
     await storage.put('same.txt', Buffer.from('two'));
     assert.equal(await readFile(join(dir, 'same.txt'), 'utf8'), 'two');
-    assert.deepEqual((await readdir(dir)).filter((n) => n.endsWith('.tmp')), []);
+    assert.deepEqual(
+      (await readdir(dir)).filter((n) => n.endsWith('.tmp')),
+      [],
+    );
   });
 
   test('delete removes the file, and deleting a missing file is not an error', async () => {

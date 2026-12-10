@@ -46,12 +46,22 @@ export function pageAdapter({ registry = defaultRegistry, now = () => new Date()
     async ensure({ key }) {
       if (!isPageKey(key)) throw new HttpError(404, 'not_found', 'Page not found');
       const product = productSlugOf(key);
-      if (product && !(await Entry.exists({ collection: 'categories', slug: product }))) throw new HttpError(404, 'not_found', 'Page not found');
+      if (product && !(await Entry.exists({ collection: 'categories', slug: product })))
+        throw new HttpError(404, 'not_found', 'Page not found');
       const sections = product ? productPageSections(product) : [];
       try {
         await Page.collection.updateOne(
           { key },
-          { $setOnInsert: { key, draft: { sections, rev: 1, updatedAt: now(), updatedBy: null }, published: null, draftRefs: [], publishedRefs: [], mediaRefs: [] } },
+          {
+            $setOnInsert: {
+              key,
+              draft: { sections, rev: 1, updatedAt: now(), updatedBy: null },
+              published: null,
+              draftRefs: [],
+              publishedRefs: [],
+              mediaRefs: [],
+            },
+          },
           { upsert: true },
         );
       } catch (err) {

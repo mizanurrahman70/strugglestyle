@@ -5,7 +5,13 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { connectDatabase, disconnectDatabase } from '../src/db/connect.js';
 import { Entry, Media, Page, Version } from '../src/models/index.js';
 
-const indexesOf = async (name) => (await mongoose.connection.collection(name).indexes()).map((i) => ({ name: i.name, key: i.key, unique: !!i.unique, partial: i.partialFilterExpression }));
+const indexesOf = async (name) =>
+  (await mongoose.connection.collection(name).indexes()).map((i) => ({
+    name: i.name,
+    key: i.key,
+    unique: !!i.unique,
+    partial: i.partialFilterExpression,
+  }));
 const find = (indexes, name) => indexes.find((i) => i.name === name);
 
 describe('models and indexes (in-memory replica set)', () => {
@@ -98,6 +104,9 @@ describe('models and indexes (in-memory replica set)', () => {
   });
 
   test('versions only accept page or entry documents', async () => {
-    await assert.rejects(Version.create({ docType: 'media', docId: new mongoose.Types.ObjectId(), snapshot: {} }), /not a valid enum value/);
+    await assert.rejects(
+      Version.create({ docType: 'media', docId: new mongoose.Types.ObjectId(), snapshot: {} }),
+      /not a valid enum value/,
+    );
   });
 });

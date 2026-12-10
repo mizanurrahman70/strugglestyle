@@ -68,7 +68,7 @@ openssl rand -base64 48
 | `REVALIDATE_SECRET`  | yes      | Shared with the website. Sent as `x-revalidate-secret` when a page is published.                   |
 | `SITE_URL`           | no       | The website's public URL. Default `http://localhost:3000`. It is always an allowed browser origin. |
 | `ALLOWED_ORIGINS`    | no       | Extra browser origins, comma-separated (for example a staging site).                               |
-| `STORAGE_DRIVER`     | no       | `local` (default, files go to `backend/uploads`) or `s3` (later).                                   |
+| `STORAGE_DRIVER`     | no       | `local` (default, files go to `backend/uploads`) or `s3` (later).                                  |
 | `DEV_ADMIN_USERNAME` | no       | With `DEV_ADMIN_PASSWORD`: the first admin, created on start if no admin has this username.        |
 | `DEV_ADMIN_PASSWORD` | no       | Its password. `.env.example` uses `admin` / `admin1234` for local work. Set both or neither.       |
 | `PORT`               | no       | Default `4000`.                                                                                    |
@@ -102,21 +102,21 @@ There is no sign-up. The website's login page is at `/login`; type the address, 
 
 **Cookies.** All are `SameSite=Strict`, and `Secure` in production.
 
-| Cookie     | Holds                                         | Readable by scripts | Lifetime | Path         |
-| ---------- | --------------------------------------------- | ------------------- | -------- | ------------ |
-| `ss_at`    | Signed access token (JWT)                     | no (`httpOnly`)     | 15 min   | `/`          |
-| `ss_rt`    | Refresh token (only its hash is stored)       | no (`httpOnly`)     | 7 days   | `/`          |
-| `ss_csrf`  | Random CSRF token                             | yes                 | 7 days   | `/`          |
-| `ss_admin` | `1`: a hint that a session may exist          | yes                 | 7 days   | `/`          |
+| Cookie     | Holds                                   | Readable by scripts | Lifetime | Path |
+| ---------- | --------------------------------------- | ------------------- | -------- | ---- |
+| `ss_at`    | Signed access token (JWT)               | no (`httpOnly`)     | 15 min   | `/`  |
+| `ss_rt`    | Refresh token (only its hash is stored) | no (`httpOnly`)     | 7 days   | `/`  |
+| `ss_csrf`  | Random CSRF token                       | yes                 | 7 days   | `/`  |
+| `ss_admin` | `1`: a hint that a session may exist    | yes                 | 7 days   | `/`  |
 
 **Endpoints.**
 
-| Request             | What it does                                                                                                   |
-| ------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `POST /auth/login`  | Body `{ "username", "password" }`. Sets the cookies. Wrong username or password: 401 with the same message. 5 failed tries per username or IP in 15 minutes, then 429. |
-| `POST /auth/refresh`| Uses `ss_rt`: issues a new access token and a new refresh token, and invalidates the old one. Using an old refresh token again ends every session of that admin. |
-| `POST /auth/logout` | Invalidates the refresh token and clears the cookies.                                                          |
-| `GET /auth/me`      | `{ "admin": { "id", "name", "username" } }`, or 401.                                                           |
+| Request              | What it does                                                                                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login`   | Body `{ "username", "password" }`. Sets the cookies. Wrong username or password: 401 with the same message. 5 failed tries per username or IP in 15 minutes, then 429. |
+| `POST /auth/refresh` | Uses `ss_rt`: issues a new access token and a new refresh token, and invalidates the old one. Using an old refresh token again ends every session of that admin.       |
+| `POST /auth/logout`  | Invalidates the refresh token and clears the cookies.                                                                                                                  |
+| `GET /auth/me`       | `{ "admin": { "id", "name", "username" } }`, or 401.                                                                                                                   |
 
 Every write must come from an allowed origin (`SITE_URL` or `ALLOWED_ORIGINS`, sent as `Origin`) and, once signed in, carry the `ss_csrf` value in an `X-CSRF-Token` header. Otherwise: 403. Browsers call the API through the website's `/cms` rewrite, so cookies stay first-party.
 
@@ -141,12 +141,12 @@ curl -b jar.txt -c jar.txt -H "$O" -X POST http://localhost:4000/auth/logout
 
 ## Scripts
 
-| Command        | What it does                                                                                    |
-| -------------- | ----------------------------------------------------------------------------------------------- |
-| `npm run dev`  | Starts the API and restarts it when a file changes.                                             |
-| `npm start`    | Starts the API.                                                                                 |
-| `npm run create-admin -- <username>` | Creates an admin (asks for the password). |
-| `npm test`     | Runs the tests. They start their own in-memory MongoDB, so no database setup is needed. The first run downloads a MongoDB binary (about 90 MB). |
+| Command                              | What it does                                                                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                        | Starts the API and restarts it when a file changes.                                                                                             |
+| `npm start`                          | Starts the API.                                                                                                                                 |
+| `npm run create-admin -- <username>` | Creates an admin (asks for the password).                                                                                                       |
+| `npm test`                           | Runs the tests. They start their own in-memory MongoDB, so no database setup is needed. The first run downloads a MongoDB binary (about 90 MB). |
 
 ## Layout
 

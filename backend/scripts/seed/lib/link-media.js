@@ -6,7 +6,14 @@ import { extname, join } from 'node:path';
 import sharp from 'sharp';
 import { imageValue } from '../../../src/services/media/store.js';
 
-const MIME = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml' };
+const MIME = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+};
 
 /** Reads a file of frontend/public. Rejects with ENOENT when it does not exist. */
 export const publicReader = (publicDir) => (path) => readFile(join(publicDir, path));

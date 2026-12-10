@@ -5,7 +5,10 @@ import { migrateSections, validateSections } from '../src/services/content/secti
 import { collectMediaRefs } from '../src/services/content/media-refs.js';
 
 const note = defineSection({
-  type: 'note', label: 'Note', version: 2, pages: ['home'],
+  type: 'note',
+  label: 'Note',
+  version: 2,
+  pages: ['home'],
   fields: { body: f.text({ required: true }) },
   migrations: { 2: ({ text }) => ({ body: text }) },
 });

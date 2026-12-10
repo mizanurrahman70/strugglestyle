@@ -14,7 +14,10 @@ test('a complete environment loads with defaults filled in', () => {
 test('a missing MONGODB_URI is reported by name', () => {
   const env = testEnv();
   delete env.MONGODB_URI;
-  assert.throws(() => loadConfig(env), (err) => err instanceof ConfigError && /MONGODB_URI/.test(err.message));
+  assert.throws(
+    () => loadConfig(env),
+    (err) => err instanceof ConfigError && /MONGODB_URI/.test(err.message),
+  );
 });
 
 test('an empty MONGODB_URI counts as missing', () => {

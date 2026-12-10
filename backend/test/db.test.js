@@ -53,15 +53,12 @@ describe('MongoDB connection failures', () => {
   });
 
   test('an unreachable server names the database connection and hides the password', async () => {
-    await assert.rejects(
-      connectDatabase('mongodb://admin:s3cret@127.0.0.1:1/x', { serverSelectionTimeoutMS: 300 }),
-      (err) => {
-        assert.ok(err instanceof DatabaseError);
-        assert.match(err.message, /MONGODB_URI/);
-        assert.doesNotMatch(err.message, /s3cret/);
-        return true;
-      },
-    );
+    await assert.rejects(connectDatabase('mongodb://admin:s3cret@127.0.0.1:1/x', { serverSelectionTimeoutMS: 300 }), (err) => {
+      assert.ok(err instanceof DatabaseError);
+      assert.match(err.message, /MONGODB_URI/);
+      assert.doesNotMatch(err.message, /s3cret/);
+      return true;
+    });
   });
 
   test('assertReplicaSet accepts a mongos reply', async () => {

@@ -53,7 +53,9 @@ export function createAuthService({ config, bcryptCost = 12, now = () => new Dat
      * @returns {Promise<{ id: string, username: string, name: string }>}
      */
     async createAdmin({ username, password, name = '', enforceMinLength = true }) {
-      const clean = String(username ?? '').trim().toLowerCase();
+      const clean = String(username ?? '')
+        .trim()
+        .toLowerCase();
       if (!USERNAME.test(clean)) {
         throw new HttpError(400, 'invalid_username', 'Username must be 3-32 characters: letters, numbers, dot, dash or underscore');
       }
@@ -82,7 +84,12 @@ export function createAuthService({ config, bcryptCost = 12, now = () => new Dat
         log.warn?.(`[auth] DEV_ADMIN_PASSWORD is shorter than ${MIN_PASSWORD_LENGTH} characters. Change it before real use.`);
       }
       try {
-        await this.createAdmin({ username: envAdmin.username, password: envAdmin.password, name: 'Administrator', enforceMinLength: false });
+        await this.createAdmin({
+          username: envAdmin.username,
+          password: envAdmin.password,
+          name: 'Administrator',
+          enforceMinLength: false,
+        });
         log.info?.(`[auth] Created admin "${envAdmin.username.toLowerCase()}" from the environment.`);
         return 'created';
       } catch (err) {

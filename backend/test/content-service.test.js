@@ -7,7 +7,12 @@ import { createContentService } from '../src/services/content/index.js';
 import { getPublishedEntry, getPublishedPage } from '../src/services/public-content.js';
 import { startTestDatabase, steppingClock } from './helpers/db.js';
 
-const slide = (title, extra = {}) => ({ label: 'L', titleLines: [title], text: '', image: { url: '/images/heros/finished-garments.webp', alt: '', ...extra } });
+const slide = (title, extra = {}) => ({
+  label: 'L',
+  titleLines: [title],
+  text: '',
+  image: { url: '/images/heros/finished-garments.webp', alt: '', ...extra },
+});
 const hero = (id, title, extra) => ({ id, type: 'hero', v: 1, hidden: false, props: { slides: [slide(title, extra)] } });
 const rejects422 = (promise) =>
   assert.rejects(promise, (err) => {
@@ -48,7 +53,11 @@ describe('content service', () => {
     });
 
     test('saving changes only the draft and bumps the rev', async () => {
-      const saved = await content.pages.saveDraft('home', { sections: [hero('a', 'One')], baseRev: 1 }, { userId: new mongoose.Types.ObjectId() });
+      const saved = await content.pages.saveDraft(
+        'home',
+        { sections: [hero('a', 'One')], baseRev: 1 },
+        { userId: new mongoose.Types.ObjectId() },
+      );
       assert.equal(saved.rev, 2);
       assert.equal(saved.published, null);
       const draft = await content.pages.getDraft('home');
@@ -71,9 +80,14 @@ describe('content service', () => {
 
     test('two saves with the same rev at once: exactly one wins', async () => {
       await content.pages.getDraft('home');
-      const results = await Promise.allSettled([1, 2, 3, 4].map((n) => content.pages.saveDraft('home', { sections: [hero('a', `T${n}`)], baseRev: 1 })));
+      const results = await Promise.allSettled(
+        [1, 2, 3, 4].map((n) => content.pages.saveDraft('home', { sections: [hero('a', `T${n}`)], baseRev: 1 })),
+      );
       assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
-      assert.deepEqual(results.filter((r) => r.status === 'rejected').map((r) => r.reason.status), [409, 409, 409]);
+      assert.deepEqual(
+        results.filter((r) => r.status === 'rejected').map((r) => r.reason.status),
+        [409, 409, 409],
+      );
       assert.equal((await content.pages.getDraft('home')).rev, 2);
     });
 
@@ -95,7 +109,10 @@ describe('content service', () => {
       section.props.slides[0].titleLines = [''];
       section.props.slides.push({ ...slide('y'), extra: 1 });
       const errors = await errorsOf(content.pages.saveDraft('home', { sections: [section], baseRev: 1 }));
-      assert.deepEqual(errors, { 'sections[0].props.slides[0].titleLines[0]': 'Required', 'sections[0].props.slides[1].extra': 'Unknown field' });
+      assert.deepEqual(errors, {
+        'sections[0].props.slides[0].titleLines[0]': 'Required',
+        'sections[0].props.slides[1].extra': 'Unknown field',
+      });
     });
 
     test('a section must be allowed on the page, current, uniquely identified, and in the envelope shape', async () => {
@@ -110,7 +127,9 @@ describe('content service', () => {
         'sections[0].colour': 'Unknown field',
         'sections[0].id': 'Must be an id of letters, digits, - and _',
       });
-      assert.deepEqual(await errorsOf(content.pages.saveDraft('home', { sections: 'nope', baseRev: 1 })), { sections: 'Must be a list of sections' });
+      assert.deepEqual(await errorsOf(content.pages.saveDraft('home', { sections: 'nope', baseRev: 1 })), {
+        sections: 'Must be a list of sections',
+      });
     });
 
     test('a page key that does not exist is 404', async () => {
@@ -232,7 +251,7 @@ describe('content service', () => {
       assert.equal((await getPublishedPage('home')).sections[0].props.slides[0].titleLines[0], 'Title 1');
     });
 
-    test('restoring a version that is not this page\'s, or not a version at all, is 404', async () => {
+    test("restoring a version that is not this page's, or not a version at all, is 404", async () => {
       await publishN(1);
       await content.pages.getDraft('about');
       await content.pages.publish('about');
@@ -257,13 +276,19 @@ describe('content service', () => {
   describe('schema versions', () => {
     test('stored sections are upgraded when read, and a save must use the current version', async () => {
       const v2 = defineSection({
-        type: 'note', label: 'Note', version: 2, pages: ['home'],
+        type: 'note',
+        label: 'Note',
+        version: 2,
+        pages: ['home'],
         fields: { body: f.text({ required: true }) },
         migrations: { 2: ({ text }) => ({ body: text }) },
       });
       const svc = createContentService({ registry: createRegistry([v2]), now: steppingClock() });
       await svc.pages.getDraft('home');
-      await Page.collection.updateOne({ key: 'home' }, { $set: { 'draft.sections': [{ id: 'n', type: 'note', v: 1, props: { text: 'Hello' } }] } });
+      await Page.collection.updateOne(
+        { key: 'home' },
+        { $set: { 'draft.sections': [{ id: 'n', type: 'note', v: 1, props: { text: 'Hello' } }] } },
+      );
       const draft = await svc.pages.getDraft('home');
       assert.deepEqual(draft.sections[0], { id: 'n', type: 'note', v: 2, props: { body: 'Hello' } });
       await svc.pages.saveDraft('home', { sections: draft.sections, baseRev: 1 });
@@ -300,8 +325,15 @@ describe('content service', () => {
 
   describe('collection entries', () => {
     const cert = (name) => ({
-      name, shortName: 'S', logo: { url: '/images/certs/bsci.webp', alt: '' }, issuer: 'I', category: 'C', validUntil: 'V',
-      renewing: false, colorMain: '#112233', colorAccent: '#445566',
+      name,
+      shortName: 'S',
+      logo: { url: '/images/certs/bsci.webp', alt: '' },
+      issuer: 'I',
+      category: 'C',
+      validUntil: 'V',
+      renewing: false,
+      colorMain: '#112233',
+      colorAccent: '#445566',
     });
 
     test('create, edit, publish and read an entry through the public API', async () => {
@@ -324,7 +356,10 @@ describe('content service', () => {
         return true;
       });
       await content.entries.create('certifications', { slug: 'other', data: cert('C') });
-      await assert.rejects(content.entries.saveDraft('certifications', 'other', { data: cert('C'), baseRev: 1, newSlug: 'bsci' }), { status: 409, code: 'slug_taken' });
+      await assert.rejects(content.entries.saveDraft('certifications', 'other', { data: cert('C'), baseRev: 1, newSlug: 'bsci' }), {
+        status: 409,
+        code: 'slug_taken',
+      });
       assert.equal(await Entry.countDocuments({ collection: 'certifications' }), 2);
     });
 
@@ -338,7 +373,11 @@ describe('content service', () => {
 
     test('an entry can be renamed when its collection allows it, with a conflict check on rev', async () => {
       await content.entries.create('brands', { slug: 'old-name', data: { name: 'Old', logo: { url: '/a.png', alt: '' }, market: 'eu' } });
-      await content.entries.saveDraft('brands', 'old-name', { data: { name: 'New', logo: { url: '/a.png', alt: '' }, market: 'eu' }, baseRev: 1, newSlug: 'new-name' });
+      await content.entries.saveDraft('brands', 'old-name', {
+        data: { name: 'New', logo: { url: '/a.png', alt: '' }, market: 'eu' },
+        baseRev: 1,
+        newSlug: 'new-name',
+      });
       await assert.rejects(content.entries.getDraft('brands', 'old-name'), { status: 404 });
       assert.equal((await content.entries.getDraft('brands', 'new-name')).rev, 2);
     });
@@ -351,7 +390,11 @@ describe('content service', () => {
         assert.deepEqual(err.details.errors, [{ path: 'slug', message: 'The slug cannot be changed' }]);
         return true;
       });
-      assert.equal((await content.entries.saveDraft('categories', 'denim', { data: { ...category, name: 'Denim 2' }, baseRev: 1 })).rev, 2, 'editing other fields is fine');
+      assert.equal(
+        (await content.entries.saveDraft('categories', 'denim', { data: { ...category, name: 'Denim 2' }, baseRev: 1 })).rev,
+        2,
+        'editing other fields is fine',
+      );
       await assert.rejects(content.entries.create('markets', { slug: 'new', data: {} }), { status: 405 });
       await assert.rejects(content.entries.delete('markets', 'eu'), { status: 405 });
       await assert.rejects(content.entries.create('nope', { slug: 'a', data: {} }), { status: 404 });
@@ -371,8 +414,16 @@ describe('content service', () => {
       const { ring: _r, panel: _p, ...v1 } = registry.get('lookbook').defaults();
       await Page.collection.insertOne({
         key: 'products',
-        draft: { sections: [{ id: 'lookbook', type: 'lookbook', v: 1, hidden: false, props: v1 }], rev: 1, updatedAt: new Date(), updatedBy: null },
-        published: null, draftRefs: [], publishedRefs: [], mediaRefs: [],
+        draft: {
+          sections: [{ id: 'lookbook', type: 'lookbook', v: 1, hidden: false, props: v1 }],
+          rev: 1,
+          updatedAt: new Date(),
+          updatedBy: null,
+        },
+        published: null,
+        draftRefs: [],
+        publishedRefs: [],
+        mediaRefs: [],
       });
       await content.pages.publish('products');
       const live = await getPublishedPage('products');
@@ -386,7 +437,10 @@ describe('content service', () => {
       await content.entries.create('categories', { data: card('Denim') });
       await content.entries.create('categories', { data: card('Swimwear') }); // the slug comes from the name
       const page = await content.pages.getDraft('product-swimwear');
-      assert.deepEqual(page.sections.map((s) => s.type), ['productBuilder', 'relatedLooks']);
+      assert.deepEqual(
+        page.sections.map((s) => s.type),
+        ['productBuilder', 'relatedLooks'],
+      );
       assert.equal(page.sections[0].props.product, 'swimwear');
       assert.deepEqual(page.sections[0].props.collections, exampleTabs(), 'the example (Denim) collections');
       await content.pages.publish('product-swimwear');
@@ -415,10 +469,13 @@ describe('content service', () => {
       await content.entries.create('certifications', { slug: 'b', data: cert('Beta') });
       await content.entries.publish('certifications', 'b');
       const list = await content.entries.list('certifications');
-      assert.deepEqual(list.map((e) => [e.slug, e.title, e.published !== null, e.hasUnpublishedChanges]), [
-        ['a', 'Alpha', false, true],
-        ['b', 'Beta', true, false],
-      ]);
+      assert.deepEqual(
+        list.map((e) => [e.slug, e.title, e.published !== null, e.hasUnpublishedChanges]),
+        [
+          ['a', 'Alpha', false, true],
+          ['b', 'Beta', true, false],
+        ],
+      );
     });
   });
 });

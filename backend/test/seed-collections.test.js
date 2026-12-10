@@ -43,7 +43,10 @@ describe('collection content from frontend/data', () => {
     assert.equal(entries.markets.length, data.brands.markets.length - 1, '"all" is not an entry');
     assert.equal(entries.fabrics.length, data.swatches.swatches.length);
     assert.equal(entries.processSteps.length, 8);
-    assert.deepEqual(entries.processSteps.map((s) => s.order), [1, 2, 3, 4, 5, 6, 7, 8]);
+    assert.deepEqual(
+      entries.processSteps.map((s) => s.order),
+      [1, 2, 3, 4, 5, 6, 7, 8],
+    );
     assert.equal(entries.certifications[0].slug, 'leed-gold');
     assert.equal(entries.certifications[0].data.colorMain, '#8A6A1F');
     assert.equal(entries.brands.find((b) => b.data.name === 'U.S. Polo Assn.').slug, 'u-s-polo-assn');
@@ -51,7 +54,10 @@ describe('collection content from frontend/data', () => {
     assert.equal(entries.fabrics[0].slug, 'ss-d01');
     assert.deepEqual(entries.fabrics[0].data.colours[0], { name: 'Indigo', colour: '#2C3E63', backing: '' });
     assert.equal(entries.categories[0].slug, 'lingerie');
-    assert.equal(entries.markets.some((m) => m.slug === 'all'), false);
+    assert.equal(
+      entries.markets.some((m) => m.slug === 'all'),
+      false,
+    );
   });
 
   test('step 8 keeps Home and Manufacturing pictures apart', () => {
@@ -85,7 +91,9 @@ describe('locked category slug', () => {
   const categories = collections.get('categories');
 
   test('changing the slug of an existing category is refused', () => {
-    assert.deepEqual(entryChangeErrors(categories, { slug: 'denim' }, { slug: 'jeans' }), [{ path: 'slug', message: 'The slug cannot be changed' }]);
+    assert.deepEqual(entryChangeErrors(categories, { slug: 'denim' }, { slug: 'jeans' }), [
+      { path: 'slug', message: 'The slug cannot be changed' },
+    ]);
   });
 
   test('keeping the slug is fine, and other collections may rename theirs', () => {
@@ -127,7 +135,10 @@ describe('blocksToHtml', () => {
 
   test('anything it does not know throws instead of being dropped', () => {
     assert.throws(() => blocksToHtml([{ type: 'list', children: [] }]), /Unsupported block: list/);
-    assert.throws(() => blocksToHtml([{ type: 'paragraph', children: [{ text: 'x', italic: true }] }]), /Unsupported text formatting: italic/);
+    assert.throws(
+      () => blocksToHtml([{ type: 'paragraph', children: [{ text: 'x', italic: true }] }]),
+      /Unsupported text formatting: italic/,
+    );
     assert.throws(() => blocksToHtml([{ type: 'heading', level: 1, children: [] }]), /Unsupported block: heading level 1/);
   });
 });

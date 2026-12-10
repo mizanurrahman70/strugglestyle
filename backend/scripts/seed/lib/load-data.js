@@ -7,8 +7,6 @@ export const DATA_DIR = fileURLToPath(new URL('../../../../frontend/data/', impo
 
 /** @param {string[]} names File names without extension, for example ['home', 'categories']. */
 export async function loadData(names) {
-  const entries = await Promise.all(
-    names.map(async (name) => [name, await import(pathToFileURL(join(DATA_DIR, `${name}.js`)).href)]),
-  );
+  const entries = await Promise.all(names.map(async (name) => [name, await import(pathToFileURL(join(DATA_DIR, `${name}.js`)).href)]));
   return Object.fromEntries(entries);
 }

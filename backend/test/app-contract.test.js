@@ -84,7 +84,11 @@ describe('admin route contract', () => {
 
   test('an unknown route is the JSON 404, and a malformed body is the JSON 400', async () => {
     await expectError(await admin.call('/nope'), 404, 'not_found');
-    const res = await srv.request('/auth/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' }, body: '{bad' });
+    const res = await srv.request('/auth/login', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
+      body: '{bad',
+    });
     await expectError(res, 400, 'invalid_json');
   });
 });

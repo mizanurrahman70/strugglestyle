@@ -14,7 +14,9 @@ import { client } from './helpers/session.js';
 
 const quiet = { error() {}, warn() {}, info() {} };
 const PASSWORD = 'correct horse battery';
-const proof = (label = 'One') => [{ id: 'proof', type: 'proofStats', v: 1, hidden: false, props: { stats: [{ icon: 'globe', value: '1', label }] } }];
+const proof = (label = 'One') => [
+  { id: 'proof', type: 'proofStats', v: 1, hidden: false, props: { stats: [{ icon: 'globe', value: '1', label }] } },
+];
 const ownProcess = (id) => ({ id, type: 'processFlow', v: 1, hidden: false, props: defaultProps(registry.get('processFlow')) });
 
 describe('admin routes', () => {
@@ -86,7 +88,10 @@ describe('admin routes', () => {
     assert.equal((await saved.json()).rev, draft.rev + 1);
     assert.equal((await admin.call('/pages/home/draft', { method: 'PATCH', body: { sections: proof(), baseRev: draft.rev } })).status, 409);
     const invalid = proof().map((s) => ({ ...s, props: { stats: [] } }));
-    assert.equal((await admin.call('/pages/home/draft', { method: 'PATCH', body: { sections: invalid, baseRev: draft.rev + 1 } })).status, 422);
+    assert.equal(
+      (await admin.call('/pages/home/draft', { method: 'PATCH', body: { sections: invalid, baseRev: draft.rev + 1 } })).status,
+      422,
+    );
     assert.equal((await admin.call('/pages/home/draft', { method: 'PATCH', body: { baseRev: 1 } })).status, 400);
   });
 
@@ -117,7 +122,10 @@ describe('admin routes', () => {
     assert.equal((await save('home', [link])).status, 200);
     const refused = await save('manufacturing', []);
     assert.equal(refused.status, 409);
-    assert.deepEqual((await refused.json()).error.details.links.map((l) => l.page), ['home']);
+    assert.deepEqual(
+      (await refused.json()).error.details.links.map((l) => l.page),
+      ['home'],
+    );
   });
 
   test('collection entries: create, save a draft and publish behind the same guards', async () => {

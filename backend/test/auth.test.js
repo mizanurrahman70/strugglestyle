@@ -67,7 +67,10 @@ describe('admin auth', () => {
 
     test('warns in production when the env password is short', async () => {
       const warnings = [];
-      await auth.bootstrapEnvAdmin({ username: 'admin', password: 'admin1234' }, { isProduction: true, log: { ...quiet, warn: (m) => warnings.push(m) } });
+      await auth.bootstrapEnvAdmin(
+        { username: 'admin', password: 'admin1234' },
+        { isProduction: true, log: { ...quiet, warn: (m) => warnings.push(m) } },
+      );
       assert.equal(warnings.length, 1);
       assert.match(warnings[0], /DEV_ADMIN_PASSWORD/);
       assert.ok(!warnings[0].includes('admin1234'), 'the password is never logged');
@@ -123,11 +126,19 @@ describe('admin auth', () => {
       assert.ok(!flagsOf(c, 'ss_admin').includes('httponly'));
 
       const prodConfig = loadConfig(testEnv({ NODE_ENV: 'production' }));
-      const prod = await serve(createApp({ config: prodConfig, dbReady: isDatabaseReady, auth: createAuthService({ config: prodConfig, bcryptCost: 4 }), log: quiet }));
+      const prod = await serve(
+        createApp({
+          config: prodConfig,
+          dbReady: isDatabaseReady,
+          auth: createAuthService({ config: prodConfig, bcryptCost: 4 }),
+          log: quiet,
+        }),
+      );
       try {
         const p = client(prod);
         await p.call('/auth/login', { method: 'POST', body: { username: 'editor', password: PASSWORD } });
-        for (const name of ['ss_at', 'ss_rt', 'ss_csrf', 'ss_admin']) assert.ok(flagsOf(p, name).includes('secure'), `${name} Secure in production`);
+        for (const name of ['ss_at', 'ss_rt', 'ss_csrf', 'ss_admin'])
+          assert.ok(flagsOf(p, name).includes('secure'), `${name} Secure in production`);
       } finally {
         await prod.close();
       }
@@ -144,8 +155,15 @@ describe('admin auth', () => {
 
     test('a request from another origin is refused', async () => {
       const c = client(srv);
-      assert.equal((await c.call('/auth/login', { method: 'POST', body: { username: 'editor', password: PASSWORD }, origin: 'https://evil.example' })).status, 403);
-      assert.equal((await c.call('/auth/login', { method: 'POST', body: { username: 'editor', password: PASSWORD }, origin: null })).status, 403);
+      assert.equal(
+        (await c.call('/auth/login', { method: 'POST', body: { username: 'editor', password: PASSWORD }, origin: 'https://evil.example' }))
+          .status,
+        403,
+      );
+      assert.equal(
+        (await c.call('/auth/login', { method: 'POST', body: { username: 'editor', password: PASSWORD }, origin: null })).status,
+        403,
+      );
     });
   });
 
@@ -174,7 +192,16 @@ describe('admin auth', () => {
 
     test('an expired access token is replaced through refresh', async () => {
       const c = await login();
-      c.jar.set('ss_at', jwt.sign({ role: 'admin', tv: 0 }, config.jwtAccessSecret, { algorithm: 'HS256', subject: 'x', issuer: 'strugglestyle', audience: 'strugglestyle-admin', expiresIn: -10 }));
+      c.jar.set(
+        'ss_at',
+        jwt.sign({ role: 'admin', tv: 0 }, config.jwtAccessSecret, {
+          algorithm: 'HS256',
+          subject: 'x',
+          issuer: 'strugglestyle',
+          audience: 'strugglestyle-admin',
+          expiresIn: -10,
+        }),
+      );
       assert.equal((await c.call('/auth/me')).status, 401);
       assert.equal((await c.call('/auth/refresh', { method: 'POST' })).status, 200);
       assert.equal((await c.call('/auth/me')).status, 200);
@@ -246,7 +273,11 @@ describe('admin auth', () => {
       for (let i = 0; i < 5; i++) {
         assert.equal((await c.call('/auth/login', { method: 'POST', body: { username: 'editor', password: `wrong-${i}` } })).status, 401);
       }
-      assert.equal((await c.call('/auth/login', { method: 'POST', body: { username: 'editor', password: PASSWORD } })).status, 429, 'even the right password is refused');
+      assert.equal(
+        (await c.call('/auth/login', { method: 'POST', body: { username: 'editor', password: PASSWORD } })).status,
+        429,
+        'even the right password is refused',
+      );
     });
   });
 });

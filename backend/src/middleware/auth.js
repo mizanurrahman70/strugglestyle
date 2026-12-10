@@ -34,7 +34,12 @@ export function requireAllowedOrigin(config) {
   };
 }
 
-const sameValue = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && a.length > 0 && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+const sameValue = (a, b) =>
+  typeof a === 'string' &&
+  typeof b === 'string' &&
+  a.length === b.length &&
+  a.length > 0 &&
+  timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /** Double-submit CSRF: the `X-CSRF-Token` header must equal the `ss_csrf` cookie. Also checks the origin. */
 export function requireCsrf(config) {
@@ -43,7 +48,8 @@ export function requireCsrf(config) {
     if (SAFE_METHODS.has(req.method)) return next();
     origin(req, res, (err) => {
       if (err) return next(err);
-      if (!sameValue(req.cookies?.[COOKIES.csrf], req.get('x-csrf-token'))) return next(new HttpError(403, 'bad_csrf', 'Missing or wrong CSRF token'));
+      if (!sameValue(req.cookies?.[COOKIES.csrf], req.get('x-csrf-token')))
+        return next(new HttpError(403, 'bad_csrf', 'Missing or wrong CSRF token'));
       next();
     });
   };
@@ -52,7 +58,15 @@ export function requireCsrf(config) {
 /** 5 failed logins per 15 minutes per IP address and per username; successful logins do not count. */
 export function loginRateLimits({ limit = 5, windowMs = 15 * 60 * 1000 } = {}) {
   const tooMany = (_req, _res, next) => next(new HttpError(429, 'too_many_attempts', 'Too many failed sign-in attempts. Try again later.'));
-  const base = { windowMs, limit, standardHeaders: 'draft-7', legacyHeaders: false, skipSuccessfulRequests: true, handler: tooMany, validate: false };
+  const base = {
+    windowMs,
+    limit,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    skipSuccessfulRequests: true,
+    handler: tooMany,
+    validate: false,
+  };
   const byIp = rateLimit({ ...base, keyGenerator: (req) => ipKeyGenerator(req.ip ?? '') });
   const byUsername = rateLimit({
     ...base,
@@ -68,7 +82,8 @@ export function rejectUnsafeKeys() {
     return Object.entries(value).some(([k, v]) => k.startsWith('$') || k.includes('.') || unsafe(v, depth + 1));
   };
   return (req, _res, next) => {
-    if (unsafe(req.body) || unsafe(req.query)) return next(new HttpError(400, 'invalid_keys', 'Field names must not start with "$" or contain "."'));
+    if (unsafe(req.body) || unsafe(req.query))
+      return next(new HttpError(400, 'invalid_keys', 'Field names must not start with "$" or contain "."'));
     next();
   };
 }

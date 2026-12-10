@@ -54,7 +54,10 @@ describe('public read API', () => {
       const { res, body } = await get('/pages/home');
       assert.equal(res.status, 200);
       assert.match(res.headers.get('content-type'), /application\/json/);
-      assert.deepEqual(body.sections.map((s) => s.id), ['b', 'a']);
+      assert.deepEqual(
+        body.sections.map((s) => s.id),
+        ['b', 'a'],
+      );
       assert.deepEqual(body.sections[0], section('b', 'Second'));
       assert.equal(body.publishedAt, NOW.toISOString());
       assert.equal(body.key, 'home');
@@ -110,7 +113,9 @@ describe('public read API', () => {
         httpRequest(`${srv.base}/pages/home`, { headers: { 'if-none-match': etag } }, (res) => {
           res.resume();
           resolve(res.statusCode);
-        }).on('error', reject).end();
+        })
+          .on('error', reject)
+          .end();
       });
       assert.equal(status, 304);
     });
@@ -126,7 +131,10 @@ describe('public read API', () => {
       const { res, body } = await get('/collections/certifications');
       assert.equal(res.status, 200);
       assert.equal(body.collection, 'certifications');
-      assert.deepEqual(body.entries.map((e) => e.slug), ['leed-gold', 'bsci']);
+      assert.deepEqual(
+        body.entries.map((e) => e.slug),
+        ['leed-gold', 'bsci'],
+      );
       assert.deepEqual(body.entries[0], { slug: 'leed-gold', order: 1, data: { name: 'LEED Gold' }, publishedAt: NOW.toISOString() });
       assert.doesNotMatch(JSON.stringify(body), /Hidden|DRAFT/);
     });
@@ -140,8 +148,14 @@ describe('public read API', () => {
         entry('news', 'new', { date: '2026-10-12' }, { order: 3 }),
         entry('news', 'mid', { date: '2026-02-01' }, { order: 2 }),
       ]);
-      assert.deepEqual((await get('/collections/brands')).body.entries.map((e) => e.slug), ['a', 'b', 'c']);
-      assert.deepEqual((await get('/collections/news')).body.entries.map((e) => e.slug), ['new', 'mid', 'old']);
+      assert.deepEqual(
+        (await get('/collections/brands')).body.entries.map((e) => e.slug),
+        ['a', 'b', 'c'],
+      );
+      assert.deepEqual(
+        (await get('/collections/news')).body.entries.map((e) => e.slug),
+        ['new', 'mid', 'old'],
+      );
     });
 
     test('an empty collection is a normal empty list', async () => {
@@ -160,7 +174,13 @@ describe('public read API', () => {
       await Entry.create(entry('news', 'denim-finishing', { title: 'Denim' }, { order: 1 }));
       const { res, body } = await get('/collections/news/denim-finishing');
       assert.equal(res.status, 200);
-      assert.deepEqual(body, { collection: 'news', slug: 'denim-finishing', order: 1, data: { title: 'Denim' }, publishedAt: NOW.toISOString() });
+      assert.deepEqual(body, {
+        collection: 'news',
+        slug: 'denim-finishing',
+        order: 1,
+        data: { title: 'Denim' },
+        publishedAt: NOW.toISOString(),
+      });
     });
 
     test('an article that exists only as a draft answers 404', async () => {

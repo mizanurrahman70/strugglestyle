@@ -77,7 +77,9 @@ export async function runSeed({ data, storage, read, reset = false, log = () => 
       const sections = [];
       for (const section of pages[key]) {
         const def = registry.get(section.type);
-        sections.push(section.link ? section : { ...section, props: await linker.linkAll(def.fields, section.props, `${key}/${section.id}`) });
+        sections.push(
+          section.link ? section : { ...section, props: await linker.linkAll(def.fields, section.props, `${key}/${section.id}`) },
+        );
       }
       const draft = await content.pages.getDraft(key);
       await content.pages.saveDraft(key, { sections, baseRev: draft.rev });

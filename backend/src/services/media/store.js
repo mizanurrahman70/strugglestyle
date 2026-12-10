@@ -4,7 +4,14 @@
 import { createHash } from 'node:crypto';
 import { Media } from '../../models/media.js';
 
-const EXTENSIONS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif', 'image/svg+xml': 'svg', 'video/mp4': 'mp4' };
+const EXTENSIONS = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/svg+xml': 'svg',
+  'video/mp4': 'mp4',
+};
 
 export const extensionFor = (mime) => EXTENSIONS[mime] ?? null;
 

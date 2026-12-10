@@ -40,7 +40,8 @@ export function validateSections(registry, sections, pageKey, { sources = NO_SOU
     const linked = isLinked(section);
     const allowed = linked ? LINKED_KEYS : OWN_KEYS;
     for (const key of Object.keys(section)) {
-      if (!allowed.includes(key)) add(`${at}.${key}`, key === 'props' || key === 'v' ? 'A linked section has no content of its own' : 'Unknown field');
+      if (!allowed.includes(key))
+        add(`${at}.${key}`, key === 'props' || key === 'v' ? 'A linked section has no content of its own' : 'Unknown field');
     }
     if (typeof section.id !== 'string' || !ID.test(section.id)) add(`${at}.id`, 'Must be an id of letters, digits, - and _');
     else if (seen.has(section.id)) add(`${at}.id`, `Duplicate section id "${section.id}"`);
@@ -56,7 +57,8 @@ export function validateSections(registry, sections, pageKey, { sources = NO_SOU
 
     if (linked) return validateLink(section, def, at, { add, pageKey, sources, requirePublished });
 
-    if (section.v !== def.version) add(`${at}.v`, `Out of date: this is version ${section.v} and ${def.label} is now version ${def.version}`);
+    if (section.v !== def.version)
+      add(`${at}.v`, `Out of date: this is version ${section.v} and ${def.label} is now version ${def.version}`);
     const result = validateProps(def, section.props);
     if (!result.success) for (const error of result.errors) add(joinPath(`${at}.props`, error.path), error.message);
   });

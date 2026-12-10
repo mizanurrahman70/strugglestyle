@@ -26,7 +26,9 @@ const UNION_REFS = { $set: { mediaRefs: { $setUnion: [{ $ifNull: ['$draftRefs', 
 export function createCore({ revalidate = async () => true, now = () => new Date(), maxVersions = MAX_VERSIONS } = {}) {
   async function findDoc(adapter, ref, { session } = {}) {
     await adapter.ensure?.(ref);
-    const doc = await adapter.Model.findOne(adapter.filter(ref)).session(session ?? null).lean();
+    const doc = await adapter.Model.findOne(adapter.filter(ref))
+      .session(session ?? null)
+      .lean();
     if (!doc) throw notFound(adapter);
     return doc;
   }
@@ -57,7 +59,9 @@ export function createCore({ revalidate = async () => true, now = () => new Date
     rev: doc.draft.rev,
     updatedAt: doc.draft.updatedAt,
     updatedBy: doc.draft.updatedBy ? String(doc.draft.updatedBy) : null,
-    published: doc.published ? { publishedAt: doc.published.publishedAt, publishedBy: doc.published.publishedBy ? String(doc.published.publishedBy) : null } : null,
+    published: doc.published
+      ? { publishedAt: doc.published.publishedAt, publishedBy: doc.published.publishedBy ? String(doc.published.publishedBy) : null }
+      : null,
     hasUnpublishedChanges: !doc.published || !isDeepStrictEqual(doc.draft[adapter.payloadKey], doc.published[adapter.payloadKey]),
   });
 
@@ -74,7 +78,8 @@ export function createCore({ revalidate = async () => true, now = () => new Date
 
     /** Saves the draft if `baseRev` is still the current rev; otherwise 409 and nothing changes. */
     async saveDraft(adapter, ref, payload, { baseRev, userId, extra } = {}) {
-      if (!Number.isInteger(baseRev) || baseRev < 1) throw new HttpError(400, 'invalid_request', 'baseRev must be the revision this edit is based on');
+      if (!Number.isInteger(baseRev) || baseRev < 1)
+        throw new HttpError(400, 'invalid_request', 'baseRev must be the revision this edit is based on');
       const current = await findDoc(adapter, ref);
       // An editor tab opened before a section type was upgraded still sends the old version: bring it up to date
       // (as reads do) instead of refusing the save.
@@ -86,7 +91,10 @@ export function createCore({ revalidate = async () => true, now = () => new Date
       const updated = await writeDraft(adapter, filter, payload, userId, extra);
       if (!updated) {
         const latest = await adapter.Model.findOne({ _id: current._id }, { 'draft.rev': 1 }).lean();
-        throw new HttpError(409, 'conflict', 'This was changed since you opened it. Reload to see the latest.', { currentRev: latest?.draft.rev ?? null, baseRev });
+        throw new HttpError(409, 'conflict', 'This was changed since you opened it. Reload to see the latest.', {
+          currentRev: latest?.draft.rev ?? null,
+          baseRev,
+        });
       }
       return { ...adapter.shape(updated), ...summary(adapter, updated) };
     },
@@ -112,14 +120,35 @@ export function createCore({ revalidate = async () => true, now = () => new Date
           await adapter.Model.collection.updateOne(
             { _id: doc._id },
             [
-              { $set: { published: { $literal: { [adapter.payloadKey]: payload, publishedAt, publishedBy } }, publishedRefs: { $literal: refs } } },
+              {
+                $set: {
+                  published: { $literal: { [adapter.payloadKey]: payload, publishedAt, publishedBy } },
+                  publishedRefs: { $literal: refs },
+                },
+              },
               UNION_REFS,
             ],
             { session },
           );
-          await Version.create([{ docType: adapter.docType, docId: doc._id, snapshot: { [adapter.payloadKey]: payload }, mediaRefs: refs, publishedAt, publishedBy }], { session });
+          await Version.create(
+            [
+              {
+                docType: adapter.docType,
+                docId: doc._id,
+                snapshot: { [adapter.payloadKey]: payload },
+                mediaRefs: refs,
+                publishedAt,
+                publishedBy,
+              },
+            ],
+            { session },
+          );
           // Keep only the newest `maxVersions` for this document.
-          const stale = await Version.find({ docType: adapter.docType, docId: doc._id }, { _id: 1 }).sort({ publishedAt: -1, _id: -1 }).skip(maxVersions).session(session).lean();
+          const stale = await Version.find({ docType: adapter.docType, docId: doc._id }, { _id: 1 })
+            .sort({ publishedAt: -1, _id: -1 })
+            .skip(maxVersions)
+            .session(session)
+            .lean();
           if (stale.length) await Version.deleteMany({ _id: { $in: stale.map((v) => v._id) } }, { session });
           outcome = { publishedAt, publishedBy: publishedBy ? String(publishedBy) : null, rev: doc.draft.rev };
         });
@@ -142,8 +171,15 @@ export function createCore({ revalidate = async () => true, now = () => new Date
     /** The stored versions, newest first, without their content. */
     async versions(adapter, ref) {
       const doc = await findDoc(adapter, ref);
-      const versions = await Version.find({ docType: adapter.docType, docId: doc._id }, { snapshot: 0 }).sort({ publishedAt: -1, _id: -1 }).limit(maxVersions).lean();
-      return versions.map((v) => ({ id: String(v._id), publishedAt: v.publishedAt, publishedBy: v.publishedBy ? String(v.publishedBy) : null }));
+      const versions = await Version.find({ docType: adapter.docType, docId: doc._id }, { snapshot: 0 })
+        .sort({ publishedAt: -1, _id: -1 })
+        .limit(maxVersions)
+        .lean();
+      return versions.map((v) => ({
+        id: String(v._id),
+        publishedAt: v.publishedAt,
+        publishedBy: v.publishedBy ? String(v.publishedBy) : null,
+      }));
     },
 
     /** Copies a stored version into the draft. The site changes only when the draft is published. */

@@ -66,7 +66,9 @@ describe('linked sections', () => {
     });
 
     test('a page cannot link to itself, or to a page that does not exist', async () => {
-      assert.deepEqual(await errorsOf(save('home', [link('h', 'home', 'x')])), { 'sections[0].link.page': 'A page cannot link to its own sections' });
+      assert.deepEqual(await errorsOf(save('home', [link('h', 'home', 'x')])), {
+        'sections[0].link.page': 'A page cannot link to its own sections',
+      });
       assert.deepEqual(await errorsOf(save('home', [link('h', 'nowhere', 'x')])), { 'sections[0].link.page': 'Must be a page' });
       assert.deepEqual(await errorsOf(save('home', [link('h', '__proto__', 'x')])), { 'sections[0].link.page': 'Must be a page' });
     });
@@ -75,8 +77,13 @@ describe('linked sections', () => {
       const bad = (l) => errorsOf(save('home', [{ id: 'h', type: 'processFlow', link: l }]));
       assert.deepEqual(await bad('manufacturing'), { 'sections[0].link': 'Must say which page and section to show' });
       assert.deepEqual(await bad({ page: 'manufacturing' }), { 'sections[0].link.sectionId': 'Must be a section id' });
-      assert.deepEqual(await bad({ page: 'manufacturing', sectionId: { $ne: 1 } }), { 'sections[0].link.sectionId': 'Must be a section id' });
-      assert.deepEqual(await bad({ page: 'manufacturing', sectionId: 'a', extra: 1 }), { 'sections[0].link.extra': 'Unknown field', 'sections[0].link': 'Section "a" was not found on the Manufacturing page' });
+      assert.deepEqual(await bad({ page: 'manufacturing', sectionId: { $ne: 1 } }), {
+        'sections[0].link.sectionId': 'Must be a section id',
+      });
+      assert.deepEqual(await bad({ page: 'manufacturing', sectionId: 'a', extra: 1 }), {
+        'sections[0].link.extra': 'Unknown field',
+        'sections[0].link': 'Section "a" was not found on the Manufacturing page',
+      });
     });
 
     test('a link to a link is refused: link to the original', async () => {
@@ -96,7 +103,9 @@ describe('linked sections', () => {
       const note = defineSection({ type: 'note', label: 'Note', version: 1, pages: ['home', 'about'], fields: { body: f.text() } });
       const svc = createContentService({ registry: createRegistry([note]), now: steppingClock() });
       await svc.pages.saveDraft('about', { sections: [{ id: 'n', type: 'note', v: 1, props: { body: 'x' } }], baseRev: 1 });
-      const errors = await errorsOf(svc.pages.saveDraft('home', { sections: [{ id: 'h', type: 'note', link: { page: 'about', sectionId: 'n' } }], baseRev: 1 }));
+      const errors = await errorsOf(
+        svc.pages.saveDraft('home', { sections: [{ id: 'h', type: 'note', link: { page: 'about', sectionId: 'n' } }], baseRev: 1 }),
+      );
       assert.deepEqual(errors, { 'sections[0].type': 'Note sections cannot be linked' });
     });
 
@@ -112,8 +121,12 @@ describe('linked sections', () => {
     test('display settings belong to the linking page, and are checked', async () => {
       await save('manufacturing', [own('m-proc', 'x')]);
       await save('home', [link('h', 'manufacturing', 'm-proc', { display: { mode: 'home' } })]);
-      assert.deepEqual(await errorsOf(save('home', [link('h', 'manufacturing', 'm-proc', { display: { mode: 'huge' } })])), { 'sections[0].display.mode': 'Choose one of the options' });
-      assert.deepEqual(await errorsOf(save('home', [link('h', 'manufacturing', 'm-proc', { display: { colour: 'red' } })])), { 'sections[0].display.colour': 'Unknown field' });
+      assert.deepEqual(await errorsOf(save('home', [link('h', 'manufacturing', 'm-proc', { display: { mode: 'huge' } })])), {
+        'sections[0].display.mode': 'Choose one of the options',
+      });
+      assert.deepEqual(await errorsOf(save('home', [link('h', 'manufacturing', 'm-proc', { display: { colour: 'red' } })])), {
+        'sections[0].display.colour': 'Unknown field',
+      });
     });
 
     test('a linking page can hide, move or remove its link freely', async () => {
@@ -146,7 +159,11 @@ describe('linked sections', () => {
       await save('manufacturing', [own('m-proc', 'New title, not live yet')]);
 
       const draft = await content.pages.getDraft('home');
-      assert.deepEqual(draft.sections[0], link('h-proc', 'manufacturing', 'm-proc'), 'sections are returned as stored, so they can be saved back unchanged');
+      assert.deepEqual(
+        draft.sections[0],
+        link('h-proc', 'manufacturing', 'm-proc'),
+        'sections are returned as stored, so they can be saved back unchanged',
+      );
       assert.equal(titleOf(draft.resolvedSections[0]), 'New title, not live yet');
       assert.equal(titleOf((await getPublishedPage('home')).sections[0]), 'Process (draft)');
 
@@ -168,21 +185,41 @@ describe('linked sections', () => {
       await publishAll();
       // The source disappears behind the service's back (for example by hand in the database).
       await Page.collection.updateOne({ key: 'manufacturing' }, { $set: { 'published.sections': [], 'draft.sections': [] } });
-      assert.deepEqual((await getPublishedPage('home')).sections.map((s) => s.id), ['h-own']);
+      assert.deepEqual(
+        (await getPublishedPage('home')).sections.map((s) => s.id),
+        ['h-own'],
+      );
       const draft = await content.pages.getDraft('home');
-      assert.deepEqual(draft.resolvedSections.map((s) => [s.id, s.linkBroken ?? false]), [['h-own', false], ['h-proc', true]]);
+      assert.deepEqual(
+        draft.resolvedSections.map((s) => [s.id, s.linkBroken ?? false]),
+        [
+          ['h-own', false],
+          ['h-proc', true],
+        ],
+      );
     });
 
     test('content saved under an older version of the source is upgraded before it is shown', async () => {
       const v2 = defineSection({
-        type: 'flow', label: 'Flow', version: 2, pages: ['home', 'manufacturing'], linkable: true,
-        fields: { body: f.text({ required: true }) }, migrations: { 2: ({ text }) => ({ body: text }) },
+        type: 'flow',
+        label: 'Flow',
+        version: 2,
+        pages: ['home', 'manufacturing'],
+        linkable: true,
+        fields: { body: f.text({ required: true }) },
+        migrations: { 2: ({ text }) => ({ body: text }) },
       });
       const svc = createContentService({ registry: createRegistry([v2]), now: steppingClock() });
       await svc.pages.getDraft('manufacturing');
-      await Page.collection.updateOne({ key: 'manufacturing' }, { $set: { 'draft.sections': [{ id: 'm', type: 'flow', v: 1, props: { text: 'old shape' } }] } });
+      await Page.collection.updateOne(
+        { key: 'manufacturing' },
+        { $set: { 'draft.sections': [{ id: 'm', type: 'flow', v: 1, props: { text: 'old shape' } }] } },
+      );
       const draft = await svc.pages.getDraft('home');
-      await svc.pages.saveDraft('home', { sections: [{ id: 'h', type: 'flow', link: { page: 'manufacturing', sectionId: 'm' } }], baseRev: draft.rev });
+      await svc.pages.saveDraft('home', {
+        sections: [{ id: 'h', type: 'flow', link: { page: 'manufacturing', sectionId: 'm' } }],
+        baseRev: draft.rev,
+      });
       const view = await svc.pages.getDraft('home');
       assert.deepEqual([view.resolvedSections[0].v, view.resolvedSections[0].props], [2, { body: 'old shape' }]);
     });

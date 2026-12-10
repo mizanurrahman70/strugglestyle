@@ -11,9 +11,18 @@ const keyOf = (page, sectionId) => `${page}#${sectionId}`;
 export async function loadLinkSources(sections, { session } = {}) {
   const draft = new Map();
   const published = new Map();
-  const pageKeys = [...new Set(sections.filter(isLinked).map((s) => s.link?.page).filter(isPageKey))];
+  const pageKeys = [
+    ...new Set(
+      sections
+        .filter(isLinked)
+        .map((s) => s.link?.page)
+        .filter(isPageKey),
+    ),
+  ];
   if (!pageKeys.length) return { draft, published };
-  const pages = await Page.find({ key: { $in: pageKeys } }, { key: 1, 'draft.sections': 1, 'published.sections': 1 }).session(session ?? null).lean();
+  const pages = await Page.find({ key: { $in: pageKeys } }, { key: 1, 'draft.sections': 1, 'published.sections': 1 })
+    .session(session ?? null)
+    .lean();
   for (const page of pages) {
     for (const s of page.draft?.sections ?? []) if (s?.id) draft.set(keyOf(page.key, s.id), s);
     for (const s of page.published?.sections ?? []) if (s?.id) published.set(keyOf(page.key, s.id), s);
@@ -43,7 +52,9 @@ export async function findLinkers(pageKey, { session } = {}) {
   const pages = await Page.find(
     { key: { $ne: pageKey }, $or: [{ 'draft.sections.link.page': pageKey }, { 'published.sections.link.page': pageKey }] },
     { key: 1, 'draft.sections': 1, 'published.sections': 1 },
-  ).session(session ?? null).lean();
+  )
+    .session(session ?? null)
+    .lean();
   const found = [];
   for (const page of pages) {
     for (const copy of ['draft', 'published']) {

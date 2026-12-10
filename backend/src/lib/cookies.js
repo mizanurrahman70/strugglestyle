@@ -14,7 +14,13 @@ const secret = (config, maxAgeSeconds, path = '/') => ({
   maxAge: maxAgeSeconds * 1000,
 });
 // Readable by page scripts on purpose: the CSRF token must be echoed in a header, and ss_admin only hints that a session may exist.
-const readable = (config, maxAgeSeconds) => ({ httpOnly: false, sameSite: 'strict', secure: config.isProduction, path: '/', maxAge: maxAgeSeconds * 1000 });
+const readable = (config, maxAgeSeconds) => ({
+  httpOnly: false,
+  sameSite: 'strict',
+  secure: config.isProduction,
+  path: '/',
+  maxAge: maxAgeSeconds * 1000,
+});
 
 export function setSessionCookies(res, config, { accessToken, refreshToken }) {
   res.cookie(COOKIES.access, accessToken, secret(config, ACCESS_TTL_SECONDS));

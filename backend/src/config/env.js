@@ -7,9 +7,7 @@ import { z } from 'zod';
 const SERVER_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
 const secret = (name) =>
-  z
-    .string({ error: `${name} is required` })
-    .min(32, `${name} must be at least 32 characters (use: openssl rand -base64 48)`);
+  z.string({ error: `${name} is required` }).min(32, `${name} must be at least 32 characters (use: openssl rand -base64 48)`);
 
 const originList = z
   .string()
@@ -21,25 +19,27 @@ const originList = z
   )
   .pipe(z.array(z.url({ protocol: /^https?$/, error: 'ALLOWED_ORIGINS must be a comma-separated list of URLs' })));
 
-const schema = z.object({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  MONGODB_URI: z
-    .string({ error: 'MONGODB_URI is required (for example mongodb://127.0.0.1:27017/strugglestyle?replicaSet=rs0)' })
-    .regex(/^mongodb(\+srv)?:\/\//, 'MONGODB_URI must start with mongodb:// or mongodb+srv://'),
-  JWT_ACCESS_SECRET: secret('JWT_ACCESS_SECRET'),
-  JWT_REFRESH_SECRET: secret('JWT_REFRESH_SECRET'),
-  REVALIDATE_SECRET: secret('REVALIDATE_SECRET'),
-  SITE_URL: z.url({ protocol: /^https?$/, error: 'SITE_URL must be the website URL' }).default('http://localhost:3000'),
-  ALLOWED_ORIGINS: originList.optional(),
-  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
-  UPLOADS_DIR: z.string().min(1).optional(),
-  // The first admin, created on start when missing (spec admin-auth). Set both or neither.
-  DEV_ADMIN_USERNAME: z.string().min(3, 'DEV_ADMIN_USERNAME must be at least 3 characters').optional(),
-  DEV_ADMIN_PASSWORD: z.string().min(1).optional(),
-}).refine((c) => Boolean(c.DEV_ADMIN_USERNAME) === Boolean(c.DEV_ADMIN_PASSWORD), {
-  message: 'DEV_ADMIN_USERNAME and DEV_ADMIN_PASSWORD must be set together',
-});
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    MONGODB_URI: z
+      .string({ error: 'MONGODB_URI is required (for example mongodb://127.0.0.1:27017/strugglestyle?replicaSet=rs0)' })
+      .regex(/^mongodb(\+srv)?:\/\//, 'MONGODB_URI must start with mongodb:// or mongodb+srv://'),
+    JWT_ACCESS_SECRET: secret('JWT_ACCESS_SECRET'),
+    JWT_REFRESH_SECRET: secret('JWT_REFRESH_SECRET'),
+    REVALIDATE_SECRET: secret('REVALIDATE_SECRET'),
+    SITE_URL: z.url({ protocol: /^https?$/, error: 'SITE_URL must be the website URL' }).default('http://localhost:3000'),
+    ALLOWED_ORIGINS: originList.optional(),
+    STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+    UPLOADS_DIR: z.string().min(1).optional(),
+    // The first admin, created on start when missing (spec admin-auth). Set both or neither.
+    DEV_ADMIN_USERNAME: z.string().min(3, 'DEV_ADMIN_USERNAME must be at least 3 characters').optional(),
+    DEV_ADMIN_PASSWORD: z.string().min(1).optional(),
+  })
+  .refine((c) => Boolean(c.DEV_ADMIN_USERNAME) === Boolean(c.DEV_ADMIN_PASSWORD), {
+    message: 'DEV_ADMIN_USERNAME and DEV_ADMIN_PASSWORD must be set together',
+  });
 
 export class ConfigError extends Error {
   constructor(issues) {

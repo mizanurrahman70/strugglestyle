@@ -64,7 +64,9 @@ describe('home content from frontend/data', () => {
   test('every referenced picture exists in frontend/public', async () => {
     const { existsSync } = await import('node:fs');
     const { fileURLToPath } = await import('node:url');
-    const missing = props.hero.slides.flatMap((s) => [s.image, s.mobileImage]).filter(Boolean)
+    const missing = props.hero.slides
+      .flatMap((s) => [s.image, s.mobileImage])
+      .filter(Boolean)
       .filter((img) => !existsSync(fileURLToPath(new URL(`../../frontend/public${img.url}`, import.meta.url))));
     assert.deepEqual(missing, []);
   });
@@ -109,7 +111,7 @@ describe('the product pages from frontend/data', () => {
     all = await loadData([...new Set([...HOME_DATA_FILES, ...OTHER_DATA_FILES])]);
   });
 
-  test('the Denim page\'s collections, one full builder per tab, are the example in the section definition', () => {
+  test("the Denim page's collections, one full builder per tab, are the example in the section definition", () => {
     assert.deepEqual(tabsFromData(all.productBuilder.productBuilders.denim), exampleTabs());
   });
 
@@ -118,7 +120,13 @@ describe('the product pages from frontend/data', () => {
     for (const key of PRODUCT_PAGE_KEYS) {
       const builder = pages[key].find((s) => s.type === 'productBuilder').props;
       assert.equal(`/products/${builder.product}`, PAGES[key].path);
-      assert.deepEqual(builder.collections.map((t) => [t.label, t.initial.top, t.initial.bottom]), [['Jacket & jeans', 'blazer', 'pants'], ['Vest & maxi skirt', 'shirt', 'skirt']]);
+      assert.deepEqual(
+        builder.collections.map((t) => [t.label, t.initial.top, t.initial.bottom]),
+        [
+          ['Jacket & jeans', 'blazer', 'pants'],
+          ['Vest & maxi skirt', 'shirt', 'skirt'],
+        ],
+      );
     }
   });
 });
