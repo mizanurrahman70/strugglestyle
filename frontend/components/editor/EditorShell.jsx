@@ -29,14 +29,15 @@ const isValid = (sections) => sections.every((s) => s.link || validateProps(regi
 
 // The editor: the page drawn on the server (`canvas`, one node per section) with a panel for the selected section.
 // Edits go through a history (undo and redo), are checked with the registry, and autosave to the draft.
-export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublished, exitHref, initialSelectedId = null, initialStory = null, back = null, isSettings = false, manages = {}, editable = [], children }) {
+export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublished, exitHref, initialSelectedId = null, initialStory = null, headerNode = null, back = null, isSettings = false, manages = {}, editable = [], children }) {
   const router = useRouter();
   const history = useHistory(initialSections);
   const sections = history.value;
   const [selectedId, setSelectedId] = useState(initialSelectedId);
   const [preview, setPreview] = useState(false);
-  const [footerOpen, setFooterOpen] = useState(false); // the site footer's panel (its content is the settings page's)
-  const [footerEdited, setFooterEdited] = useState(false);
+  const [site, setSite] = useState(null); // 'siteHeader' | 'siteFooter': that part of the site is open in the panel (its content is the settings page's)
+  const [siteEdited, setSiteEdited] = useState(false);
+  const footerOpen = site !== null;
   const [click, setClick] = useState({ text: '', n: 0 }); // the text last clicked on the canvas
   // A notice (Publishing…, Published) belongs to the content it was shown for: the next edit clears it.
   const [noticeFor, setNoticeFor] = useState({ text: null, sections: null });
@@ -78,7 +79,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
       router.push(`${editPathFor('news')}?type=newsGrid${story ? `&story=${encodeURIComponent(story)}` : ''}&from=${encodeURIComponent(from)}`);
       return;
     }
-    setFooterOpen(false);
+    setSite(null);
     setSelectedId(id);
     const text = clickedText(clicked);
     setClick((c) => ({ text, n: c.n + 1 }));
@@ -111,10 +112,10 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
   }, [editable, router]);
 
   // The site footer is edited in place, in its own panel (its content belongs to the settings page).
-  const openFooter = (clicked) => {
+  const openSite = (type, clicked) => {
     setSelectedId(null);
     setClick((c) => ({ text: clickedText(clicked), n: c.n + 1 }));
-    setFooterOpen(true);
+    setSite(type);
   };
 
   const publish = async () => {
@@ -122,9 +123,9 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
     try {
       if (!(await autosave.flush())) return setNotice(null);
       await publishPage(pageKey);
-      if (footerEdited) {
+      if (siteEdited) {
         await publishPage('settings');
-        setFooterEdited(false);
+        setSiteEdited(false);
       }
       setPublishedSections(sections);
       setNotice('published');
@@ -147,10 +148,25 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
   return (
     <>
       {/* The site header is fixed to the viewport: move it below the toolbar and stop it at the side panel. */}
-      <style>{`${preview ? '' : '[data-selected] [class*="animation:mq_"]{animation:none!important;transform:none!important}'}${isSettings ? '#hdr{display:none!important}' : ''}#hdr{top:56px!important;right:${(selected || footerOpen) && !preview ? 380 : 0}px!important;left:0!important}`}</style>
+      <style>{`${preview ? '' : '[data-selected] [class*="animation:mq_"]{animation:none!important;transform:none!important}'}${isSettings || headerNode ? 'body>#hdr{display:none!important}' : ''}#hdr{top:56px!important;right:${(selected || footerOpen) && !preview ? 380 : 0}px!important;left:0!important}`}</style>
+      {headerNode && !isSettings && (
+        <div
+          data-editor-header
+          onClickCapture={(e) => {
+            // The menu links keep taking you to that page's editor; the Edit button opens the header's panel.
+            if (preview || !e.target.closest?.('[data-editor-edit]')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            openSite('siteHeader', null);
+          }}
+        >
+          {headerNode}
+          {!preview && <EditPill label="header" className="fixed top-[calc(56px+42px-20px)] left-3 z-[60]" />}
+        </div>
+      )}
       <Toolbar
         status={notice ?? autosave.status}
-        hasChanges={sections !== publishedSections || footerEdited}
+        hasChanges={sections !== publishedSections || siteEdited}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
         onUndo={history.undo}
@@ -187,15 +203,15 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
               if (preview || isSettings) return;
               e.preventDefault();
               e.stopPropagation();
-              openFooter(e.target.closest?.('[data-editor-edit]') ? null : e.target);
+              openSite('siteFooter', e.target.closest?.('[data-editor-edit]') ? null : e.target);
             }}
           >
-            {!preview && !isSettings && <EditPill label="Edit footer" className="absolute bottom-3 left-1/2 z-[70] -translate-x-1/2" />}
+            {!preview && !isSettings && <EditPill label="footer" className="absolute bottom-3 left-1/2 z-[70] -translate-x-1/2" />}
             {children}
           </div>
         )}
       </div>
-      {!preview && footerOpen && !isSettings && <FooterPanel click={click} onClose={() => setFooterOpen(false)} onEdited={() => setFooterEdited(true)} />}
+      {!preview && footerOpen && !isSettings && <FooterPanel key={site} type={site} click={click} onClose={() => setSite(null)} onEdited={() => setSiteEdited(true)} />}
       {!preview && !footerOpen && <SidePanel
         section={selected}
         errors={errors}

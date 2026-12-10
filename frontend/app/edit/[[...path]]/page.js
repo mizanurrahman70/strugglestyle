@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { PAGES, PAGE_KEYS, collections, defaultProps, editPathFor, registry } from '@strugglestyle/sections';
 import { EditorShell } from '@/components/editor/EditorShell';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
+import { HeaderShell } from '@/components/layout/Header/HeaderShell';
 import { Resolved } from '@/components/sections/Resolved';
 import { SECTION_VIEWS } from '@/components/sections/registry';
 import { cmsUrl } from '@/services/cms/api';
@@ -77,6 +78,7 @@ export default async function EditPage({ params, searchParams }) {
       key={`${key}:${selectId}:${storySlug}`}
       initialSelectedId={selectId}
       initialStory={storySlug}
+      headerNode={footerSettings ? <HeaderShell settings={footerSettings} /> : null}
       back={back}
       manages={manages}
       editable={ENABLED}
