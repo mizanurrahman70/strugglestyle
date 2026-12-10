@@ -53,7 +53,8 @@ export async function loadPage(key) {
   try {
     return await getPage(key);
   } catch (error) {
-    console.error(`[cms] ${key} page unavailable, using local data: ${error?.message ?? error}`);
+    // A page the CMS has not created yet (404) is normal: the site shows its local content, quietly.
+    if (!/responded 404/.test(error?.message ?? '')) console.error(`[cms] ${key} page unavailable, using local data: ${error?.message ?? error}`);
     return null;
   }
 }

@@ -17,7 +17,7 @@ test('cn merges conflicting classes, including project tokens', () => {
   assert.equal(cn('a', false && 'b', { c: true, d: false }), 'a c');
 });
 
-test('toMedia normalizes paths, local objects and Strapi media', () => {
+test('toMedia normalizes paths, and objects', () => {
   assert.deepEqual(toMedia('images/a.jpg', 'A'), {
     url: 'images/a.jpg',
     alt: 'A',
@@ -26,8 +26,6 @@ test('toMedia normalizes paths, local objects and Strapi media', () => {
     mime: null,
   });
   assert.equal(toMedia({ url: '/x.png', alt: 'X', width: 10, height: 5 }).width, 10);
-  const strapi = { data: { attributes: { url: '/uploads/l.png', alternativeText: 'Logo', width: 40, height: 20 } } };
-  assert.deepEqual(toMedia(strapi), { url: '/uploads/l.png', alt: 'Logo', width: 40, height: 20, mime: null });
   assert.equal(toMedia(null), null);
 });
 

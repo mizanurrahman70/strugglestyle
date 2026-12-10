@@ -20,7 +20,7 @@ export async function generateViewport() {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Home-page intro (zipper): a blocking script so the overlay is up before first paint. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts -- must block: the overlay has to exist before first paint */}

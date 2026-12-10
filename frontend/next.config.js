@@ -1,22 +1,15 @@
 const path = require('node:path');
 
-// Strapi media host for next/image (read at config time; no STRAPI_URL means no remote images).
-const strapiPatterns = [];
-let strapiIsLocal = false;
-if (process.env.STRAPI_URL) {
-  const { protocol, hostname, port } = new URL(process.env.STRAPI_URL);
-  // Next 16 refuses to optimise images from private addresses; allow it only for a local Strapi (development).
-  strapiIsLocal = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
-  strapiPatterns.push({ protocol: protocol.replace(':', ''), hostname, port, pathname: '/uploads/**' });
-}
+const imagePatterns = [];
+let imagesAreLocal = false;
 
 // The CMS API (backend/): the browser reaches it through the /cms rewrite below, so cookies stay same-origin.
 const cmsUrl = (process.env.CMS_API_URL || '').replace(/\/+$/, '');
 const isLocal = (url) => ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname);
 if (cmsUrl) {
   const { protocol, hostname, port } = new URL(cmsUrl);
-  strapiPatterns.push({ protocol: protocol.replace(':', ''), hostname, port, pathname: '/uploads/**' });
-  strapiIsLocal = strapiIsLocal || isLocal(cmsUrl);
+  imagePatterns.push({ protocol: protocol.replace(':', ''), hostname, port, pathname: '/uploads/**' });
+  imagesAreLocal = isLocal(cmsUrl);
 }
 
 /** @type {import('next').NextConfig} */
@@ -31,7 +24,7 @@ const nextConfig = {
   async rewrites() {
     return cmsUrl ? [{ source: '/cms/:path*', destination: `${cmsUrl}/:path*` }] : [];
   },
-  images: { remotePatterns: strapiPatterns, ...(strapiIsLocal ? { dangerouslyAllowLocalIP: true } : {}) },
+  images: { remotePatterns: imagePatterns, ...(imagesAreLocal ? { dangerouslyAllowLocalIP: true } : {}) },
 };
 
 module.exports = nextConfig;
