@@ -1,15 +1,26 @@
 import { defineCollection } from '../src/collection.js';
 import { f } from '../src/fields.js';
 
-// The eight stages of "From purchase order to shipped cartons". The site's flow chart depends on there being
-// eight, in this order, so steps are locked: the text and pictures can change, the steps cannot be added or removed.
+// The stages of "From purchase order to shipped cartons". The first step starts the flow chart, the last one
+// ends it, and the steps in between sit in the Pre-production or Production lane by their phase. Steps can be
+// added and removed (at least four stay: start, one per lane, end). New steps are Production steps.
 export default defineCollection({
   name: 'processSteps',
   label: 'Order process steps',
   itemLabel: 'title',
   slug: { locked: true },
-  canCreate: false,
-  canDelete: false,
+  min: 4,
+  defaults: () => ({
+    phase: 'production',
+    title: 'New step',
+    rail: 'New step',
+    text: 'Describe what happens at this stage.',
+    caption: 'Caption',
+    image: { url: '/images/heros/shipping1.jpg', alt: '' },
+    does: ['What we do at this stage'],
+    you: { label: 'Your part', text: 'What you approve at this stage' },
+    node: { terminal: false, image: { url: '/images/heros/shipping1.jpg', alt: '' }, number: '00', title: 'New step', subtitle: 'Short description' },
+  }),
   fields: {
     phase: f.select({
       label: 'Phase',

@@ -7,6 +7,12 @@ export function adminCollectionsRouter(content) {
   const router = Router();
   const { entries } = content;
   router.get('/:name/_list', async (req, res) => res.json({ entries: await entries.list(req.params.name) }));
+  router.post('/:name', async (req, res) => {
+    const { slug, data } = req.body ?? {};
+    if (data !== undefined && (typeof data !== 'object' || data === null || Array.isArray(data))) throw new HttpError(400, 'invalid_request', 'data must be an object');
+    res.status(201).json(await entries.create(req.params.name, { slug, data }));
+  });
+  router.delete('/:name/:slug', async (req, res) => res.json(await entries.delete(req.params.name, req.params.slug)));
   router.get('/:name/:slug/draft', async (req, res) => res.json(await entries.getDraft(req.params.name, req.params.slug)));
   router.patch('/:name/:slug/draft', async (req, res) => {
     const { data, baseRev } = req.body ?? {};

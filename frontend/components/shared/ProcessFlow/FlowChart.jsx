@@ -7,7 +7,7 @@ import { PencilRulerIcon } from '@/components/ui/icons/PencilRulerIcon';
 import { FlowLane } from './FlowLane';
 import { FlowLines } from './FlowLines';
 import { FlowNode } from './FlowNode';
-import { buildEdges } from './utils';
+import { buildEdges, laneSplit } from './utils';
 import { pick } from '@/utils/pick';
 
 // Box of an element relative to the chart, as the legacy script measured it.
@@ -29,6 +29,7 @@ export function FlowChart({ intro, steps, current, mode, onSelect }) {
   const flow = useRef(null);
   const [edges, setEdges] = useState([]);
 
+  const split = laneSplit(steps);
   const measure = useCallback(() => {
     const el = flow.current;
     if (!el || !el.offsetParent) return; // hidden on phones
@@ -37,9 +38,9 @@ export function FlowChart({ intro, steps, current, mode, onSelect }) {
     const nodes = [...el.querySelectorAll('[data-step]')]
       .sort((a, b) => a.dataset.step - b.dataset.step)
       .map((n) => rel(n, box));
-    const list = buildEdges({ nodes, lane1: get('#po-l1'), lane2: get('#po-l2'), gate: get('#po-gate') });
+    const list = buildEdges({ nodes, lane1: get('#po-l1'), lane2: get('#po-l2'), gate: get('#po-gate'), split });
     setEdges(list.map(([to, d]) => ({ to, d })));
-  }, []);
+  }, [split]);
 
   useLayoutEffect(() => {
     measure();
@@ -73,7 +74,7 @@ export function FlowChart({ intro, steps, current, mode, onSelect }) {
         icon={PencilRulerIcon}
         title={intro.lanes[0].title}
         team={intro.lanes[0].team}
-        steps={steps.slice(1, 4)}
+        steps={steps.slice(1, split)}
         offset={1}
         current={current}
         mode={mode}
@@ -84,7 +85,7 @@ export function FlowChart({ intro, steps, current, mode, onSelect }) {
           'relative z-[2] w-24 self-center justify-self-center rounded-[14px] border-[1.5px] border-border bg-white px-2 py-[10px] text-center text-[11.5px] leading-[1.35] text-muted [grid-area:gate] [transition:border-color_.3s,color_.3s] data-[done]:border-green-600'
         }
         id="po-gate"
-        data-done={current >= 4 ? '' : undefined}
+        data-done={current >= split ? '' : undefined}
       >
         <ShieldCheckIcon className={'mx-auto mb-1 size-4 text-green-600'} />
         <b className={'mb-[2px] block font-head text-[12px] font-medium text-green-800'}>{intro.gate.split(' ')[0]}</b>
@@ -96,13 +97,13 @@ export function FlowChart({ intro, steps, current, mode, onSelect }) {
         icon={FactoryIcon}
         title={intro.lanes[1].title}
         team={intro.lanes[1].team}
-        steps={steps.slice(4, 7)}
-        offset={4}
+        steps={steps.slice(split, steps.length - 1)}
+        offset={split}
         current={current}
         mode={mode}
         onSelect={onSelect}
       />
-      {node(7, '[grid-area:end]')}
+      {node(steps.length - 1, '[grid-area:end]')}
     </div>
   );
 }

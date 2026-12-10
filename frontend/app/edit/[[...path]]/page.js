@@ -33,7 +33,7 @@ export default async function EditPage({ params, searchParams }) {
   // Linked sections are drawn from their source's draft content (resolvedSections); the editor edits the stored sections.
   const canvas = draft.resolvedSections.map((section) => {
     const view = SECTION_VIEWS[section.type];
-    return { id: section.id, node: view ? <Resolved section={section} view={view} /> : null };
+    return { id: section.id, node: view ? <Resolved section={section} view={view} fresh /> : null };
   });
   // Arrived from a linked section: select it (an unknown id selects nothing) and offer a way back.
   const selectId = typeof section === 'string' && draft.sections.some((s) => s.id === section) ? section : null;

@@ -1,7 +1,7 @@
 // The dot pager: one button per factory, the current one stretched.
 export function SliderDots({ factories, current, onSelect }) {
   return (
-    <div className="mt-12 flex h-12 items-center gap-1 justify-self-center rounded-[999px] border border-border bg-white px-[10px] [grid-area:dots] phone:mt-8">
+    <div data-editor-live className="mt-12 flex h-12 items-center gap-1 justify-self-center rounded-[999px] border border-border bg-white px-[10px] [grid-area:dots] phone:mt-8">
       {factories.map((f, i) => (
         <button
           key={f.id}

@@ -43,3 +43,8 @@ export function defaultItem(repeater) {
 export function defaultProps(def) {
   return { ...defaultsOf(def.fields), ...def.defaults() };
 }
+
+/** The data of a new collection entry: field defaults, overridden by the collection's own `defaults()`. */
+export function defaultEntry(def) {
+  return { ...defaultsOf(def.fields), ...def.defaults() };
+}

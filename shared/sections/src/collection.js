@@ -33,11 +33,12 @@ export const slugify = (text) =>
  *   because the site's code depends on it (category slugs, market codes, process steps).
  * @param {boolean} [def.canCreate] False when entries are fixed, so the editor offers no add button.
  * @param {boolean} [def.canDelete] False when entries are fixed, so the editor offers no remove button.
+ * @param {number} [def.min] The fewest entries the collection may keep: removing below it is refused.
  * @param {{ by: string, dir: 'asc' | 'desc' } | null} [def.sort] Order by a data field. Otherwise the manual order.
  * @param {() => object} [def.defaults] Data that overrides the generated defaults for a new entry.
  */
 export function defineCollection(def) {
-  const { name, label, itemLabel, fields, slug = {}, canCreate = true, canDelete = true, sort = null, defaults, ...rest } = def ?? {};
+  const { name, label, itemLabel, fields, slug = {}, canCreate = true, canDelete = true, min = 0, sort = null, defaults, ...rest } = def ?? {};
   const where = `defineCollection(${typeof name === 'string' ? name : '?'})`;
   const fail = (message) => {
     throw new TypeError(`${where}: ${message}`);
@@ -54,6 +55,7 @@ export function defineCollection(def) {
   if (fields[itemLabel]?.kind !== 'text') fail(`itemLabel "${itemLabel}" must name a text field`);
   if (typeof slug !== 'object' || slug === null || Object.keys(slug).some((k) => k !== 'locked')) fail('slug only takes { locked }');
   if (typeof canCreate !== 'boolean' || typeof canDelete !== 'boolean') fail('canCreate and canDelete must be true or false');
+  if (!Number.isInteger(min) || min < 0) fail('min must be a whole number, 0 or more');
   if (sort !== null) {
     if (!sort || fields[sort.by] === undefined || !['asc', 'desc'].includes(sort.dir)) fail('sort must be { by: <field>, dir: "asc" | "desc" }');
   }
@@ -67,6 +69,7 @@ export function defineCollection(def) {
     slug: Object.freeze({ locked: slug.locked === true }),
     canCreate,
     canDelete,
+    min,
     sort: sort ? Object.freeze({ ...sort }) : null,
     defaults: defaults ?? (() => ({})),
   });

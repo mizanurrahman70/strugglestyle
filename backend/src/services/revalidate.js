@@ -11,7 +11,7 @@ import { setTimeout as sleepFor } from 'node:timers/promises';
  * @param {(ms: number) => Promise<unknown>} [options.sleep]
  * @param {Pick<Console, 'error'>} [options.log]
  */
-export function createRevalidator({ siteUrl, secret, fetchImpl = fetch, sleep = sleepFor, log = console, attempts = 3, backoffMs = 500, timeoutMs = 5000 }) {
+export function createRevalidator({ siteUrl, secret, fetchImpl = fetch, sleep = sleepFor, log = console, attempts = 3, backoffMs = 500, timeoutMs = 15000 }) {
   return async function revalidate(tags) {
     let failure = 'no attempt made';
     for (let attempt = 1; attempt <= attempts; attempt += 1) {

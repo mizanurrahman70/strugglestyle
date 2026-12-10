@@ -10,12 +10,12 @@ export const cmsUrl = () => (process.env.CMS_API_URL || '').replace(/\/+$/, '');
 const lastGood = new Map();
 
 /** GET `${CMS_API_URL}${path}`. Throws on a non-2xx answer when there is no earlier good response. */
-export async function fetchCms(path, { tags = [] } = {}) {
+export async function fetchCms(path, { tags = [], fresh = false } = {}) {
   const base = cmsUrl();
   if (!base) throw new Error('CMS_API_URL is not set');
   const url = `${base}${path}`;
   try {
-    const res = await fetch(url, { headers: { Accept: 'application/json' }, next: { tags, revalidate: REVALIDATE_SECONDS } });
+    const res = await fetch(url, { headers: { Accept: 'application/json' }, ...(fresh ? { cache: 'no-store' } : { next: { tags, revalidate: REVALIDATE_SECONDS } }) });
     if (!res.ok) throw new Error(`${path} responded ${res.status}`);
     const json = await res.json();
     lastGood.set(url, json);
@@ -41,9 +41,9 @@ export async function fromCms(cmsFn, localFn) {
 /** `{ key, sections, publishedAt }`. Tag `page:<key>`. */
 export const getPage = (key) => fetchCms(`/pages/${encodeURIComponent(key)}`, { tags: [`page:${key}`] });
 
-/** The entries of a collection, in the order the API returns them. Tag `collection:<name>`. */
-export async function getCollection(name) {
-  const { entries } = await fetchCms(`/collections/${encodeURIComponent(name)}`, { tags: [`collection:${name}`] });
+/** The entries of a collection, in the order the API returns them. Tag `collection:<name>`. `fresh` skips the cache (the editor). */
+export async function getCollection(name, { fresh = false } = {}) {
+  const { entries } = await fetchCms(`/collections/${encodeURIComponent(name)}`, { tags: [`collection:${name}`], fresh });
   return entries;
 }
 

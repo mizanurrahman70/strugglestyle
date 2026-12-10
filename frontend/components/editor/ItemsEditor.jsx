@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { collections, validateProps } from '@strugglestyle/sections';
 import { FieldList } from './fields/FieldList';
 import { entryMatch, findField, focusField } from './focusField';
-import { getEntryDraft, listEntries, publishEntry, saveEntryDraft } from './api';
+import { announceOpen, useEditorSelect } from './sync';
+import { createEntry, deleteEntry, getEntryDraft, listEntries, publishEntry, saveEntryDraft } from './api';
 
+const STALE = 'Saved. The public site could not be refreshed yet and may take a few minutes to show it.';
 const errorMap = (result) => (result.success ? {} : Object.fromEntries(result.errors.map((e) => [e.path, e.message])));
 
 // "Manage items" for one collection (the steps of the order process, the categories, ...): a list of entries and a
@@ -50,7 +52,40 @@ function Collection({ name, click }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new click should start a search
   }, [click.n, list]);
 
+  const BTN = 'rounded-md border border-[#d8d2c4] px-3 py-1.5 text-[13px] hover:bg-white disabled:opacity-40';
+  const add = async () => {
+    setState({ busy: true, message: null });
+    try {
+      const made = await createEntry(name);
+      const out = await publishEntry(name, made.slug);
+      setList((await listEntries(name)).entries);
+      router.refresh();
+      setState({ busy: false, message: null });
+      await open(made.slug);
+      if (out.revalidated === false) setState({ busy: false, message: STALE });
+    } catch (e) {
+      setState({ busy: false, message: e.message });
+    }
+  };
+  const remove = async () => {
+    const title = list.find((i) => i.slug === slug)?.title ?? slug;
+    if (!window.confirm(`Remove "${title}"?`)) return;
+    setState({ busy: true, message: null });
+    try {
+      await deleteEntry(name, slug);
+      setList((await listEntries(name)).entries);
+      setSlug(null);
+      setEntry(null);
+      router.refresh();
+      setState({ busy: false, message: null });
+    } catch (e) {
+      setState({ busy: false, message: e.message });
+    }
+  };
+
   const open = async (next) => {
+    announceOpen(name, null, { slug: next });
+    setEdits(0);
     setSlug(next);
     setEntry(null);
     setServerErrors({});
@@ -63,20 +98,51 @@ function Collection({ name, click }) {
     }
   };
 
+  // The page's own controls (flow chart, stage list) chose a step: open it here.
+  useEditorSelect(name, null, ({ slug: picked }) => picked && picked !== slug && open(picked));
+
   const errors = entry ? { ...serverErrors, ...errorMap(validateProps(def, entry.data)) } : {};
   const save = async () => {
     setState({ busy: true, message: null });
     try {
       const saved = await saveEntryDraft(name, slug, entry.data, entry.rev);
-      await publishEntry(name, slug);
+      const out = await publishEntry(name, slug);
       setEntry({ data: saved.data ?? entry.data, rev: saved.rev });
-      setState({ busy: false, message: 'Saved and published' });
+      setState({ busy: false, message: out.revalidated === false ? STALE : 'Saved and published' });
       router.refresh();
     } catch (e) {
       if (e.status === 422) setServerErrors(Object.fromEntries((e.details?.errors ?? []).map((x) => [x.path, x.message])));
       setState({ busy: false, message: e.message });
     }
   };
+
+  // Live preview: a moment after typing stops, a valid item is saved and published so the page on the left
+  // shows it. `edits` counts changes made in the panel; loading an item does not count.
+  const [edits, setEdits] = useState(0);
+  const latest = useRef({});
+  useEffect(() => {
+    latest.current = { entry, slug, errors, busy: state.busy };
+  });
+  useEffect(() => {
+    if (!edits) return undefined;
+    const timer = setTimeout(async () => {
+      const { entry: e, slug: s, errors: errs } = latest.current;
+      if (!e || !s || Object.keys(errs).length) return;
+      try {
+        const saved = await saveEntryDraft(name, s, e.data, e.rev);
+        const out = await publishEntry(name, s);
+        // Only the revision moves on: the text in the form is whatever has been typed since.
+        setEntry((cur) => (cur && slug === s ? { ...cur, rev: saved.rev } : cur));
+        setState({ busy: false, message: out.revalidated === false ? STALE : 'Saved and published' });
+        router.refresh();
+      } catch (err) {
+        if (err.status === 422) setServerErrors(Object.fromEntries((err.details?.errors ?? []).map((x) => [x.path, x.message])));
+        setState({ busy: false, message: err.message });
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new edit should restart the timer
+  }, [edits]);
 
   return (
     <section data-items className="mt-6 border-t border-[#d8d2c4] pt-4">
@@ -96,11 +162,20 @@ function Collection({ name, click }) {
           ))}
         </ul>
       )}
+      {list && (def.canCreate || def.canDelete) && (
+        <div className="mt-2 flex gap-2">
+          {def.canCreate && <button type="button" className={BTN} disabled={state.busy} onClick={add}>+ Add</button>}
+          {def.canDelete && slug && (
+            <button type="button" className={BTN} disabled={state.busy || list.length <= def.min} onClick={remove}>Remove selected</button>
+          )}
+        </div>
+      )}
+      {!entry && state.message && list && <p className="mt-2 text-[13px] text-red-600" role="alert">{state.message}</p>}
       {slug && (
         <div className="mt-4">
           {!entry ? <p className="text-[13px] text-muted">{state.message ?? 'Loading…'}</p> : (
             <>
-              <FieldList fields={def.fields} value={entry.data} onChange={(data) => setEntry({ ...entry, data })} path={[]} errors={errors} />
+              <FieldList fields={def.fields} value={entry.data} onChange={(data) => { setEntry({ ...entry, data }); setEdits((n) => n + 1); }} path={[]} errors={errors} />
               <button
                 type="button"
                 disabled={state.busy || Object.keys(errors).length > 0}

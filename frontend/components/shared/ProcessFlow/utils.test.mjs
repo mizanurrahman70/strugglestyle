@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEdges, centreScroll, clamp, edgeState, elbow, keyTarget, progress } from './utils.js';
+import { buildEdges, centreScroll, clamp, edgeState, elbow, keyTarget, laneSplit, progress } from './utils.js';
 
 test('elbow draws a straight drop when aligned and a rounded turn otherwise', () => {
   assert.equal(elbow(100, 0, 100, 80, 40), 'M100 0V80');
@@ -59,4 +59,25 @@ test('clamp, progress and rail centring', () => {
   assert.equal(progress(0, 8), 0);
   assert.equal(progress(7, 8), 1);
   assert.equal(centreScroll(500, 100, 300), 400);
+});
+
+test('laneSplit finds where the Production lane starts, however many steps there are', () => {
+  const phases = (...p) => p.map((phase) => ({ phase }));
+  assert.equal(laneSplit(phases(1, 1, 1, 1, 2, 2, 2, 3)), 4);
+  assert.equal(laneSplit(phases(1, 1, 1, 1, 2, 2, 2, 2, 3)), 4);
+  assert.equal(laneSplit(phases(1, 1, 2, 2, 2, 2, 3)), 2);
+  assert.equal(laneSplit(phases(1, 1, 1, 2, 3)), 3);
+});
+
+test('buildEdges follows the split when a lane has more steps', () => {
+  const box = (cx, t, b) => ({ cx, cy: (t + b) / 2, l: cx - 50, r: cx + 50, t, b });
+  const nodes = [box(300, 0, 60), box(120, 140, 200), box(120, 230, 290), box(480, 140, 200), box(480, 230, 290), box(480, 320, 380), box(300, 480, 540)];
+  const edges = buildEdges({
+    nodes,
+    lane1: { cx: 120, cy: 260, l: 20, r: 220, t: 120, b: 300 },
+    lane2: { cx: 480, cy: 260, l: 380, r: 580, t: 120, b: 400 },
+    gate: { cx: 300, cy: 260, l: 252, r: 348, t: 230, b: 290 },
+    split: 3,
+  });
+  assert.deepEqual(edges.map(([to]) => to), [3, 1, 2, 3, 4, 5, 6, 6]);
 });

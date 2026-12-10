@@ -27,11 +27,15 @@ export const resolveProcessFlow = ({ intro }, { processSteps }, display = {}) =>
   mode: display.mode === 'page' ? 'page' : 'home',
   process: {
     intro,
-    steps: processSteps.map((e, i) => {
+    // Steps run by phase, then by their order, so a step added later still lands in its own lane.
+    steps: [...processSteps]
+      .sort((a, b) => PHASE[a.data.phase] - PHASE[b.data.phase] || (a.order ?? 0) - (b.order ?? 0))
+      .map((e, i) => {
       const d = e.data;
       const swap = display.mode === 'page' && d.manufacturingImage?.url;
       return {
         id: e.order ?? i + 1,
+        slug: e.slug,
         phase: PHASE[d.phase],
         rail: d.rail,
         title: d.title,
@@ -40,7 +44,8 @@ export const resolveProcessFlow = ({ intro }, { processSteps }, display = {}) =>
         caption: d.caption,
         does: d.does,
         you: d.you,
-        node: { ...d.node, image: d.node.image?.url ? image(d.node.image).url : null },
+        // A step without its own thumbnail shows its main picture in the flow chart.
+        node: { ...d.node, image: d.node.image?.url ? image(d.node.image).url : d.node.terminal ? null : image(d.image).url },
       };
     }),
   },

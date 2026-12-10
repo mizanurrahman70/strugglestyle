@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { ArrowLeftIcon } from '@/components/ui/icons/ArrowLeftIcon';
 import { ArrowRightIcon } from '@/components/ui/icons/ArrowRightIcon';
 import { cn } from '@/utils/cn';
+import { announceSelect, useEditorOpen } from '@/components/editor/sync';
 import { FactoryPanel } from './FactoryPanel';
 import { SliderDots } from './SliderDots';
 import { keyStep } from './utils';
@@ -19,11 +20,19 @@ export function FactorySlider({ factories, label }) {
   const { cur, shown, phase, dir, go } = useFactorySlider(factories.length, factories.length - 1);
   useStageHeight(slidesRef);
 
+  // In the page editor, opening a factory in the side panel shows it; paging here opens it in the panel.
+  const root = useRef(null);
+  useEditorOpen(root, 'factories', ({ index }) => index < factories.length && go(index));
+  const page = (i) => {
+    go(i);
+    announceSelect(root, 'factories', { index: ((i % factories.length) + factories.length) % factories.length });
+  };
+
   const onKeyDown = (e) => {
     const step = keyStep(e.key);
     if (!step) return;
     e.preventDefault();
-    go(cur + step);
+    page(cur + step);
   };
 
   return (
@@ -31,6 +40,7 @@ export function FactorySlider({ factories, label }) {
       className={
         "grid grid-cols-[48px_minmax(0,1fr)_48px] gap-x-7 [grid-template-areas:'prev_slides_next'_'._dots_.'] phone:gap-x-3 phone:[grid-template-areas:'slides_slides_slides'_'prev_dots_next']"
       }
+      ref={root}
       aria-roledescription="carousel"
       aria-label={label}
       onKeyDown={onKeyDown}
@@ -41,8 +51,9 @@ export function FactorySlider({ factories, label }) {
           'grid size-12 place-items-center self-center rounded-full border-0 bg-green-100 text-green-800 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 phone:mt-8 [&_svg]:size-5',
           '[grid-area:prev]',
         )}
+        data-editor-live
         aria-label="Previous factory"
-        onClick={() => go(cur - 1)}
+        onClick={() => page(cur - 1)}
       >
         <ArrowLeftIcon {...iconProps} />
       </button>
@@ -65,12 +76,13 @@ export function FactorySlider({ factories, label }) {
           'grid size-12 place-items-center self-center rounded-full border-0 bg-green-100 text-green-800 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 phone:mt-8 [&_svg]:size-5',
           '[grid-area:next]',
         )}
+        data-editor-live
         aria-label="Next factory"
-        onClick={() => go(cur + 1)}
+        onClick={() => page(cur + 1)}
       >
         <ArrowRightIcon {...iconProps} />
       </button>
-      <SliderDots factories={factories} current={cur} onSelect={go} />
+      <SliderDots factories={factories} current={cur} onSelect={page} />
     </div>
   );
 }

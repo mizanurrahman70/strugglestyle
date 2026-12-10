@@ -5,7 +5,7 @@ export { defineSection } from './src/define.js';
 export { toZod, fieldSchema } from './src/zod.js';
 export { validateProps, validateDisplay, formatPath } from './src/validate.js';
 export { migrate } from './src/migrate.js';
-export { defaultProps, defaultValue, defaultItem } from './src/defaults.js';
+export { defaultProps, defaultValue, defaultItem, defaultEntry } from './src/defaults.js';
 export { isSafeHref, isSafeUrl } from './src/urls.js';
 export { PAGES, PAGE_KEYS, isPageKey, editPathFor } from './src/pages.js';
 export { createRegistry } from './src/registry.js';

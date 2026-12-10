@@ -12,6 +12,7 @@ export function ChipRail({ intro, steps, current, mode, onSelect, railRef }) {
   };
   return (
     <ol
+      data-editor-live
       className={`po-rail ${'hidden list-none lt-760:-mx-4 lt-760:mb-6 lt-760:flex lt-760:snap-x lt-760:snap-mandatory lt-760:[scroll-padding-inline:16px] lt-760:[scrollbar-width:none] lt-760:gap-2 lt-760:overflow-x-auto lt-760:px-4 lt-760:pt-1 lt-760:pb-2'}`}
       role="tablist"
       aria-label={intro.railLabel}

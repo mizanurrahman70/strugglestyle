@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { whenIntroOpen } from '@/utils/intro';
+import { announceSelect, useEditorOpen } from '@/components/editor/sync';
 import { HeroDots } from './HeroDots';
 import { HeroSlide } from './HeroSlide';
 import { PlayPause } from './PlayPause';
@@ -43,16 +44,18 @@ export function HeroSlideshow({ slides }) {
   useEffect(() => whenIntroOpen(() => setStarted(true)), []);
   useEffect(() => () => clearTimeout(swapTimer.current), []);
 
-  // In the page editor, opening a slide in the side panel shows that slide and stops the autoplay.
-  useEffect(() => {
-    const onOpen = (e) => {
-      if (e.detail?.name !== 'slides' || e.detail.index >= slides.length) return;
-      setUserPaused(true);
-      show(e.detail.index);
-    };
-    window.addEventListener('editor:item-open', onOpen);
-    return () => window.removeEventListener('editor:item-open', onOpen);
-  }, [show, slides.length]);
+  // In the page editor: opening a slide in the side panel shows it (and stops the autoplay); choosing a slide
+  // with the dots tells the panel.
+  const root = useRef(null);
+  useEditorOpen(root, 'slides', ({ index }) => {
+    if (index >= slides.length || index === current) return;
+    setUserPaused(true);
+    show(index);
+  });
+  const choose = (i) => {
+    show(i);
+    announceSelect(root, 'slides', { index: wrapIndex(i, slides.length) });
+  };
 
   useEffect(() => {
     if (!started || held || paused) return undefined;
@@ -65,6 +68,7 @@ export function HeroSlideshow({ slides }) {
     <div
       className="relative h-auto min-h-[max(620px,100svh)] w-full overflow-hidden bg-[#1a1a1a] text-white phone:min-h-[100svh]"
       id="hero"
+      ref={root}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -97,8 +101,8 @@ export function HeroSlideshow({ slides }) {
           </p>
         </div>
       </div>
-      <div className="absolute bottom-9 left-1/2 z-[3] flex [transform:translateX(-50%)] items-center gap-3 phone:bottom-6">
-        <HeroDots slides={slides} current={current} onGo={show} />
+      <div data-editor-live className="absolute bottom-9 left-1/2 z-[3] flex [transform:translateX(-50%)] items-center gap-3 phone:bottom-6">
+        <HeroDots slides={slides} current={current} onGo={choose} />
         <PlayPause paused={paused} onToggle={() => setUserPaused(!paused)} />
       </div>
     </div>

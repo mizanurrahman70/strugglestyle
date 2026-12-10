@@ -12,23 +12,32 @@ export function elbow(x1, y1, x2, y2, ym, rad = 14) {
 // Room left for the arrowhead at the end of each connector.
 const A = 3;
 
-// The nine connectors of the chart. `rects` are boxes relative to the chart:
-// { nodes: [8 x {cx,cy,l,r,t,b}], lane1, lane2, gate }.
+// Where the two lanes split: steps 1..split-1 are in lane 1 (Pre-production), split..n-2 in lane 2, the
+// first step starts the chart and the last one ends it. Steps arrive sorted by phase (see resolveProcessFlow).
+export function laneSplit(steps) {
+  const n = steps.length;
+  const at = steps.findIndex((s, i) => i > 0 && s.phase !== 1);
+  return Math.max(2, Math.min(n - 2, at === -1 ? n - 2 : at));
+}
+
+// The connectors of the chart. `rects` are boxes relative to the chart:
+// { nodes: [n x {cx,cy,l,r,t,b}], lane1, lane2, gate }; `split` is from laneSplit (4 for the legacy eight).
 // Each edge is [stage it leads to, path]. Later-stage edges come first so shared trunks show the
 // progressed colour on top.
-export function buildEdges({ nodes: N, lane1: L1, lane2: L2, gate: G }) {
+export function buildEdges({ nodes: N, lane1: L1, lane2: L2, gate: G, split = 4 }) {
+  const last = N.length - 1;
   const top = (N[0].b + L1.t) / 2;
-  const bot = (L1.b + N[7].t) / 2;
+  const bot = (L1.b + N[last].t) / 2;
+  const down = (i) => [i + 1, `M${N[i].cx} ${N[i].b}V${N[i + 1].t - A}`];
+  const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, k) => down(from + k));
   return [
-    [4, elbow(N[0].cx, N[0].b, L2.cx, L2.t - A, top)],
+    [split, elbow(N[0].cx, N[0].b, L2.cx, L2.t - A, top)],
     [1, elbow(N[0].cx, N[0].b, L1.cx, L1.t - A, top)],
-    [2, `M${N[1].cx} ${N[1].b}V${N[2].t - A}`],
-    [3, `M${N[2].cx} ${N[2].b}V${N[3].t - A}`],
-    [4, `M${L1.r} ${G.cy}H${L2.l - A}`],
-    [5, `M${N[4].cx} ${N[4].b}V${N[5].t - A}`],
-    [6, `M${N[5].cx} ${N[5].b}V${N[6].t - A}`],
-    [7, elbow(L1.cx, L1.b, N[7].cx, N[7].t - A, bot)],
-    [7, elbow(L2.cx, L2.b, N[7].cx, N[7].t - A, bot)],
+    ...range(1, split - 1),
+    [split, `M${L1.r} ${G.cy}H${L2.l - A}`],
+    ...range(split, last - 1),
+    [last, elbow(L1.cx, L1.b, N[last].cx, N[last].t - A, bot)],
+    [last, elbow(L2.cx, L2.b, N[last].cx, N[last].t - A, bot)],
   ];
 }
 

@@ -1,6 +1,6 @@
 // The content service the HTTP routes call (mounted in task 3.6 behind admin authentication).
 // It validates against the registries, keeps drafts and published copies apart, and refreshes the website on publish.
-import { collections as defaultCollections, isValidSlug, registry as defaultRegistry } from '@strugglestyle/sections';
+import { collections as defaultCollections, defaultEntry, isValidSlug, registry as defaultRegistry } from '@strugglestyle/sections';
 import { HttpError } from '../../lib/http-error.js';
 import { Entry } from '../../models/entry.js';
 import { Version } from '../../models/version.js';
@@ -39,6 +39,14 @@ export function createContentService({ registry = defaultRegistry, collections =
       async create(collection, { slug, data }, { userId } = {}) {
         const def = entries.defOf(collection);
         if (!def.canCreate) throw new HttpError(405, 'not_allowed', `${def.label} cannot be added to`);
+        data ??= defaultEntry(def);
+        if (!slug) {
+          // Next free "<title>" slug: new-step, new-step-2, ...
+          const base = String(data[def.itemLabel] ?? def.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || def.name;
+          const taken = new Set((await Entry.find({ collection: def.name }, { slug: 1 }).lean()).map((d) => d.slug));
+          slug = base;
+          for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`;
+        }
         const errors = entries.validate(data, { collection: def.name, slug });
         if (errors.length) throw validationFailed(errors);
         const last = await Entry.findOne({ collection: def.name }, { order: 1 }).sort({ order: -1 }).lean();
@@ -79,6 +87,9 @@ export function createContentService({ registry = defaultRegistry, collections =
       async delete(collection, slug) {
         const def = entries.defOf(collection);
         if (!def.canDelete) throw new HttpError(405, 'not_allowed', `${def.label} cannot be removed`);
+        if (def.min > 0 && (await Entry.countDocuments({ collection: def.name })) <= def.min) {
+          throw new HttpError(409, 'too_few', `${def.label} needs at least ${def.min} items`);
+        }
         const doc = await core.findDoc(entries, { collection, slug });
         await Version.deleteMany({ docType: 'entry', docId: doc._id });
         await Entry.deleteOne({ _id: doc._id });

@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { defaultItem, fieldLabel, formatPath } from '@strugglestyle/sections';
 import { FieldList } from './FieldList';
+import { EditorScope, announceOpen, useEditorSelect } from '../sync';
 
 const BTN = 'rounded border border-[#d8d2c4] px-2 py-0.5 text-[12px] hover:bg-[#f4efe4] disabled:opacity-40';
 
@@ -12,10 +13,18 @@ export function RepeaterField({ name, field, value, onChange, path, errors }) {
   const items = value ?? [];
   const [open, setOpen] = useState(0);
   const set = (next) => onChange(next);
-  // Tell the page which item is open, so previews (e.g. the hero slideshow) can show it.
+  // Tell the page which item is open, so slides, tabs and maps on the left show it; and follow the page when
+  // its own controls (dots, arrows) choose another one.
+  const scope = useContext(EditorScope);
+  const first = useRef(true);
   useEffect(() => {
-    if (open >= 0) window.dispatchEvent(new CustomEvent('editor:item-open', { detail: { name, index: open } }));
-  }, [open, name]);
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (open >= 0) announceOpen(name, scope, { index: open });
+  }, [open, name, scope]);
+  useEditorSelect(name, scope, ({ index }) => index < items.length && setOpen(index));
   const move = (i, to) => {
     const next = [...items];
     next.splice(to, 0, next.splice(i, 1)[0]);

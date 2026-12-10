@@ -62,10 +62,12 @@ describe('collection content from frontend/data', () => {
   });
 
   test('the fixed collections cannot be added to or removed from, and the editable ones can', () => {
-    for (const name of ['categories', 'markets', 'processSteps']) {
+    for (const name of ['categories', 'markets']) {
       const def = collections.get(name);
       assert.deepEqual([def.canCreate, def.canDelete, def.slug.locked], [false, false, true], name);
     }
+    const steps = collections.get('processSteps');
+    assert.deepEqual([steps.canCreate, steps.canDelete, steps.slug.locked, steps.min], [true, true, true, 4]);
     for (const name of ['news', 'certifications', 'brands', 'fabrics']) {
       const def = collections.get(name);
       assert.deepEqual([def.canCreate, def.canDelete, def.slug.locked], [true, true, false], name);

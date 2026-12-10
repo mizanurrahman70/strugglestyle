@@ -7,6 +7,7 @@ export function StepNav({ intro, current, count, mode, onGo }) {
   const last = count - 1;
   return (
     <div
+      data-editor-live
       className={pick(mode, {
         page: 'flex items-center justify-between gap-4 border-t border-border bg-white px-12 py-[18px] lt-760:px-5 lt-760:py-[14px] gt-1100:px-9 gt-1100:py-4 desk-tall:flex-none',
         home: 'flex items-center justify-between gap-4 border-t border-border bg-white px-12 py-[18px] lt-760:px-5 lt-760:py-[14px] gt-1100:px-9 gt-1100:py-4',
