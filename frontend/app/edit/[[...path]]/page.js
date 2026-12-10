@@ -1,10 +1,11 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { PAGES, PAGE_KEYS, collections, defaultProps, editPathFor, isProductPageKey, pageKeyForPath, pageOf, registry } from '@strugglestyle/sections';
 import { EditorShell } from '@/components/editor/EditorShell';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
 import { HeaderShell } from '@/components/layout/Header/HeaderShell';
 import { Resolved } from '@/components/sections/Resolved';
 import { SECTION_VIEWS } from '@/components/sections/registry';
+import { adminFetch } from '@/services/cms/admin';
 import { cmsUrl } from '@/services/cms/api';
 import { getSiteSettings } from '@/services/settings';
 import { applySiteContent } from '@/services/settings/siteContent';
@@ -28,9 +29,10 @@ const SETTINGS_IDS = { siteHeader: 'header', siteFooter: 'footer' };
 const keyFor = (segments = []) => (segments.length === 1 && segments[0] === 'settings' ? 'settings' : pageKeyForPath(`/${segments.join('/')}`));
 
 async function loadDraft(key) {
-  const res = await fetch(`${cmsUrl()}/pages/${key}/draft`, { cache: 'no-store' });
+  const res = await adminFetch(`/pages/${key}/draft`);
+  if (res.status === 401) redirect('/login'); // the session ended since proxy.js checked it
   if (res.status === 404 && isProductPageKey(key)) notFound(); // no such product category
-  if (!res.ok) throw new Error(`The draft of "${key}" could not be loaded (${res.status}). Is the API running with DEV_ADMIN_BYPASS=true?`);
+  if (!res.ok) throw new Error(`The draft of "${key}" could not be loaded (${res.status}). Is the API running?`);
   return res.json();
 }
 
@@ -38,11 +40,10 @@ async function loadDraft(key) {
 async function ensureSettingsDraft(draft) {
   if (draft.sections.length > 0) return draft;
   const sections = SETTINGS_SECTIONS.map((type) => ({ id: SETTINGS_IDS[type], type, v: registry.get(type).version, hidden: false, props: defaultProps(registry.get(type)) }));
-  const res = await fetch(`${cmsUrl()}/pages/settings/draft`, {
+  const res = await adminFetch('/pages/settings/draft', {
     method: 'PATCH',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ sections, baseRev: draft.rev }),
-    cache: 'no-store',
   });
   if (!res.ok) throw new Error(`The header and footer could not be set up (${res.status}).`);
   return loadDraft('settings');

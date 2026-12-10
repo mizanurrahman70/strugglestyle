@@ -34,8 +34,11 @@ const schema = z.object({
   ALLOWED_ORIGINS: originList.optional(),
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   UPLOADS_DIR: z.string().min(1).optional(),
-  // Development only: lets the editor call the admin routes without logging in, until admin authentication (section 3).
-  DEV_ADMIN_BYPASS: z.enum(['true', 'false']).default('false'),
+  // The first admin, created on start when missing (spec admin-auth). Set both or neither.
+  DEV_ADMIN_USERNAME: z.string().min(3, 'DEV_ADMIN_USERNAME must be at least 3 characters').optional(),
+  DEV_ADMIN_PASSWORD: z.string().min(1).optional(),
+}).refine((c) => Boolean(c.DEV_ADMIN_USERNAME) === Boolean(c.DEV_ADMIN_PASSWORD), {
+  message: 'DEV_ADMIN_USERNAME and DEV_ADMIN_PASSWORD must be set together',
 });
 
 export class ConfigError extends Error {
@@ -68,8 +71,8 @@ export function loadConfig(env = process.env) {
     siteUrl: c.SITE_URL.replace(/\/$/, ''),
     // The site itself is always allowed; extra origins (a staging site, for example) come from ALLOWED_ORIGINS.
     allowedOrigins: Object.freeze([...new Set([new URL(c.SITE_URL).origin, ...(c.ALLOWED_ORIGINS ?? []).map((o) => new URL(o).origin)])]),
-    // Never honoured in production.
-    devAdminBypass: c.DEV_ADMIN_BYPASS === 'true' && c.NODE_ENV !== 'production',
+    // The admin created from the environment on start, or null.
+    envAdmin: c.DEV_ADMIN_USERNAME ? Object.freeze({ username: c.DEV_ADMIN_USERNAME, password: c.DEV_ADMIN_PASSWORD }) : null,
     storageDriver: c.STORAGE_DRIVER,
     // Relative paths are resolved from the server folder, so the result does not depend on where it was started.
     uploadsDir: resolve(SERVER_ROOT, c.UPLOADS_DIR ?? 'uploads'),

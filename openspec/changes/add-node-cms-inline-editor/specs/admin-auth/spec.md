@@ -33,10 +33,10 @@ Visiting `/login` SHALL open the login page. No public page, header, footer or a
 - **THEN** they are redirected to `/edit`
 
 ### Requirement: Admin created from environment variables
-The server SHALL read the username from the env variable `adminUser` and the password from `adminPass`. On start, if no admin with that username exists, the server SHALL create one with a hashed password. It SHALL NOT store or log the plain password, and SHALL NOT change an existing admin's password.
+The server SHALL read the username from the env variable `DEV_ADMIN_USERNAME` and the password from `DEV_ADMIN_PASSWORD`. On start, if no admin with that username exists, the server SHALL create one with a hashed password. It SHALL NOT store or log the plain password, and SHALL NOT change an existing admin's password.
 
 #### Scenario: First start
-- **WHEN** the server starts on an empty database with `adminUser=admin` and `adminPass=admin1234`
+- **WHEN** the server starts on an empty database with `DEV_ADMIN_USERNAME=admin` and `DEV_ADMIN_PASSWORD=admin1234`
 - **THEN** an admin `admin` exists and can sign in with `admin1234`
 
 #### Scenario: Restart
@@ -44,7 +44,7 @@ The server SHALL read the username from the env variable `adminUser` and the pas
 - **THEN** no second admin is created and the existing password is kept
 
 #### Scenario: Default credentials in production
-- **WHEN** the server starts in production with `adminPass` shorter than 12 characters
+- **WHEN** the server starts in production with `DEV_ADMIN_PASSWORD` shorter than 12 characters
 - **THEN** it logs a warning that the password must be changed
 
 ### Requirement: No public sign-up

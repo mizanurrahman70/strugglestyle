@@ -11,13 +11,18 @@
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
     "test": "node --conditions=react-server --test --test-concurrency=1 \"test/**/*.test.js\"",
-    "seed": "node --conditions=react-server --env-file-if-exists=.env scripts/seed.js"
+    "seed": "node --conditions=react-server --env-file-if-exists=.env scripts/seed.js",
+    "create-admin": "node --env-file-if-exists=.env src/cli/create-admin.js"
   },
   "dependencies": {
     "@strugglestyle/sections": "file:../shared/sections",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
     "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.3",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"

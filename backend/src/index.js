@@ -3,6 +3,7 @@
 import { createApp } from './app.js';
 import { ConfigError, loadConfig } from './config/env.js';
 import './models/index.js';
+import { createAuthService } from './services/auth/index.js';
 import { createContentService } from './services/content/index.js';
 import { createRevalidator } from './services/revalidate.js';
 import { createStorage } from './services/storage/index.js';
@@ -27,7 +28,9 @@ try {
 }
 
 const content = createContentService({ revalidate: createRevalidator({ siteUrl: config.siteUrl, secret: config.revalidateSecret }) });
-const app = createApp({ config, storage: createStorage(config), dbReady: isDatabaseReady, content });
+const auth = createAuthService({ config });
+await auth.bootstrapEnvAdmin(config.envAdmin, { isProduction: config.isProduction });
+const app = createApp({ config, storage: createStorage(config), dbReady: isDatabaseReady, content, auth });
 const server = app.listen(config.port, () => {
   console.log(`API listening on http://localhost:${config.port} (${config.env})`);
 });

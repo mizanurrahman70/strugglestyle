@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRightIcon } from '@/components/ui/icons/ArrowRightIcon';
+import { LogoutButton } from './LogoutButton';
 import { isActive } from './utils';
 import { pick } from '@/utils/pick';
 
@@ -32,20 +33,23 @@ export function MainNav({ nav, cta, pathname, variant, arrow = true }) {
           ))}
         </ul>
       </nav>
-      <Link
-        href={cta.href}
-        className={pick(variant, {
-          'home solid doc':
-            'inline-flex h-[44px] items-center justify-center gap-[10px] rounded-[999px] bg-leaf px-5 text-[14px] font-semibold whitespace-nowrap text-green-900 [background:var(--leaf)] [transition:background_.25s,color_.25s,border-color_.25s,transform_.25s_var(--ease),box-shadow_.25s] group-data-[solid]/hdr:[background:linear-gradient(180deg,#D6B262,#C49B45)] hover:shadow-[0_10px_24px_-10px_rgba(140,107,39,.6)] hover:[background:#F0D9A0] group-data-[solid]/hdr:hover:[background:linear-gradient(180deg,#D6B262,#C49B45)] lt-1100:hidden [&_svg]:size-4 [&_svg]:[transition:transform_.25s_var(--ease)] hover:[&_svg]:[transform:translateX(3px)]',
-          article:
-            'inline-flex h-[44px] items-center justify-center gap-[10px] rounded-[999px] bg-[linear-gradient(180deg,#D6B262,#C49B45)] px-5 text-[14px] font-semibold whitespace-nowrap text-green-900 [transition:background_.25s,color_.25s,border-color_.25s,box-shadow_.25s] lt-1100:hidden [&_svg]:size-4 [&_svg]:[transition:transform_.25s_var(--ease)] hover:[&_svg]:[transform:translateX(3px)]',
-          product:
-            'inline-flex h-[44px] items-center justify-center gap-[10px] rounded-[999px] bg-green-700 px-5 text-[14px] font-semibold whitespace-nowrap text-white [transition:background_.25s,color_.25s,border-color_.25s,box-shadow_.25s] hover:bg-green-800 hover:shadow-[0_10px_24px_-10px_rgba(26,127,75,.6)] lt-1100:hidden [&_svg]:size-4 [&_svg]:[transition:transform_.25s_var(--ease)] hover:[&_svg]:[transform:translateX(3px)]',
-        })}
-      >
-        {cta.label}
-        {arrow && <ArrowRightIcon />}
-      </Link>
+      <div className="flex items-center gap-3 lt-1100:hidden">
+        <Link
+          href={cta.href}
+          className={pick(variant, {
+            'home solid doc':
+              'inline-flex h-[44px] items-center justify-center gap-[10px] rounded-[999px] bg-leaf px-5 text-[14px] font-semibold whitespace-nowrap text-green-900 [background:var(--leaf)] [transition:background_.25s,color_.25s,border-color_.25s,transform_.25s_var(--ease),box-shadow_.25s] group-data-[solid]/hdr:[background:linear-gradient(180deg,#D6B262,#C49B45)] hover:shadow-[0_10px_24px_-10px_rgba(140,107,39,.6)] hover:[background:#F0D9A0] group-data-[solid]/hdr:hover:[background:linear-gradient(180deg,#D6B262,#C49B45)] lt-1100:hidden [&_svg]:size-4 [&_svg]:[transition:transform_.25s_var(--ease)] hover:[&_svg]:[transform:translateX(3px)]',
+            article:
+              'inline-flex h-[44px] items-center justify-center gap-[10px] rounded-[999px] bg-[linear-gradient(180deg,#D6B262,#C49B45)] px-5 text-[14px] font-semibold whitespace-nowrap text-green-900 [transition:background_.25s,color_.25s,border-color_.25s,box-shadow_.25s] lt-1100:hidden [&_svg]:size-4 [&_svg]:[transition:transform_.25s_var(--ease)] hover:[&_svg]:[transform:translateX(3px)]',
+            product:
+              'inline-flex h-[44px] items-center justify-center gap-[10px] rounded-[999px] bg-green-700 px-5 text-[14px] font-semibold whitespace-nowrap text-white [transition:background_.25s,color_.25s,border-color_.25s,box-shadow_.25s] hover:bg-green-800 hover:shadow-[0_10px_24px_-10px_rgba(26,127,75,.6)] lt-1100:hidden [&_svg]:size-4 [&_svg]:[transition:transform_.25s_var(--ease)] hover:[&_svg]:[transform:translateX(3px)]',
+          })}
+        >
+          {cta.label}
+          {arrow && <ArrowRightIcon />}
+        </Link>
+        <LogoutButton variant={variant} />
+      </div>
     </>
   );
 }

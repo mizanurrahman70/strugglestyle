@@ -1,3 +1,4 @@
+import { LogoutButton } from './LogoutButton';
 import Link from 'next/link';
 import { isActive } from './utils';
 import { pick } from '@/utils/pick';
@@ -47,6 +48,7 @@ export function MobileNav({ nav, cta, pathname, open, onNavigate, variant }) {
       >
         {cta.label}
       </Link>
+      <LogoutButton variant={variant} mobile />
     </nav>
   );
 }
