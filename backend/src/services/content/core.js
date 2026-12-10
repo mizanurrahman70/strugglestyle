@@ -101,7 +101,8 @@ export function createCore({ revalidate = async () => true, now = () => new Date
       try {
         await session.withTransaction(async () => {
           const doc = await findDoc(adapter, ref, { session });
-          const payload = doc.draft[adapter.payloadKey];
+          // The stored draft may predate a section type's current version; it is published upgraded, as it is read.
+          const payload = adapter.read(doc.draft[adapter.payloadKey]);
           const errors = await adapter.validate(payload, ref, { session, forPublish: true });
           if (errors.length) throw validationFailed(errors);
 

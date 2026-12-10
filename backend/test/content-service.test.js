@@ -367,6 +367,19 @@ describe('content service', () => {
       assert.ok(saved.rev > page.rev);
     });
 
+    test('a draft stored under an older section version can be published, and is published upgraded', async () => {
+      const { ring: _r, panel: _p, ...v1 } = registry.get('lookbook').defaults();
+      await Page.collection.insertOne({
+        key: 'products',
+        draft: { sections: [{ id: 'lookbook', type: 'lookbook', v: 1, hidden: false, props: v1 }], rev: 1, updatedAt: new Date(), updatedBy: null },
+        published: null, draftRefs: [], publishedRefs: [], mediaRefs: [],
+      });
+      await content.pages.publish('products');
+      const live = await getPublishedPage('products');
+      assert.equal(live.sections[0].v, 2);
+      assert.ok(live.sections[0].props.ring && live.sections[0].props.panel);
+    });
+
     test('adding a product category creates its product page with the example builder; removing it removes the page', async () => {
       await assert.rejects(content.pages.getDraft('product-swimwear'), { status: 404 }, 'no category, no page');
       const card = (name) => ({ name, summary: 'S', image: { url: '/a.jpg', alt: '' }, clip: null });
