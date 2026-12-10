@@ -6,6 +6,7 @@ import { PAGES, PAGE_KEYS, editPathFor, registry, validateProps } from '@struggl
 import { clickedText, focusField } from './focusField';
 import { discardDraft, publishPage } from './api';
 import { EditableSection } from './EditableSection';
+import { EditPill } from './EditPill';
 import { SidePanel } from './SidePanel';
 import { Toolbar } from './Toolbar';
 import { useAutosave } from './useAutosave';
@@ -27,7 +28,7 @@ const isValid = (sections) => sections.every((s) => s.link || validateProps(regi
 
 // The editor: the page drawn on the server (`canvas`, one node per section) with a panel for the selected section.
 // Edits go through a history (undo and redo), are checked with the registry, and autosave to the draft.
-export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublished, exitHref, initialSelectedId = null, back = null, manages = {}, editable = [], children }) {
+export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublished, exitHref, initialSelectedId = null, back = null, isSettings = false, manages = {}, editable = [], children }) {
   const router = useRouter();
   const history = useHistory(initialSections);
   const sections = history.value;
@@ -97,6 +98,13 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
     return () => document.removeEventListener('click', onClick, true);
   }, [editable, router]);
 
+  // The header and footer wording is edited on the settings page: save here first, then go there (like a linked section).
+  const editSiteSection = async (id) => {
+    if (!(await autosave.flush())) return;
+    const from = pageKey === 'home' ? '/' : PAGES[pageKey].path;
+    router.push(`/edit/settings?section=${id}&from=${encodeURIComponent(from)}`);
+  };
+
   const publish = async () => {
     setNotice('publishing');
     try {
@@ -123,7 +131,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
   return (
     <>
       {/* The site header is fixed to the viewport: move it below the toolbar and stop it at the side panel. */}
-      <style>{`#hdr{top:56px!important;right:${selected && !preview ? 380 : 0}px!important;left:0!important}`}</style>
+      <style>{`${preview ? '' : '[data-selected] [class*="animation:mq_"]{animation:none!important;transform:none!important}'}${isSettings ? '#hdr{display:none!important}' : ''}#hdr{top:56px!important;right:${selected && !preview ? 380 : 0}px!important;left:0!important}`}</style>
       <Toolbar
         status={notice ?? autosave.status}
         hasChanges={sections !== publishedSections}
@@ -138,7 +146,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
         preview={preview}
         onTogglePreview={() => setPreview((p) => !p)}
       />
-      <div className={`pt-[calc(56px+var(--hdr,85px))] ${selected && !preview ? 'mr-[380px]' : ''}`}>
+      <div className={`${isSettings ? 'pt-14' : 'pt-[calc(56px+var(--hdr,85px))]'} ${selected && !preview ? 'mr-[380px]' : ''}`}>
         <main data-headings="500">
           {sections.map((section) => (
             <EditableSection
@@ -155,7 +163,12 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
             </EditableSection>
           ))}
         </main>
-        {children}
+        {children && (
+          <div className="relative">
+            {!preview && !isSettings && <EditPill label="Edit footer" className="absolute top-4 left-1/2 z-[70] -translate-x-1/2" onClick={() => editSiteSection('footer')} />}
+            {children}
+          </div>
+        )}
       </div>
       {!preview && <SidePanel
         section={selected}

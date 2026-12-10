@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { PAGES, PAGE_KEYS, collections, editPathFor } from '@strugglestyle/sections';
+import { PAGES, PAGE_KEYS, collections, defaultProps, editPathFor, registry } from '@strugglestyle/sections';
 import { EditorShell } from '@/components/editor/EditorShell';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
 import { Resolved } from '@/components/sections/Resolved';
@@ -16,7 +16,11 @@ const ENABLED = PAGE_KEYS.filter((k) => PAGES[k].path !== null);
 // The footer each page has on the site.
 const FOOTERS = { home: 'home', about: 'doc', sustainability: 'doc', products: 'doc' };
 
-const keyFor = (segments = []) => PAGE_KEYS.find((k) => PAGES[k].path !== null && PAGES[k].path === `/${segments.join('/')}`.replace(/\/$/, '') || (k === 'home' && segments.length === 0));
+// The header and footer wording lives on the "settings" page, which has no public path: it opens at /edit/settings.
+const SETTINGS_SECTIONS = ['siteHeader', 'siteFooter'];
+const SETTINGS_IDS = { siteHeader: 'header', siteFooter: 'footer' };
+
+const keyFor = (segments = []) => (segments.length === 1 && segments[0] === 'settings' ? 'settings' : PAGE_KEYS.find((k) => PAGES[k].path !== null && PAGES[k].path === `/${segments.join('/')}`.replace(/\/$/, '') || (k === 'home' && segments.length === 0)));
 
 async function loadDraft(key) {
   const res = await fetch(`${cmsUrl()}/pages/${key}/draft`, { cache: 'no-store' });
@@ -24,12 +28,26 @@ async function loadDraft(key) {
   return res.json();
 }
 
+// The first time the header and footer are edited, their sections are created from the current wording.
+async function ensureSettingsDraft(draft) {
+  if (draft.sections.length > 0) return draft;
+  const sections = SETTINGS_SECTIONS.map((type) => ({ id: SETTINGS_IDS[type], type, v: registry.get(type).version, hidden: false, props: defaultProps(registry.get(type)) }));
+  const res = await fetch(`${cmsUrl()}/pages/settings/draft`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sections, baseRev: draft.rev }),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`The header and footer could not be set up (${res.status}).`);
+  return loadDraft('settings');
+}
+
 export default async function EditPage({ params, searchParams }) {
   const { path } = await params;
   const { section, from } = await searchParams;
   const key = keyFor(path);
-  if (!key || !ENABLED.includes(key) || !cmsUrl()) notFound();
-  const draft = await loadDraft(key);
+  if (!key || !(ENABLED.includes(key) || key === 'settings') || !cmsUrl()) notFound();
+  const draft = key === 'settings' ? await ensureSettingsDraft(await loadDraft(key)) : await loadDraft(key);
   // Linked sections are drawn from their source's draft content (resolvedSections); the editor edits the stored sections.
   const canvas = draft.resolvedSections.map((section) => {
     const view = SECTION_VIEWS[section.type];
@@ -53,9 +71,10 @@ export default async function EditPage({ params, searchParams }) {
       rev={draft.rev}
       canvas={canvas}
       hasUnpublished={draft.hasUnpublishedChanges}
-      exitHref={PAGES[key].path}
+      exitHref={PAGES[key].path ?? (typeof from === 'string' && from.startsWith('/') ? from : '/')}
+      isSettings={key === 'settings'}
     >
-      <SiteFooter variant={FOOTERS[key] ?? 'base'} />
+      {key !== 'settings' && <SiteFooter variant={FOOTERS[key] ?? 'base'} />}
     </EditorShell>
   );
 }

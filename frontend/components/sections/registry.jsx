@@ -32,6 +32,9 @@ import { ProcessFlow } from '@/components/shared/ProcessFlow/ProcessFlow';
 import * as r from '@/services/sections/resolve';
 import { getNewsIntro } from '@/services/news';
 import { getSiteSettings } from '@/services/settings';
+import { withFooter, withHeader } from '@/services/settings/siteContent';
+import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
+import { HeaderPreview } from '@/components/layout/Header/HeaderPreview';
 
 // `render(resolved, extra)`: `resolved` is the resolver's output, `extra` is what the site still reads elsewhere.
 export const SECTION_VIEWS = {
@@ -107,6 +110,19 @@ export const SECTION_VIEWS = {
         </div>
       );
     },
+  },
+  // Site settings: the header and footer, drawn from the draft for the editor.
+  siteHeader: {
+    needs: [],
+    resolve: (props) => props,
+    extra: async () => ({ settings: await getSiteSettings() }),
+    render: (props, { settings }) => <HeaderPreview settings={withHeader(settings, props)} />,
+  },
+  siteFooter: {
+    needs: [],
+    resolve: (props) => props,
+    extra: async () => ({ settings: await getSiteSettings() }),
+    render: (props, { settings }) => <SiteFooter variant="base" settings={withFooter(settings, props)} />,
   },
   // Products: the looks are product data kept in the site; the 360° ring streams in behind its own skeleton.
   lookbook: { needs: [], resolve: r.resolveLookbook, defer: 'Loading lookbook', fallback: <LookbookSkeleton />, render: (p) => <Lookbook heading={p.heading} /> },

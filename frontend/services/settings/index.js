@@ -5,10 +5,12 @@ import { cache } from 'react';
 import * as local from '../../data/settings.js';
 import { fetchStrapi, fromCms, path } from '../cms/strapi.js';
 import { Q } from './queries.js';
+import { loadPage } from '../cms/api.js';
+import { applySiteContent } from './siteContent.js';
 import { OFFICES } from '../cms/queries.js';
 import { PAGE_SEO_SOURCES, normalizePageSeo, normalizeSettings } from './normalizer.js';
 
-export const getSiteSettings = cache(async () =>
+const getBaseSettings = cache(async () =>
   fromCms(
     async () => {
       const [site, offices] = await Promise.all([
@@ -20,6 +22,13 @@ export const getSiteSettings = cache(async () =>
     () => local.siteSettings,
   ),
 );
+
+// The settings with the header and footer wording from the published "settings" page laid over them.
+export const getSiteSettings = cache(async () => {
+  const base = await getBaseSettings();
+  const page = await loadPage('settings');
+  return page ? applySiteContent(base, page.sections) : base;
+});
 
 // Title/description for a page key (home, products, about …). A null description falls back to the
 // site default, as the legacy pages repeated it.

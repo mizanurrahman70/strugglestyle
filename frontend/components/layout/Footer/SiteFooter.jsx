@@ -9,10 +9,10 @@ import { pick } from '@/utils/pick';
 const CONTACT_HREF = { article: '/quote', product: '/#quote' };
 
 // The site footer. `variant` selects the legacy look: base | home | doc | product | article.
-export async function SiteFooter({ variant = 'base' }) {
-  const settings = await getSiteSettings();
+export async function SiteFooter({ variant = 'base', settings: given }) {
+  const settings = given ?? (await getSiteSettings());
   const info = settings.infoLinks.map((l) =>
-    l.label === 'Contact' && CONTACT_HREF[variant] ? { ...l, href: CONTACT_HREF[variant] } : l,
+    l.id === 4 && CONTACT_HREF[variant] ? { ...l, href: CONTACT_HREF[variant] } : l,
   );
   return (
     <footer

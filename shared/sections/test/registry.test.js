@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { createRegistry, defaultItem, defaultProps, defineSection, f, isPageKey, PAGE_KEYS, registry, validateProps } from '../index.js';
 import { bad } from './helpers.js';
 
-const OTHER = ['pageTitle', 'ceoMessage', 'journey', 'team', 'locations', 'poCta', 'mfgIntro', 'factoryGlance', 'partners', 'sustainabilityIntro', 'contentRow', 'newsGrid', 'quoteRequest', 'lookbook'];
+const OTHER = ['pageTitle', 'ceoMessage', 'journey', 'team', 'locations', 'poCta', 'mfgIntro', 'factoryGlance', 'partners', 'sustainabilityIntro', 'contentRow', 'newsGrid', 'quoteRequest', 'lookbook', 'siteHeader', 'siteFooter'];
 const HOME = ['hero', 'proofStats', 'swatchStudio', 'processFlow', 'categories', 'certifications', 'brandsReach', 'latestNews', 'quoteBand'];
 
 describe('registry invariants (apply to every section type, now and later)', () => {
@@ -68,6 +68,7 @@ describe('home sections', () => {
     assert.deepEqual(on('sustainability'), ['contentRow', 'poCta', 'sustainabilityIntro']);
     assert.deepEqual(on('news'), ['newsGrid']);
     assert.deepEqual(on('quote'), ['quoteRequest']);
+    assert.deepEqual(on('settings'), ['siteFooter', 'siteHeader']);
   });
 
   test('hero: 1 to 8 slides, each needs a label, a title and an image', () => {

@@ -1,10 +1,88 @@
 const norm = (t) => (t ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const PANEL = 'aside[aria-label="Section settings"]';
 
+// The address an <img> shows, as a plain path: next/image's /_next/image?url=... and absolute addresses are unwrapped.
+const srcKey = (img) => {
+  let src = img?.getAttribute?.('src') ?? '';
+  try {
+    const u = new URL(src, window.location.href);
+    src = u.pathname === '/_next/image' ? u.searchParams.get('url') ?? '' : u.origin === window.location.origin ? u.pathname + u.search : src;
+  } catch { /* keep as is */ }
+  return norm(src);
+};
+
+// The picture a click landed on (the image itself, or a card/icon wrapper that holds exactly one).
+const imageOf = (el) => {
+  if (!el) return null;
+  if (el.tagName === 'IMG') return el;
+  const imgs = el.querySelectorAll?.('img, svg image');
+  return imgs?.length === 1 ? imgs[0] : null;
+};
+
+// What identifies the clicked thing: its text, or, for a picture, its address (falling back to its alt text).
 export const clickedText = (el) => {
   const text = norm(el?.innerText ?? el?.textContent);
-  return text.length >= 2 && text.length <= 300 ? text : '';
+  if (text.length >= 2 && text.length <= 300) return text;
+  const img = imageOf(el);
+  return img ? srcKey(img) || norm(img.getAttribute('alt')) : '';
 };
+
+const SKIP = 'aside[aria-label="Section settings"], [data-editor-chrome]';
+
+// The elements on the page (inside the section) that show this field's value: matching text, or pictures with this address/alt.
+export function findOnPage(value, root) {
+  const v = norm(value);
+  if (v.length < 2 || !root) return [];
+  const out = [];
+  for (const el of root.querySelectorAll('img, *')) {
+    if (el.closest(SKIP)) continue;
+    if (el.tagName === 'IMG') {
+      if (srcKey(el) === v || (v.length >= 8 && srcKey(el).endsWith(v)) || norm(el.getAttribute('alt')) === v) out.push(el.parentElement ?? el);
+    } else if (!el.children.length && norm(el.textContent) === v) out.push(el);
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+let boxes = [];
+let frame = 0;
+const clearBoxes = () => {
+  boxes.forEach((b) => b.box.remove());
+  boxes = [];
+  cancelAnimationFrame(frame);
+  window.removeEventListener('scroll', place, true);
+  window.removeEventListener('resize', place);
+};
+function place() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    boxes.forEach(({ el, box }) => {
+      const r = el.getBoundingClientRect();
+      Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    });
+  });
+}
+
+/** Outlines whatever on the page shows `field`'s value (cleared with `unhighlight`). */
+export function highlight(field) {
+  clearBoxes();
+  const root = document.querySelector('[data-selected]');
+  const els = findOnPage(field.value, root);
+  if (!els.length) return;
+  boxes = els.map((el) => {
+    const box = document.createElement('div');
+    box.setAttribute('data-editor-chrome', '');
+    box.style.cssText = 'position:fixed;z-index:9000;pointer-events:none;outline:1px dashed #2563eb;outline-offset:1px';
+    document.body.appendChild(box);
+    return { el, box };
+  });
+  const first = els[0].getBoundingClientRect();
+  if (first.bottom < 120 || first.top > window.innerHeight - 40) els[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  place();
+  window.addEventListener('scroll', place, true);
+  window.addEventListener('resize', place);
+}
+export const unhighlight = clearBoxes;
 
 const matches = (value, text) => {
   const v = norm(value);

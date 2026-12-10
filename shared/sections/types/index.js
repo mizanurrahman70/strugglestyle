@@ -24,11 +24,14 @@ import poCta from './poCta.js';
 import quoteRequest from './quoteRequest.js';
 import sustainabilityIntro from './sustainabilityIntro.js';
 import team from './team.js';
+import siteHeader from './siteHeader.js';
+import siteFooter from './siteFooter.js';
 
 // Section types, home first and then the other pages.
 export const sectionTypes = [
   hero, proofStats, swatchStudio, processFlow, categories, certifications, brandsReach, latestNews, quoteBand,
   ceoMessage, contentRow, factoryGlance, journey, locations, lookbook, mfgIntro, newsGrid, pageTitle, partners, poCta, quoteRequest, sustainabilityIntro, team,
+  siteHeader, siteFooter,
 ];
 
 export const registry = createRegistry(sectionTypes);
