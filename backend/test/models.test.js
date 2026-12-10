@@ -3,7 +3,7 @@ import { after, before, describe, test } from 'node:test';
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { connectDatabase, disconnectDatabase } from '#database/connect.js';
-import { Entry, Media, Page, Version } from '../src/models/index.js';
+import { Entry, Media, Page, Version } from '#database/models.js';
 
 const indexesOf = async (name) =>
   (await mongoose.connection.collection(name).indexes()).map((i) => ({

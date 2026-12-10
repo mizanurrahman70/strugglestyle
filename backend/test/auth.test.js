@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '#config/env.js';
 import { isDatabaseReady } from '#database/connect.js';
-import { Admin, Session } from '../src/models/index.js';
+import { Admin, Session } from '#database/models.js';
 import { createAuthService } from '#modules/auth/auth.service.js';
 import { requireAdmin, requireCsrf } from '#modules/auth/auth.middleware.js';
 import { startTestDatabase } from './helpers/db.js';

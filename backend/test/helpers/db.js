@@ -1,7 +1,7 @@
 // An in-memory MongoDB replica set for service tests (publishing uses transactions).
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { connectDatabase, disconnectDatabase } from '#database/connect.js';
-import { Entry, Media, Page, Version } from '../../src/models/index.js';
+import { Entry, Media, Page, Version } from '#database/models.js';
 
 export async function startTestDatabase() {
   const repl = await MongoMemoryReplSet.create({ replSet: { count: 1 } });

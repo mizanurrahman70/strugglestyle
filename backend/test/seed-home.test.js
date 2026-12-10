@@ -9,7 +9,7 @@ import { collections, PRODUCT_PAGE_KEYS, registry } from '@strugglestyle/section
 import { createApp } from '../src/app.js';
 import { loadConfig } from '#config/env.js';
 import { isDatabaseReady } from '#database/connect.js';
-import { Entry, Media, Page, Version } from '../src/models/index.js';
+import { Entry, Media, Page, Version } from '#database/models.js';
 import { createContentService } from '#modules/content/content.service.js';
 import { createLocalStorage } from '#integrations/storage/local.js';
 import { loadData } from '../scripts/seed/lib/load-data.js';

@@ -31,8 +31,8 @@
 
 ## 6. App assembly and entry point
 
-- [ ] 6.1 Replace `models/index.js` with `database/models.js`, which imports every module's models; rewrite `app.js` to mount the module routers from one ordered list while keeping the `createApp` signature (design D5); verify `app.test.js` and `admin-pages.test.js` pass and that the old `routes/`, `services/`, `models/`, `lib/`, `middleware/`, `db/` folders are empty and removed
-- [ ] 6.2 Rename `src/index.js` → `src/server.js` with the same startup order and error messages, update the `dev`/`start` scripts and `cli/create-admin.js` imports; verify `npm run dev` starts against a local replica set and `GET /health` answers `{ status: 'ok', db: 'up' }`, and that a missing `.env` still prints the same two lines and exits 1
+- [x] 6.1 Replace `models/index.js` with `database/models.js`, which imports every module's models; rewrite `app.js` to mount the module routers from one ordered list while keeping the `createApp` signature (design D5); verify `app.test.js` and `admin-pages.test.js` pass and that the old `routes/`, `services/`, `models/`, `lib/`, `middleware/`, `db/` folders are empty and removed
+- [x] 6.2 Rename `src/index.js` → `src/server.js` with the same startup order and error messages, update the `dev`/`start` scripts and `cli/create-admin.js` imports; verify `npm run dev` starts against a local replica set and `GET /health` answers `{ status: 'ok', db: 'up' }`, and that a missing `.env` still prints the same two lines and exits 1
 
 ## 7. Tests, scripts and docs
 

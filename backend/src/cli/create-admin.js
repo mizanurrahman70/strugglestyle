@@ -5,7 +5,7 @@ import { createInterface } from 'node:readline/promises';
 import { ConfigError, loadConfig } from '#config/env.js';
 import { connectDatabase, DatabaseError, disconnectDatabase } from '#database/connect.js';
 import { HttpError } from '#common/errors/http-error.js';
-import '../models/index.js';
+import '#database/models.js';
 import { createAuthService } from '#modules/auth/index.js';
 
 function parseArgs(argv) {

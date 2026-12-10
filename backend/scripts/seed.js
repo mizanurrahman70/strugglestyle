@@ -4,7 +4,7 @@
 import { fileURLToPath } from 'node:url';
 import { ConfigError, loadConfig } from '#config/env.js';
 import { connectDatabase, DatabaseError, disconnectDatabase } from '#database/connect.js';
-import '../src/models/index.js';
+import '#database/models.js';
 import { createStorage } from '#integrations/storage/index.js';
 import { publicReader } from './seed/lib/link-media.js';
 import { loadData } from './seed/lib/load-data.js';

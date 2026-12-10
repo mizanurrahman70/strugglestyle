@@ -3,12 +3,12 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { rejectUnsafeKeys } from '#common/middleware/reject-unsafe-keys.js';
 import { errorHandler, notFound } from '#common/middleware/error-handler.js';
+import { rejectUnsafeKeys } from '#common/middleware/reject-unsafe-keys.js';
 import { createAuthRouter, requireAdmin, requireCsrf } from '#modules/auth/index.js';
 import { createCollectionsRouter } from '#modules/collections/index.js';
-import { createPagesRouter } from '#modules/pages/index.js';
 import { createHealthRouter } from '#modules/health/index.js';
+import { createPagesRouter } from '#modules/pages/index.js';
 
 export const JSON_LIMIT = '1mb';
 
@@ -47,12 +47,15 @@ export function createApp({ config, dbReady, storage, content, auth, rateLimit, 
   app.use(cookieParser());
   app.use(rejectUnsafeKeys());
 
-  app.use(createHealthRouter({ dbReady }));
-  if (auth) app.use('/auth', createAuthRouter({ auth, config, rateLimit }));
-  // Admin routes are part of /pages and /collections, and are added only when there is an admin to guard them.
+  // Admin routes live inside /pages and /collections and are added only when there is an admin to guard them.
   const admin = auth && content ? { content, guard: [requireAdmin(auth), requireCsrf(config)] } : undefined;
-  app.use('/pages', createPagesRouter({ admin }));
-  app.use('/collections', createCollectionsRouter({ admin }));
+  const routes = [
+    ['/', createHealthRouter({ dbReady })],
+    ...(auth ? [['/auth', createAuthRouter({ auth, config, rateLimit })]] : []),
+    ['/pages', createPagesRouter({ admin })],
+    ['/collections', createCollectionsRouter({ admin })],
+  ];
+  for (const [path, router] of routes) app.use(path, router);
   mount?.(app);
 
   app.use(notFound);

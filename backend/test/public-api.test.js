@@ -6,7 +6,7 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '#config/env.js';
 import { connectDatabase, disconnectDatabase, isDatabaseReady } from '#database/connect.js';
-import { Entry, Page } from '../src/models/index.js';
+import { Entry, Page } from '#database/models.js';
 import { testEnv } from './helpers/env.js';
 import { serve } from './helpers/http.js';
 

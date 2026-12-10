@@ -2,7 +2,7 @@
 // Any startup failure prints one clear message and exits with code 1.
 import { createApp } from './app.js';
 import { ConfigError, loadConfig } from '#config/env.js';
-import './models/index.js';
+import '#database/models.js';
 import { createAuthService } from '#modules/auth/index.js';
 import { createContentService } from '#modules/content/index.js';
 import { createRevalidator } from '#integrations/revalidate.js';

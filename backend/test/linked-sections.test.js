@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { createRegistry, defaultProps, defineSection, f, registry } from '@strugglestyle/sections';
-import { Page } from '../src/models/index.js';
+import { Page } from '#database/models.js';
 import { createContentService } from '#modules/content/content.service.js';
 import { getPublishedPage } from '#modules/content/public-content.service.js';
 import { startTestDatabase, steppingClock } from './helpers/db.js';

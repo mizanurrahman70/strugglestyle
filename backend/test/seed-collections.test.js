@@ -5,7 +5,7 @@ import { collections, entryChangeErrors, isValidSlug, validateProps } from '@str
 import mongoose from 'mongoose';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { connectDatabase, disconnectDatabase } from '#database/connect.js';
-import { Entry } from '../src/models/index.js';
+import { Entry } from '#database/models.js';
 import { blocksToHtml } from '../scripts/seed/lib/html.js';
 import { loadData } from '../scripts/seed/lib/load-data.js';
 import { COLLECTION_DATA_FILES, collectionEntries } from '../scripts/seed/mappers/collections.js';
