@@ -43,6 +43,17 @@ export function HeroSlideshow({ slides }) {
   useEffect(() => whenIntroOpen(() => setStarted(true)), []);
   useEffect(() => () => clearTimeout(swapTimer.current), []);
 
+  // In the page editor, opening a slide in the side panel shows that slide and stops the autoplay.
+  useEffect(() => {
+    const onOpen = (e) => {
+      if (e.detail?.name !== 'slides' || e.detail.index >= slides.length) return;
+      setUserPaused(true);
+      show(e.detail.index);
+    };
+    window.addEventListener('editor:item-open', onOpen);
+    return () => window.removeEventListener('editor:item-open', onOpen);
+  }, [show, slides.length]);
+
   useEffect(() => {
     if (!started || held || paused) return undefined;
     const timer = setTimeout(() => show(current + 1), HERO_INTERVAL_MS);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { defaultItem, fieldLabel, formatPath } from '@strugglestyle/sections';
 import { FieldList } from './FieldList';
 
@@ -12,6 +12,10 @@ export function RepeaterField({ name, field, value, onChange, path, errors }) {
   const items = value ?? [];
   const [open, setOpen] = useState(0);
   const set = (next) => onChange(next);
+  // Tell the page which item is open, so previews (e.g. the hero slideshow) can show it.
+  useEffect(() => {
+    if (open >= 0) window.dispatchEvent(new CustomEvent('editor:item-open', { detail: { name, index: open } }));
+  }, [open, name]);
   const move = (i, to) => {
     const next = [...items];
     next.splice(to, 0, next.splice(i, 1)[0]);

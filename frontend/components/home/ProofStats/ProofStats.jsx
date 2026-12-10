@@ -13,7 +13,10 @@ export function ProofStats({ stats }) {
       <LeafDecor side="one" />
       <LeafDecor side="two" />
       <div className="wrap">
-        <div className="relative grid grid-cols-3 lt-960:grid-cols-1 lt-960:gap-6">
+        <div
+          className="relative grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-y-8 lt-960:grid-cols-1 lt-960:gap-6"
+          style={{ '--cols': Math.min(Math.max(stats.length, 1), 4) }}
+        >
           {stats.map((stat, i) => (
             <StatItem key={stat.id} stat={stat} index={i} />
           ))}

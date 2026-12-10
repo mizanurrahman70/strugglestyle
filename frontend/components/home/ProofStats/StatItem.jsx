@@ -6,10 +6,10 @@ const icons = { sprout: SproutIcon, globe: GlobeIcon, heart: HeartIcon };
 
 // One figure in the proof band. The reveal delay steps by .08s per item, as the legacy markup did.
 export function StatItem({ stat, index }) {
-  const Icon = icons[stat.icon];
+  const Icon = icons[stat.icon] ?? SproutIcon;
   return (
     <div
-      className="flex rv items-center gap-5 px-10 py-2 not-first:border-l not-first:border-l-[rgba(140,107,39,.18)] first:pl-0 lt-960:p-0 lt-960:not-first:border-t lt-960:not-first:border-l-0 lt-960:not-first:border-t-[rgba(140,107,39,.18)] lt-960:not-first:pt-6"
+      className="flex rv items-center gap-4 px-6 py-2 not-first:border-l not-first:border-l-[rgba(140,107,39,.18)] first:pl-0 [&:nth-child(4n+1)]:border-l-0 [&:nth-child(4n+1)]:pl-0 lt-960:p-0 lt-960:not-first:border-t lt-960:not-first:border-l-0 lt-960:not-first:border-t-[rgba(140,107,39,.18)] lt-960:not-first:pt-6"
       style={index ? { '--d': `${index * 0.08}s` } : undefined}
     >
       <span className="mt-1 grid size-[60px] flex-none place-items-center rounded-[50%_50%_50%_8px] bg-white text-green-600 shadow-[0_8px_20px_-12px_rgba(43,36,28,.35)] [&_svg]:size-7">
