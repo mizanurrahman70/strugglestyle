@@ -9,7 +9,7 @@ import { highlight, unhighlight } from './focusField';
 
 // The editing panel for the selected section: its fields, or, for a section that shows another page's content,
 // a note saying where it is edited.
-export function SidePanel({ section, errors, onChange, onClose, source, collectionNames = [], click }) {
+export function SidePanel({ section, errors, onChange, onClose, source, collectionNames = [], click, openSlug }) {
   useEffect(() => unhighlight, [section?.id]);
   if (!section) return null;
   const def = registry.get(section.type);
@@ -28,7 +28,7 @@ export function SidePanel({ section, errors, onChange, onClose, source, collecti
           ) : (
             <FieldList fields={def.fields} value={section.props} onChange={onChange} path={[]} errors={errors} />
           )}
-          {!source && collectionNames.length > 0 && <ItemsEditor key={section.id} names={collectionNames} click={click} />}
+          {!source && collectionNames.length > 0 && <ItemsEditor key={section.id} names={collectionNames} click={click} openSlug={openSlug} />}
       </EditorScope.Provider>
     </aside>
   );

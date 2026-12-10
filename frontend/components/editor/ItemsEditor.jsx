@@ -13,7 +13,7 @@ const errorMap = (result) => (result.success ? {} : Object.fromEntries(result.er
 
 // "Manage items" for one collection (the steps of the order process, the categories, ...): a list of entries and a
 // form for the chosen one. Saving an item publishes it, as items have no draft step of their own here.
-function Collection({ name, click }) {
+function Collection({ name, click, openSlug }) {
   const def = collections.get(name);
   const router = useRouter();
   const [list, setList] = useState(null);
@@ -97,6 +97,12 @@ function Collection({ name, click }) {
       setState({ busy: false, message: e.message });
     }
   };
+
+  // Arrived from a story on another page (the home page's Latest news): open that story's form.
+  useEffect(() => {
+    if (openSlug && list?.some((i) => i.slug === openSlug)) open(openSlug);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the list arrives
+  }, [openSlug, list]);
 
   // The page's own controls (flow chart, stage list) chose a step: open it here.
   useEditorSelect(name, null, ({ slug: picked }) => picked && picked !== slug && open(picked));
@@ -193,6 +199,6 @@ function Collection({ name, click }) {
   );
 }
 
-export function ItemsEditor({ names, click }) {
-  return names.map((name) => <Collection key={name} name={name} click={click} />);
+export function ItemsEditor({ names, click, openSlug }) {
+  return names.map((name) => <Collection key={name} name={name} click={click} openSlug={name === 'news' ? openSlug : null} />);
 }

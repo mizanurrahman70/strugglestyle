@@ -44,7 +44,7 @@ async function ensureSettingsDraft(draft) {
 
 export default async function EditPage({ params, searchParams }) {
   const { path } = await params;
-  const { section, from } = await searchParams;
+  const { section, from, story, type } = await searchParams;
   const key = keyFor(path);
   if (!key || !(ENABLED.includes(key) || key === 'settings') || !cmsUrl()) notFound();
   const draft = key === 'settings' ? await ensureSettingsDraft(await loadDraft(key)) : await loadDraft(key);
@@ -54,15 +54,19 @@ export default async function EditPage({ params, searchParams }) {
     return { id: section.id, node: view ? <Resolved section={section} view={view} fresh /> : null };
   });
   // Arrived from a linked section: select it (an unknown id selects nothing) and offer a way back.
-  const selectId = typeof section === 'string' && draft.sections.some((s) => s.id === section) ? section : null;
+  const storySlug = typeof story === 'string' ? story : null;
+  const selectId = typeof section === 'string' && draft.sections.some((s) => s.id === section)
+    ? section
+    : typeof type === 'string' ? draft.sections.find((s) => s.type === type)?.id ?? null : null;
   const backKey = typeof from === 'string' ? PAGE_KEYS.find((k) => PAGES[k].path === from) : null;
   const back = backKey ? { label: PAGES[backKey].label, href: editPathFor(backKey) } : null;
   // The collections each section type shows, for its "Manage items" lists.
   const manages = Object.fromEntries(Object.entries(SECTION_VIEWS).map(([type, v]) => [type, (v.needs ?? []).filter((n) => collections.get(n))]));
   return (
     <EditorShell
-      key={`${key}:${selectId}`}
+      key={`${key}:${selectId}:${storySlug}`}
       initialSelectedId={selectId}
+      initialStory={storySlug}
       back={back}
       manages={manages}
       editable={ENABLED}

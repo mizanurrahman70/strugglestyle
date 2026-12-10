@@ -28,7 +28,7 @@ const isValid = (sections) => sections.every((s) => s.link || validateProps(regi
 
 // The editor: the page drawn on the server (`canvas`, one node per section) with a panel for the selected section.
 // Edits go through a history (undo and redo), are checked with the registry, and autosave to the draft.
-export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublished, exitHref, initialSelectedId = null, back = null, isSettings = false, manages = {}, editable = [], children }) {
+export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublished, exitHref, initialSelectedId = null, initialStory = null, back = null, isSettings = false, manages = {}, editable = [], children }) {
   const router = useRouter();
   const history = useHistory(initialSections);
   const sections = history.value;
@@ -66,6 +66,14 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
         router.push(`${target}?section=${encodeURIComponent(section.link.sectionId)}&from=${encodeURIComponent(from)}`);
         return;
       }
+    }
+    // Latest news is the News page's content: a click anywhere on it goes to that page's editor (with the story open if one was clicked).
+    if (section?.type === 'latestNews' && editable.includes('news')) {
+      const story = clicked?.closest?.('a[href^="/news/"]')?.getAttribute('href')?.split('/').filter(Boolean)[1];
+      if (!(await autosave.flush())) return;
+      const from = pageKey === 'home' ? '/' : PAGES[pageKey].path;
+      router.push(`${editPathFor('news')}?type=newsGrid${story ? `&story=${encodeURIComponent(story)}` : ''}&from=${encodeURIComponent(from)}`);
+      return;
     }
     setSelectedId(id);
     const text = clickedText(clicked);
@@ -174,6 +182,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
         section={selected}
         errors={errors}
         click={click}
+        openSlug={initialStory}
         collectionNames={selected ? manages[selected.type] ?? [] : []}
         onChange={setProps}
         onClose={() => setSelectedId(null)}
