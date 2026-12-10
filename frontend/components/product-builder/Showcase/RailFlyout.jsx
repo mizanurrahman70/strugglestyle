@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { FLY_TITLES, FlyContent } from './FlyContent';
+import { FlyContent, flyTitles } from './FlyContent';
+import { useBuilderText } from '../BuilderText';
 
 // The flyout beside the rail. It lines up with its rail tile, kept inside the showcase, closes with Escape or a
 // press outside it and the rail, and stays in the page (hidden) while closed so the tiles' aria-controls resolve.
 export function RailFlyout({ open, cat, sel, actions, showRef }) {
   const ref = useRef(null);
+  const titles = flyTitles(useBuilderText());
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -40,7 +42,7 @@ export function RailFlyout({ open, cat, sel, actions, showRef }) {
       hidden={!open}
     >
       <div className="mb-[10px] flex items-center justify-between text-[13px]">
-        <b id="flyTitle">{open ? FLY_TITLES[open] : ''}</b>
+        <b id="flyTitle">{open ? titles[open] : ''}</b>
         <button
           type="button"
           className="grid size-7 place-items-center rounded-full text-muted hover:bg-[rgba(15,31,23,.06)] hover:text-text [&_svg]:size-[14px]"

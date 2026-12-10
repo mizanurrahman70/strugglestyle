@@ -2,7 +2,7 @@
 // Like home.js, each result is exactly what the section's registry definition accepts, picked field by field.
 import { image } from '../lib/images.js';
 
-export const OTHER_DATA_FILES = ['company', 'manufacturing', 'sustainability', 'news', 'quote'];
+export const OTHER_DATA_FILES = ['company', 'manufacturing', 'sustainability', 'news', 'quote', 'productBuilder'];
 
 const pick = (source, keys) => Object.fromEntries(keys.map((key) => [key, source[key]]));
 const parts = (list) => list.map((p) => ({ text: p.text, em: Boolean(p.em) }));

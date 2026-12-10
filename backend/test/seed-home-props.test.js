@@ -72,7 +72,8 @@ describe('home content from frontend/data', () => {
 
 // The other pages: every section the seed makes for them passes the registry, and the sample values match the data.
 import { OTHER_DATA_FILES, otherProps } from '../scripts/seed/mappers/others.js';
-import { pageSections } from '../scripts/seed/mappers/pages.js';
+import { exampleTabs, PAGES, PRODUCT_PAGE_KEYS } from '@strugglestyle/sections';
+import { pageSections, tabsFromData } from '../scripts/seed/mappers/pages.js';
 
 describe('the other pages from frontend/data', () => {
   let all;
@@ -99,5 +100,25 @@ describe('the other pages from frontend/data', () => {
     assert.equal(o.sustainability.rows.length, 5);
     assert.equal(o.sustainability.rows[2].props.checks[0].lead, 'Upstream operations:');
     assert.equal(o.quote.quoteRequest.countries.length, 16);
+  });
+});
+
+describe('the product pages from frontend/data', () => {
+  let all;
+  before(async () => {
+    all = await loadData([...new Set([...HOME_DATA_FILES, ...OTHER_DATA_FILES])]);
+  });
+
+  test('the Denim page\'s collections, one full builder per tab, are the example in the section definition', () => {
+    assert.deepEqual(tabsFromData(all.productBuilder.productBuilders.denim), exampleTabs());
+  });
+
+  test('every product page starts with the Denim collections and names its own product', () => {
+    const pages = pageSections(all);
+    for (const key of PRODUCT_PAGE_KEYS) {
+      const builder = pages[key].find((s) => s.type === 'productBuilder').props;
+      assert.equal(`/products/${builder.product}`, PAGES[key].path);
+      assert.deepEqual(builder.collections.map((t) => [t.label, t.initial.top, t.initial.bottom]), [['Jacket & jeans', 'blazer', 'pants'], ['Vest & maxi skirt', 'shirt', 'skirt']]);
+    }
   });
 });

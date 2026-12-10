@@ -20,13 +20,20 @@ export function EditableSection({ id, label, badge, pillClass, selected, hidden,
           onSelect(id, null);
           return;
         }
-        if (e.target.closest?.('[data-editor-live]')) {
-          onSelect(id, null);
+        // An element that names its field (data-field) opens exactly that field in the panel.
+        const field = e.target.closest?.('[data-field]')?.dataset.field ?? null;
+        const live = e.target.closest?.('[data-editor-live]');
+        if (live) {
+          // A live widget that opts in (data-editor-clicks, the product builder) also opens fields for its text, and
+          // its links (breadcrumbs, "Order now") do not leave the editor.
+          const clicks = live.closest('[data-editor-clicks]');
+          if (clicks && e.target.closest('a[href]')) e.preventDefault();
+          onSelect(id, clicks && !field ? e.target : null, field);
           return;
         }
         e.preventDefault();
         e.stopPropagation();
-        onSelect(id, e.target);
+        onSelect(id, e.target, field);
       }}
     >
       <span className={`pointer-events-none absolute bottom-2 left-2 z-[60] rounded bg-green-800 px-2 py-0.5 text-[12px] font-medium text-white ${selected ? '' : 'opacity-0 group-hover/edit:opacity-100'}`}>

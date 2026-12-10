@@ -19,6 +19,8 @@ export function CategoryCard({ category, hidden = false, variant = 'home' }) {
       aria-hidden={hidden ? 'true' : undefined}
       tabIndex={hidden ? -1 : undefined}
       draggable={false}
+      // Editor: on the Products page a click anywhere on the card opens its detail page, as it does on the site.
+      data-editor-live={variant === 'products' && !hidden ? '' : undefined}
     >
       <div
         className={

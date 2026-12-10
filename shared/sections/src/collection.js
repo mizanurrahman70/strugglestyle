@@ -36,9 +36,11 @@ export const slugify = (text) =>
  * @param {number} [def.min] The fewest entries the collection may keep: removing below it is refused.
  * @param {{ by: string, dir: 'asc' | 'desc' } | null} [def.sort] Order by a data field. Otherwise the manual order.
  * @param {() => object} [def.defaults] Data that overrides the generated defaults for a new entry.
+ * @param {(data: object) => { path: string, message: string }[]} [def.check] Rules between fields, run by
+ *   validateProps() once every field is valid on its own. Returns one error per broken rule (empty when all hold).
  */
 export function defineCollection(def) {
-  const { name, label, itemLabel, fields, slug = {}, canCreate = true, canDelete = true, min = 0, sort = null, defaults, ...rest } = def ?? {};
+  const { name, label, itemLabel, fields, slug = {}, canCreate = true, canDelete = true, min = 0, sort = null, defaults, check, ...rest } = def ?? {};
   const where = `defineCollection(${typeof name === 'string' ? name : '?'})`;
   const fail = (message) => {
     throw new TypeError(`${where}: ${message}`);
@@ -60,6 +62,7 @@ export function defineCollection(def) {
     if (!sort || fields[sort.by] === undefined || !['asc', 'desc'].includes(sort.dir)) fail('sort must be { by: <field>, dir: "asc" | "desc" }');
   }
   if (defaults !== undefined && typeof defaults !== 'function') fail('defaults must be a function');
+  if (check !== undefined && typeof check !== 'function') fail('check must be a function');
 
   return Object.freeze({
     name,
@@ -72,6 +75,7 @@ export function defineCollection(def) {
     min,
     sort: sort ? Object.freeze({ ...sort }) : null,
     defaults: defaults ?? (() => ({})),
+    check: check ?? null,
   });
 }
 

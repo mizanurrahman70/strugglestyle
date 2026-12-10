@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { createRegistry, defaultItem, defaultProps, defineSection, f, isPageKey, PAGE_KEYS, registry, validateProps } from '../index.js';
 import { bad } from './helpers.js';
 
-const OTHER = ['pageTitle', 'ceoMessage', 'journey', 'team', 'locations', 'poCta', 'mfgIntro', 'factoryGlance', 'partners', 'sustainabilityIntro', 'contentRow', 'newsGrid', 'quoteRequest', 'lookbook', 'siteHeader', 'siteFooter'];
+const OTHER = ['pageTitle', 'ceoMessage', 'journey', 'team', 'locations', 'poCta', 'mfgIntro', 'factoryGlance', 'partners', 'sustainabilityIntro', 'contentRow', 'newsGrid', 'quoteRequest', 'lookbook', 'productBuilder', 'relatedLooks', 'siteHeader', 'siteFooter'];
 const HOME = ['hero', 'proofStats', 'swatchStudio', 'processFlow', 'categories', 'certifications', 'brandsReach', 'latestNews', 'quoteBand'];
 
 describe('registry invariants (apply to every section type, now and later)', () => {

@@ -2,10 +2,15 @@ import { cn } from '@/utils/cn';
 import { FieldHint } from './FieldHint';
 
 // A labelled control: label, the bordered control (input or select) with an optional unit, and its hint.
-export function Field({ id, label, unit, bad, hint, wide, children }) {
+// `labelAttr` names the label's wording field for the editor (data-field).
+export function Field({ id, label, labelAttr, unit, bad, hint, wide, children }) {
   return (
     <div className={cn('min-w-0', wide && '[grid-column:1/-1]')}>
-      <label htmlFor={id} className="mb-[5px] block text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase">
+      <label
+        htmlFor={id}
+        {...labelAttr}
+        className="mb-[5px] block text-[11.5px] font-semibold tracking-[.04em] text-muted uppercase"
+      >
         {label}
       </label>
       <div

@@ -15,7 +15,7 @@ export function SidePanel({ section, errors, onChange, onClose, source, collecti
   const def = registry.get(section.type);
   return (
     <aside className="[&_*]:min-w-0 [&_input]:max-w-full [&_textarea]:max-w-full [&_select]:max-w-full fixed top-0 right-0 bottom-0 z-[10000] w-[380px] overflow-x-hidden overflow-y-auto overscroll-contain border-l border-[#d8d2c4] bg-[#fbf9f4] p-4 pt-[72px] text-text" aria-label="Section settings"
-      onFocusCapture={(e) => e.target.matches?.('input, textarea') && highlight(e.target)}
+      onFocusCapture={(e) => e.target.matches?.('input, textarea, select') && highlight(e.target)}
       onBlurCapture={unhighlight}
     >
       <EditorScope.Provider value={section.id}>

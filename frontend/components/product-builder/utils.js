@@ -8,6 +8,8 @@ export const byId = (list) => Object.fromEntries(list.map((item) => [item.id, it
 
 // The starting selection. A style (denim style bar) puts its own top and bottom on the avatar. `initial` names the
 // garments worn first (a full piece, or a top and a bottom); the colour is the first fabric's first colour unless given.
+// `initial.wash` and `initial.size` name the options chosen first (the CMS marks them); the local data opens on the
+// rinse wash and the standard sizes. An option the catalogue does not have falls back to its first one.
 export function initialSelection(cat, style = null) {
   const { initial } = cat;
   const fabric = cat.fabrics.find((f) => f.id === initial.fabric) ?? cat.fabrics[0];
@@ -19,10 +21,13 @@ export function initialSelection(cat, style = null) {
     bottom: style ? style.bottom : initial.full ? null : known(initial.bottom),
     fabric: fabric.id,
     colours: Object.fromEntries(cat.garments.map((g) => [g.id, colour])),
-    wash: 'rinse',
-    size: 'standard',
+    wash: optionId(cat.washes, initial.wash ?? 'rinse'),
+    size: optionId(cat.sizeTypes, initial.size ?? 'standard'),
   };
 }
+
+// The id when the list has it, else the first option's id. Washes and size types are [id, ...] rows.
+const optionId = (rows, id) => (rows.some(([rowId]) => rowId === id) ? id : rows[0][0]);
 
 // A selection after the catalogue changed under it (an editor removed a fabric, a colour or a garment): what is gone is
 // replaced by the first fabric, the fabric's first colour, or taken off. Returns the same object when nothing changed.
@@ -33,16 +38,27 @@ export function normalizeSelection(cat, sel) {
     if (!fabric.colours.some(([c]) => c === colours[g.id])) colours[g.id] = fabric.colours[0][0];
   });
   const known = (id) => (id && cat.garments.some((g) => g.id === id) ? id : null);
-  const next = { ...sel, fabric: fabric.id, colours, full: known(sel.full), top: known(sel.top), bottom: known(sel.bottom) };
+  const next = {
+    ...sel,
+    fabric: fabric.id,
+    colours,
+    full: known(sel.full),
+    top: known(sel.top),
+    bottom: known(sel.bottom),
+    wash: optionId(cat.washes, sel.wash),
+    size: optionId(cat.sizeTypes, sel.size),
+  };
   if (!next.full && !next.top && !next.bottom) return initialSelection(cat);
-  const same = next.fabric === sel.fabric && ['full', 'top', 'bottom'].every((k) => next[k] === sel[k]) && cat.garments.every((g) => colours[g.id] === sel.colours[g.id]);
+  const same =
+    ['fabric', 'full', 'top', 'bottom', 'wash', 'size'].every((k) => next[k] === sel[k]) &&
+    cat.garments.every((g) => colours[g.id] === sel.colours[g.id]);
   return same ? sel : next;
 }
 
 export const fabricOf = (cat, sel) => cat.fabrics.find((f) => f.id === sel.fabric) ?? cat.fabrics[0];
 export const garmentOf = (cat, id) => cat.garments.find((g) => g.id === id);
-export const washOf = (cat, sel) => cat.washes.find((w) => w[0] === sel.wash);
-export const sizeOf = (cat, sel) => cat.sizeTypes.find((s) => s[0] === sel.size);
+export const washOf = (cat, sel) => cat.washes.find((w) => w[0] === sel.wash) ?? cat.washes[0];
+export const sizeOf = (cat, sel) => cat.sizeTypes.find((s) => s[0] === sel.size) ?? cat.sizeTypes[0];
 
 // The garments on the avatar: a full piece, or a top and/or a bottom.
 export const worn = (cat, sel) => [sel.full, sel.top, sel.bottom].filter(Boolean).map((id) => garmentOf(cat, id));
@@ -68,13 +84,47 @@ export const colourSummary = (cat, sel) =>
 // (empty for an empty slot). The backend builds the same key (api/look-render/renders.js).
 export const renderKey = (first, second, fabric, c1, c2) => [first, second, fabric, c1 || '', c2 || ''].join('|');
 
+// `cat.shipped` (CMS only) lists the garments (by slot) and the fabrics' colours the site has files for; a key outside
+// it has no file, so it needs an uploaded picture. Without `cat.shipped` (local data) every key has its files.
+const fileFor = (cat, garmentIds, fabricId, colourIds) =>
+  !cat.shipped ||
+  (garmentIds.every((id) => cat.shipped.garments[id] && cat.shipped.garments[id] === garmentOf(cat, id)?.type) &&
+    colourIds.every((c) => cat.shipped.fabrics[fabricId]?.includes(c)));
+
+const svg = (body) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(body)}`;
+const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// A swatch with no picture yet: a square of the colour itself.
+const hexSwatch = (cat, fabricId, colourId) => {
+  const hex = cat.fabrics.find((f) => f.id === fabricId)?.colours.find(([id]) => id === colourId)?.[2] ?? '#DDDDDD';
+  return svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="${hex}"/></svg>`);
+};
+
+// The avatar when a combination has no picture: a card the size of a render naming the combination, so the editor
+// sees on the page which picture to add (the collection's "Avatar pictures").
+function missingPicture(cat, garmentIds, fabricId, colourIds) {
+  const fabric = cat.fabrics.find((f) => f.id === fabricId);
+  const name = (id) => garmentOf(cat, id)?.label ?? id;
+  const colour = (id) => fabric?.colours.find(([c]) => c === id)?.[1] ?? id;
+  const outfit = escape(garmentIds.map(name).join(' + '));
+  const detail = escape(`${fabric?.short ?? fabricId} · ${[...new Set(colourIds)].map(colour).join(' / ')}`);
+  return svg(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1230 1890"><rect x="215" y="420" width="800" height="1050" rx="60" fill="#FFFFFF" fill-opacity=".7" stroke="#9A7530" stroke-width="4" stroke-dasharray="18 14"/>` +
+      `<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#2B241C"><text x="615" y="860" font-size="64" font-weight="700">Picture missing</text>` +
+      `<text x="615" y="960" font-size="46">${outfit}</text><text x="615" y="1035" font-size="40" fill="#6B6359">${detail}</text></g></svg>`,
+  );
+}
+
 // Swatch image for a fabric and colour: the full size (floating card) or the small one (chips, rows).
-const swatchFile = (cat, fabricId, colourId) => mediaUrl(fill(cat.swatch, { fabric: fabricId, colour: colourId }));
+const swatchFile = (cat, fabricId, colourId) =>
+  fileFor(cat, [], fabricId, [colourId]) ? mediaUrl(fill(cat.swatch, { fabric: fabricId, colour: colourId })) : hexSwatch(cat, fabricId, colourId);
 export const swatchUrl = (cat, fabricId, colourId) =>
   cat.swatches?.[`${fabricId}|${colourId}`]?.full || swatchFile(cat, fabricId, colourId);
 export const swatchSmallUrl = (cat, fabricId, colourId) => {
   const own = cat.swatches?.[`${fabricId}|${colourId}`];
-  return own?.small || own?.full || swatchFile(cat, fabricId, colourId).replace('.webp', '-sm.webp');
+  if (own?.small || own?.full) return own.small || own.full;
+  const file = swatchFile(cat, fabricId, colourId);
+  return file.startsWith('data:') ? file : file.replace('.webp', '-sm.webp');
 };
 
 // The render for a pair of garments ('none' for an empty slot). Colours default to the selection's;
@@ -84,6 +134,9 @@ export function lookUrl(cat, sel, first, second, fabricId = sel.fabric, c1, c2) 
   const two = c2 === undefined && second !== 'none' ? colourOf(cat, sel, second) : c2;
   const cms = cat.renders?.[renderKey(first, second, fabricId, first === 'none' ? '' : one, second === 'none' ? '' : two)];
   if (cms) return cms;
+  const ids = [first, second].filter((id) => id !== 'none');
+  const colours = [first === 'none' ? null : one, second === 'none' ? null : two].filter(Boolean);
+  if (!fileFor(cat, ids, fabricId, colours)) return missingPicture(cat, ids, fabricId, colours);
   const colour = first === 'none' ? two : second === 'none' ? one : one === two ? one : `${one}-${two}`;
   return mediaUrl(fill(cat.look, { first, second, fabric: fabricId, colour }));
 }

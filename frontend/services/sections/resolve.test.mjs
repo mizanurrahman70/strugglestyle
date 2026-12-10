@@ -7,7 +7,7 @@ import { collectionEntries } from '../../../backend/scripts/seed/mappers/collect
 import { homeProps } from '../../../backend/scripts/seed/mappers/home.js';
 import * as r from './resolve.js';
 
-const data = await loadData(['home', 'categories', 'swatches', 'manufacturing', 'certifications', 'brands', 'news', 'lookbook']);
+const data = await loadData(['home', 'categories', 'swatches', 'manufacturing', 'certifications', 'brands', 'news', 'lookbook', 'productBuilder']);
 const entries = collectionEntries(data);
 const props = homeProps(data);
 const urlOf = (m) => (m?.url ? `/${m.url.replace(/^\//, '')}` : null);
@@ -131,4 +131,85 @@ test('lookbook: the looks resolve to the ring\'s shape, swatches as URLs', () =>
   assert.equal(props.looks[0].name, 'Silk sleep set');
   assert.equal(props.looks[0].code, 'SS-L01');
   assert.equal(props.looks[0].pieces[0].swatch, '/images/swatches/ss-s07-lilac-sm.webp');
+});
+
+// ── Product pages: each collection tab is its own builder, priced and composed exactly as the local data does ──
+import { pageSections } from '../../../backend/scripts/seed/mappers/pages.js';
+import { calcPrice, checkInputs, readInputs } from '../../components/product-builder/pricing.js';
+import { currentLookUrl, initialSelection, lookCode, lookName, pickColour, sizeOf, swatchSmallUrl, tileUrl, washOf, worn } from '../../components/product-builder/utils.js';
+import { registry, validateProps } from '@strugglestyle/sections';
+
+const local = data.productBuilder.productBuilders.denim;
+const pagesData = await loadData(['company', 'sustainability', 'quote']);
+const knitPage = () => pageSections({ ...data, ...pagesData }).productKnit;
+const builderOf = (sections) => sections.find((s) => s.type === 'productBuilder').props;
+
+test('product builder: one tab per collection, named after the product\'s category entry', () => {
+  const { tabs, text } = r.resolveProductBuilder(builderOf(knitPage()), { categories: entries.categories });
+  assert.equal(text.orderNow, 'Order now');
+  assert.deepEqual(tabs.map((t) => [t.id, t.label, t.thumb]), [['jacket-jeans', 'Jacket & jeans', '/products/denim/half.webp'], ['vest-maxi-skirt', 'Vest & maxi skirt', '/products/denim/skirt/half.webp']]);
+  assert.equal(tabs[0].catalogue.name, entries.categories.find((e) => e.slug === 'knit').data.name);
+  assert.notEqual(tabs[0].catalogue, tabs[1].catalogue, 'each tab has its own builder');
+  // Each tab opens on its own outfit.
+  assert.deepEqual(worn(tabs[1].catalogue, initialSelection(tabs[1].catalogue)).map((g) => g.id), ['shirt', 'skirt']);
+});
+
+test('product builder: a tab resolves to the local catalogue (rows keep their order and values)', () => {
+  const cat = r.resolveProductBuilder(builderOf(knitPage()), { categories: entries.categories }).tabs[0].catalogue;
+  for (const key of ['garments', 'fabrics']) assert.deepEqual(cat[key], local[key].map((x) => ({ ...x })), key);
+  const strip = (rows) => rows.map(([, ...rest]) => rest);
+  assert.deepEqual(strip(cat.washes), strip(local.washes));
+  assert.deepEqual(strip(cat.sizeTypes), strip(local.sizeTypes));
+  const { shipping, ...rates } = cat.pricing;
+  const { shipping: localShipping, ...localRates } = local.pricing;
+  assert.deepEqual(rates, localRates);
+  assert.deepEqual(shipping.map(({ id, ...x }) => x), localShipping.map(({ id, ...x }) => x));
+  assert.equal(washOf(cat, initialSelection(cat))[1], 'Rinse wash');
+  assert.equal(sizeOf(cat, initialSelection(cat))[1], 'Standard');
+  assert.equal(cat.pricing.shipping.find((x) => x.id === cat.initial.ship).label, 'Sea freight');
+});
+
+test('product builder: same look, code, price and pictures from a tab as from the local data', () => {
+  const cat = r.resolveProductBuilder(builderOf(knitPage()), { categories: entries.categories }).tabs[1].catalogue;
+  const quote = (c, style) => {
+    const sel = { ...initialSelection(c, style), fabric: 'ss-s07', colours: Object.fromEntries(c.garments.map((g) => [g.id, 'emerald'])) };
+    const inputs = readInputs({ qty: '700', gsm: '95', moq: '1000', cm: '5' });
+    assert.equal(checkInputs(inputs, c.pricing).valid, true);
+    const price = calcPrice({ garments: worn(c, sel), fabric: c.fabrics[1], ship: c.pricing.shipping[2], wash: c.washes[3], size: c.sizeTypes[2], ...inputs }, c.pricing);
+    return { name: lookName(c, sel), code: lookCode(c, sel), unit: price.unitLabel, lines: price.lines, look: currentLookUrl(c, sel), swatch: swatchSmallUrl(c, 'ss-s07', 'emerald') };
+  };
+  assert.deepEqual(quote(cat, null), quote(local, local.styles[1]));
+});
+
+test('product builder: uploaded pictures win; a combination with neither an upload nor a file shows "picture missing"', () => {
+  const props = builderOf(knitPage());
+  const tab = props.collections[0];
+  tab.garments[1] = { ...tab.garments[1], id: 'jacket', label: 'Jacket', tile: { url: '/media/jacket-tile.webp', alt: '' } };
+  tab.initial.top = 'jacket';
+  tab.fabrics[0].colours.push({ id: 'rust', label: 'Rust', hex: '#A0522D' });
+  tab.pictures.push({ label: 'Jacket + trousers, white', first: 'jacket', second: 'pants', fabric: 'ss-w06', colour: 'white', colour2: '', image: { url: '/media/jacket-pants-white.webp', alt: '' } });
+  assert.equal(validateProps(registry.get('productBuilder'), props).success, true);
+
+  const cat = r.resolveProductBuilder(props, { categories: entries.categories }).tabs[0].catalogue;
+  const sel = initialSelection(cat);
+  assert.equal(currentLookUrl(cat, sel), '/media/jacket-pants-white.webp', 'the upload');
+  assert.equal(tileUrl(cat, sel, cat.garments[1]), '/media/jacket-tile.webp', 'the garment\'s own tile');
+  // Shirt + trousers still use the render files the site ships.
+  assert.equal(currentLookUrl(cat, { ...sel, top: 'shirt' }), '/products/woven/looks/shirt-pants-ss-w06-white.webp');
+  // The jacket in sky has no upload and no file: the avatar names the missing combination.
+  const missing = decodeURIComponent(currentLookUrl(cat, pickColour(sel, 'jacket', 'sky')));
+  assert.match(missing, /^data:image\/svg\+xml/);
+  assert.match(missing, /Picture missing/);
+  assert.match(missing, /Jacket \+ Trousers/);
+  assert.match(missing, /Poplin · Sky \/ White/);
+  // A colour with no swatch picture shows its own colour.
+  assert.match(decodeURIComponent(swatchSmallUrl(cat, 'ss-w06', 'rust')), /fill="#A0522D"/);
+});
+
+test('related looks: the seeded cards resolve to the local cards', () => {
+  const related = r.resolveRelatedLooks(knitPage().find((s) => s.type === 'relatedLooks').props);
+  const knit = data.productBuilder.productBuilders.knit;
+  assert.equal(related.title, 'You may also like');
+  assert.deepEqual(related.items.map((i) => [i.label, i.cat, i.moq, i.href]), knit.related.map((i) => [i.label, i.cat, i.moq, i.href]));
+  assert.equal(related.items[0].photo, `/${knit.related[0].photo}`);
 });

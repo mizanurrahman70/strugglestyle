@@ -24,7 +24,13 @@ const BY_KIND = {
 };
 
 // Picks the editor for a field's kind. `errors` maps a field path such as `slides[2].titleLines` to its message.
+// The wrapper names the field's path (data-path), so a click on the page can open and focus it (fieldPaths.js).
 export function FieldRenderer({ path, errors, ...rest }) {
   const Component = BY_KIND[rest.field.kind];
-  return <Component {...rest} path={path} errors={errors} error={errors[formatPath(path)]} />;
+  const at = formatPath(path);
+  return (
+    <div data-path={at}>
+      <Component {...rest} path={path} errors={errors} error={errors[at]} />
+    </div>
+  );
 }

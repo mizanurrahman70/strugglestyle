@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PAGES, PAGE_KEYS, editPathFor, registry, validateProps } from '@strugglestyle/sections';
+import { openPath } from './fieldPaths';
 import { clickedText, focusField } from './focusField';
 import { discardDraft, publishPage } from './api';
 import { EditableSection } from './EditableSection';
@@ -26,6 +27,13 @@ function errorsFor(section, serverErrors, index) {
 }
 
 const isValid = (sections) => sections.every((s) => s.link || validateProps(registry.get(s.type), s.props).success);
+
+// Product pages: the canvas already starts below the toolbar and the header, so the builder drops the header margin it
+// has on the site, and its sticky style bar and showcase stop below the toolbar (56px) as well as the header.
+const PRODUCT_CSS =
+  '[data-section-id] [data-pdp-top]{margin-top:0!important}' +
+  '@media (min-width:761px){[data-section-id] nav[data-pdp-top]{top:calc(56px + var(--hdr))!important}' +
+  '[data-section-id] #show{top:calc(56px + var(--hdr))!important}[data-section-id] #show[data-bar]{top:calc(56px + var(--hdr) + 60px)!important}}';
 
 // The editor: the page drawn on the server (`canvas`, one node per section) with a panel for the selected section.
 // Edits go through a history (undo and redo), are checked with the registry, and autosave to the draft.
@@ -60,7 +68,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
   }, [initialSelectedId]);
 
   // A linked section is edited on its source page: save here first, then go straight there.
-  const select = async (id, clicked) => {
+  const select = async (id, clicked, fieldPath = null) => {
     const section = sections.find((s) => s.id === id);
     if (section?.link) {
       if (!(await autosave.flush())) return;
@@ -81,6 +89,11 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
     }
     setSite(null);
     setSelectedId(id);
+    // A page element that names its field opens that field, through any lists it sits in.
+    if (fieldPath) {
+      openPath(fieldPath);
+      return;
+    }
     const text = clickedText(clicked);
     setClick((c) => ({ text, n: c.n + 1 }));
     if (text) focusField(text, { outside: true });
@@ -148,7 +161,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
   return (
     <>
       {/* The site header is fixed to the viewport: move it below the toolbar and stop it at the side panel. */}
-      <style>{`${preview ? '' : '[data-selected] [class*="animation:mq_"]{animation:none!important;transform:none!important}'}${isSettings || headerNode ? 'body>#hdr{display:none!important}' : ''}#hdr{top:56px!important;right:${(selected || footerOpen) && !preview ? 380 : 0}px!important;left:0!important}`}</style>
+      <style>{`${preview ? '' : '[data-selected] [class*="animation:mq_"]{animation:none!important;transform:none!important}'}${isSettings || headerNode ? 'body>#hdr{display:none!important}' : ''}#hdr{top:56px!important;right:${(selected || footerOpen) && !preview ? 380 : 0}px!important;left:0!important}${PRODUCT_CSS}`}</style>
       {headerNode && !isSettings && (
         <div
           data-editor-header

@@ -2,7 +2,7 @@ import { useLookLayers } from './useLookLayers';
 
 // The avatar: two stacked renders (the visible one and the one loading) plus a screen-reader caption.
 // `initial` is the first look, rendered into the page so it is there before scripts run.
-export function LookStage({ figRef, url, alt, mode, caption, initial, pose, anim }) {
+export function LookStage({ figRef, url, alt, mode, caption, initial, pose, anim, fieldAttr }) {
   const { first, second } = useLookLayers({ url, alt, mode });
   const style = { '--zoom': pose.zoom, '--panx': `${pose.panX}px`, '--pany': `${pose.panY}px` };
   return (
@@ -11,6 +11,7 @@ export function LookStage({ figRef, url, alt, mode, caption, initial, pose, anim
       ref={figRef}
       style={style}
       data-anim={anim || undefined}
+      {...fieldAttr}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- two layers swapped by script (design D8) */}
       <img

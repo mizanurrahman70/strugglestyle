@@ -1,14 +1,17 @@
 import { Img } from '@/components/ui/Img';
 import { isWorn, tileUrl } from '../utils';
+import { useFieldPaths } from '../BuilderText';
 
 // Garment tiles, each cropped from the current look so it takes the selected colour. Worn garments read aria-pressed.
 export function GarmentPicker({ cat, sel, onPick }) {
+  const { field } = useFieldPaths();
   return (
     <div className="grid grid-cols-3 gap-[10px] lt-760:gap-2">
-      {cat.garments.map((g) => (
+      {cat.garments.map((g, index) => (
         <button
           key={g.id}
           type="button"
+          {...field(`garments[${index}].label`)}
           className="group/gar relative aspect-[4/5] min-w-0 text-left focus-visible:[outline:2px_solid_var(--green-600)] focus-visible:outline-offset-2"
           aria-pressed={isWorn(sel, g.id)}
           aria-label={g.label}

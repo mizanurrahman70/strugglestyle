@@ -1,10 +1,12 @@
 import { GarmentSwatches } from '../GarmentSwatches';
 import { colourLabelOf, swatchSmallUrl, worn } from '../utils';
 import { usd } from '../pricing';
+import { useFieldPaths } from '../BuilderText';
 
-export const FLY_TITLES = { colour: 'Colour', fabric: 'Fabric', wash: 'Wash', size: 'Size type' };
+/** The flyout's title for each rail option, from the builder's wording. */
+export const flyTitles = (t) => ({ colour: t.railColour, fabric: t.railFabric, wash: t.railWash, size: t.railSize });
 
-function Option({ checked, onPick, children, price }) {
+function Option({ checked, onPick, children, price, fieldAttr }) {
   return (
     <button
       type="button"
@@ -12,6 +14,7 @@ function Option({ checked, onPick, children, price }) {
       role="radio"
       aria-checked={checked}
       onClick={onPick}
+      {...fieldAttr}
     >
       {children}
       {price && (
@@ -23,6 +26,7 @@ function Option({ checked, onPick, children, price }) {
 
 // The flyout's body for the open rail option: per-garment colours, the fabrics, the washes or the size types.
 export function FlyContent({ kind, cat, sel, actions }) {
+  const { field } = useFieldPaths();
   if (kind === 'colour') {
     return worn(cat, sel).map((garment) => (
       <div key={garment.id} className="flex items-center justify-between gap-[10px] px-[2px] py-[6px]">
@@ -37,8 +41,13 @@ export function FlyContent({ kind, cat, sel, actions }) {
     ));
   }
   if (kind === 'fabric') {
-    return cat.fabrics.map((f) => (
-      <Option key={f.id} checked={f.id === sel.fabric} onPick={() => actions.pickFabric(f.id)}>
+    return cat.fabrics.map((f, i) => (
+      <Option
+        key={f.id}
+        checked={f.id === sel.fabric}
+        onPick={() => actions.pickFabric(f.id)}
+        fieldAttr={field(`fabrics[${i}].label`)}
+      >
         <span
           className="size-[30px] flex-none rounded-[8px] shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)] [background:var(--t)_center/cover]"
           style={{ '--t': `url('${swatchSmallUrl(cat, f.id, f.colours[0][0])}')` }}
@@ -51,9 +60,10 @@ export function FlyContent({ kind, cat, sel, actions }) {
     ));
   }
   if (kind === 'wash') {
-    return cat.washes.map(([id, label, note, cost]) => (
+    return cat.washes.map(([id, label, note, cost], i) => (
       <Option
         key={id}
+        fieldAttr={field(`washes[${i}].label`)}
         checked={id === sel.wash}
         onPick={() => actions.pickWash(id)}
         price={cost ? `+${usd.format(cost)}` : 'Free'}
@@ -65,9 +75,10 @@ export function FlyContent({ kind, cat, sel, actions }) {
       </Option>
     ));
   }
-  return cat.sizeTypes.map(([id, label, run, extra]) => (
+  return cat.sizeTypes.map(([id, label, run, extra], i) => (
     <Option
       key={id}
+      fieldAttr={field(`sizeTypes[${i}].label`)}
       checked={id === sel.size}
       onPick={() => actions.pickSize(id)}
       price={extra ? `+${Math.round(extra * 100)}% fabric` : 'Base'}

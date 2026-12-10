@@ -7,13 +7,16 @@ import { useStyleBar } from './useStyleBar';
 // between styles, and side arrows scroll the strip when the styles don't fit.
 // Style bar classes (legacy denim.html: .stylebar, .styles, .sty, .sb-nav). The bar carries data-overflow when the
 // tabs don't fit; the tabs read their own aria-checked state through the named group `sty`.
-export function StyleBar({ styles, onPick }) {
-  const { tabs, active, overflow, strip, select, onKeyDown, scrollBy } = useStyleBar({ styles, onPick });
+// `linked` (CMS page): each tab names its collection in the editor (data-field), so a click opens it in the panel.
+export function StyleBar({ styles, repeat, linked = false, onPick }) {
+  const { tabs, active, overflow, strip, select, onKeyDown, scrollBy } = useStyleBar({ styles, repeat, onPick });
   return (
     <nav
       className="group/bar sticky top-[var(--hdr)] z-40 mt-[var(--hdr)] border-b border-line bg-[rgba(255,255,255,.96)] backdrop-blur-[14px] [transition:top_.38s_var(--ease),transform_.38s_var(--ease)]"
       aria-label="Styles"
       data-overflow={overflow}
+      data-editor-live
+      data-pdp-top=""
     >
       <div className="flex h-[60px] items-stretch px-8 lt-760:h-[52px] lt-760:px-1">
         <div
@@ -33,6 +36,7 @@ export function StyleBar({ styles, onPick }) {
               role="radio"
               data-variant={style.id}
               data-tab={i}
+              data-field={linked ? `collections[${i % styles.length}].label` : undefined}
               aria-checked={i === active}
               tabIndex={i === active ? 0 : -1}
               onClick={(e) => select(i, e.currentTarget)}

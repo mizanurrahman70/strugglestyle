@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, test } from 'node:test';
-import { collections, registry } from '@strugglestyle/sections';
+import { collections, PRODUCT_PAGE_KEYS, registry } from '@strugglestyle/sections';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config/env.js';
 import { isDatabaseReady } from '../src/db/connect.js';
@@ -60,11 +60,11 @@ describe('seed: home page and what it shows', () => {
     test('reports what it did, with nothing missing or failed', () => {
       assert.deepEqual(first.failed, []);
       assert.deepEqual(first.media.missing, []);
-      assert.deepEqual(first.pages.created, ['manufacturing', 'products', 'about', 'sustainability', 'news', 'quote', 'home']);
+      assert.deepEqual(first.pages.created, ['manufacturing', 'products', ...PRODUCT_PAGE_KEYS, 'about', 'sustainability', 'news', 'quote', 'home']);
       const expected = Object.values(collectionEntries(data)).reduce((n, list) => n + list.length, 0);
       assert.equal(first.entries.created, expected);
       assert.ok(first.media.uploaded > 20, `uploaded ${first.media.uploaded}`);
-      assert.match(summarize(first), /Pages: 7 created \(manufacturing, products, about, sustainability, news, quote, home\)/);
+      assert.match(summarize(first), /Pages: 12 created \(manufacturing, products, productLingerie, productDenim, productSweater, productWoven, productKnit, about, sustainability, news, quote, home\)/);
     });
 
     test('GET /pages/home returns every home section, in order, with the values from data/*.js', async () => {
@@ -162,7 +162,7 @@ describe('seed: home page and what it shows', () => {
       const before = await counts();
       const second = await seed();
       assert.deepEqual(await counts(), before);
-      assert.deepEqual(second.pages.kept, ['manufacturing', 'products', 'about', 'sustainability', 'news', 'quote', 'home']);
+      assert.deepEqual(second.pages.kept, ['manufacturing', 'products', ...PRODUCT_PAGE_KEYS, 'about', 'sustainability', 'news', 'quote', 'home']);
       assert.equal(second.entries.created + second.entries.reset, 0);
       assert.equal(second.entries.kept, before.entries);
       assert.equal(second.media.uploaded, 0, 'nothing is uploaded when everything is kept');
@@ -184,9 +184,9 @@ describe('seed: home page and what it shows', () => {
     test('--reset writes the seed content over it, and the edit stays in the history', async () => {
       const versionsBefore = await Version.countDocuments({ docType: 'page' });
       const report = await seed({ reset: true });
-      assert.deepEqual(report.pages.reset, ['manufacturing', 'products', 'about', 'sustainability', 'news', 'quote', 'home']);
+      assert.deepEqual(report.pages.reset, ['manufacturing', 'products', ...PRODUCT_PAGE_KEYS, 'about', 'sustainability', 'news', 'quote', 'home']);
       assert.equal((await get('/pages/home')).sections[0].props.slides[0].titleLines[0], 'Finished garments made');
-      assert.equal(await Version.countDocuments({ docType: 'page' }), versionsBefore + 7);
+      assert.equal(await Version.countDocuments({ docType: 'page' }), versionsBefore + 12);
       assert.equal(report.media.uploaded, 0, 'the pictures were already in the library');
       assert.equal(await Entry.countDocuments({ collection: 'brands' }), 20, 'still no duplicates');
     });
@@ -198,7 +198,7 @@ describe('seed: home page and what it shows', () => {
       await Page.deleteOne({ key: 'home' });
       const report = await seed();
       assert.deepEqual(report.pages.created, ['products', 'home']);
-      assert.deepEqual(report.pages.kept, ['manufacturing', 'about', 'sustainability', 'news', 'quote']);
+      assert.deepEqual(report.pages.kept, ['manufacturing', ...PRODUCT_PAGE_KEYS, 'about', 'sustainability', 'news', 'quote']);
       assert.equal(report.entries.created, 1);
     });
   });
@@ -216,7 +216,7 @@ describe('seed: home page and what it shows', () => {
       assert.ok(report.failed.some((f) => f.where === 'brands/h-m' && f.errors[0].path === 'logo'), 'a required logo cannot be empty, so that brand is not published');
       assert.equal((await srv.request('/collections/brands/h-m')).status, 404);
       assert.equal((await get('/collections/brands')).entries.length, 19);
-      assert.deepEqual(report.pages.created, ['manufacturing', 'products', 'about', 'sustainability', 'news', 'quote', 'home'], 'the pages are still seeded');
+      assert.deepEqual(report.pages.created, ['manufacturing', 'products', ...PRODUCT_PAGE_KEYS, 'about', 'sustainability', 'news', 'quote', 'home'], 'the pages are still seeded');
       assert.match(summarize(report), /missing file frontend\/public\/images\/brands\/hm\.png \(used by brands\/h-m\.logo\)/);
     });
 

@@ -12,6 +12,8 @@ import { MfgIntro } from '@/components/manufacturing/MfgIntro/MfgIntro';
 import { Partners } from '@/components/manufacturing/Partners/Partners';
 import { PostGrid } from '@/components/news/PostGrid/PostGrid';
 import { Lookbook } from '@/components/products/Lookbook/Lookbook';
+import { ProductBuilder } from '@/components/product-builder/ProductBuilder';
+import { RelatedLooks } from '@/components/product-builder/Related/RelatedLooks';
 import { QuoteForm } from '@/components/quote/QuoteForm/QuoteForm';
 import { QuoteHead } from '@/components/quote/QuoteHead/QuoteHead';
 import { QuoteSide } from '@/components/quote/QuoteSide/QuoteSide';
@@ -125,5 +127,13 @@ export const SECTION_VIEWS = {
     render: (props, { settings }) => <SiteFooter variant="base" settings={withFooter(settings, props)} />,
   },
   // Products: the looks come from the `looks` collection; the 360° ring streams in behind its own skeleton.
+  // Product pages: each collection tab is a builder of its own; the product's name comes from its category entry
+  // (needs 'categories', which also puts "Product categories" in the panel, shared with Home and Products).
+  productBuilder: {
+    needs: ['categories'],
+    resolve: r.resolveProductBuilder,
+    render: (p) => <ProductBuilder tabs={p.tabs} text={p.text} styleRepeat={1} />,
+  },
+  relatedLooks: { needs: [], resolve: r.resolveRelatedLooks, render: (p) => <RelatedLooks {...p} /> },
   lookbook: { needs: ['looks'], resolve: r.resolveLookbook, defer: 'Loading lookbook', fallback: <LookbookSkeleton />, render: (p) => <Lookbook {...p} /> },
 };

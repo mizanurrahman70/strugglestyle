@@ -1,3 +1,5 @@
+import { elementsFor } from './fieldPaths';
+
 const norm = (t) => (t ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const PANEL = 'aside[aria-label="Section settings"]';
 
@@ -63,11 +65,16 @@ function place() {
   });
 }
 
-/** Outlines whatever on the page shows `field`'s value (cleared with `unhighlight`). */
+/**
+ * Outlines whatever on the page shows `field` (cleared with `unhighlight`): the elements that name its path (data-field),
+ * else the elements that show its value.
+ */
 export function highlight(field) {
   clearBoxes();
   const root = document.querySelector('[data-selected]') ?? document.querySelector('footer');
-  const els = findOnPage(field.value, root);
+  const path = field.closest?.('[data-path]')?.dataset.path;
+  const byPath = field.closest?.('[data-items]') ? [] : elementsFor(path, root).filter((el) => el.getClientRects().length > 0);
+  const els = byPath.length ? byPath : findOnPage(field.value, root);
   if (!els.length) return;
   boxes = els.map((el) => {
     const box = document.createElement('div');

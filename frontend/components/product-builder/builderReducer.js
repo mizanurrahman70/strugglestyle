@@ -27,15 +27,19 @@ export function syncInputs(cat, state) {
 
 export function initBuilder({ cat, style = null }) {
   return syncInputs(cat, {
-    sel: initialSelection(cat, style),
+    // A style tab can name a garment the catalogue no longer has: normalizing takes it off.
+    sel: normalizeSelection(cat, initialSelection(cat, style)),
     styleId: style?.id ?? null, // the active collection tab; its detail photos follow it
     view: 'look', // look | detail | fabric
     flyOpen: null, // colour | fabric | wash | size
     mode: undefined, // turn | drape: how the next look arrives (none for the first one)
-    inputs: { qty: '1000', moq: '', gsm: '', cm: '', ship: 'sea' },
+    inputs: { qty: '1000', moq: '', gsm: '', cm: '', ship: shipId(cat, cat.initial.ship ?? 'sea') },
     synced: {},
   });
 }
+
+// The shipping method's id when the catalogue has it, else the first method's.
+const shipId = (cat, id) => (cat.pricing.shipping.some((s) => s.id === id) ? id : cat.pricing.shipping[0].id);
 
 // A look change always syncs the calculator; a garment change also leaves the swatch view for the whole look.
 function changed(cat, state, sel, mode) {
@@ -66,6 +70,13 @@ export function builderReducer(state, action) {
       return { ...state, view: action.view };
     case 'fly':
       return { ...state, flyOpen: action.open };
+    // The catalogue changed under the builder (an edit in the editor, published and refreshed): drop what it no longer
+    // offers, and refill GSM, MOQ and CM from the new figures so the edit shows at once.
+    case 'catalogue': {
+      const sel = normalizeSelection(cat, state.sel);
+      const inputs = { ...state.inputs, ship: shipId(cat, state.inputs.ship) };
+      return syncInputs(cat, { ...state, sel, inputs, synced: {} });
+    }
     case 'input':
       return { ...state, inputs: { ...state.inputs, [action.name]: action.value } };
     default:

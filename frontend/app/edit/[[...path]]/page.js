@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { PAGES, PAGE_KEYS, collections, defaultProps, editPathFor, registry } from '@strugglestyle/sections';
+import { PAGES, PAGE_KEYS, PRODUCT_PAGE_KEYS, collections, defaultProps, editPathFor, registry } from '@strugglestyle/sections';
 import { EditorShell } from '@/components/editor/EditorShell';
 import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
 import { HeaderShell } from '@/components/layout/Header/HeaderShell';
@@ -17,7 +17,7 @@ export const metadata = { title: 'Edit page', robots: { index: false, follow: fa
 const ENABLED = PAGE_KEYS.filter((k) => PAGES[k].path !== null);
 
 // The footer each page has on the site.
-const FOOTERS = { home: 'home', about: 'doc', sustainability: 'doc', products: 'doc' };
+const FOOTERS = { home: 'home', about: 'doc', sustainability: 'doc', products: 'doc', ...Object.fromEntries(PRODUCT_PAGE_KEYS.map((k) => [k, 'product'])) };
 
 // The header and footer wording lives on the "settings" page, which has no public path: it opens at /edit/settings.
 const SETTINGS_SECTIONS = ['siteHeader', 'siteFooter'];

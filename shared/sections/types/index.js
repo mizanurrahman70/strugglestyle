@@ -21,7 +21,9 @@ import newsGrid from './newsGrid.js';
 import pageTitle from './pageTitle.js';
 import partners from './partners.js';
 import poCta from './poCta.js';
+import productBuilder from './productBuilder.js';
 import quoteRequest from './quoteRequest.js';
+import relatedLooks from './relatedLooks.js';
 import sustainabilityIntro from './sustainabilityIntro.js';
 import team from './team.js';
 import siteHeader from './siteHeader.js';
@@ -31,6 +33,7 @@ import siteFooter from './siteFooter.js';
 export const sectionTypes = [
   hero, proofStats, swatchStudio, processFlow, categories, certifications, brandsReach, latestNews, quoteBand,
   ceoMessage, contentRow, factoryGlance, journey, locations, lookbook, mfgIntro, newsGrid, pageTitle, partners, poCta, quoteRequest, sustainabilityIntro, team,
+  productBuilder, relatedLooks,
   siteHeader, siteFooter,
 ];
 

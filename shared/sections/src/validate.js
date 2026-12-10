@@ -36,7 +36,11 @@ function toErrors(issues) {
  */
 export function validateProps(def, props) {
   const result = toZod(def).safeParse(props);
-  return result.success ? { success: true, data: result.data } : { success: false, errors: toErrors(result.error.issues) };
+  if (!result.success) return { success: false, errors: toErrors(result.error.issues) };
+  // Rules between fields (a colour must belong to its fabric, ids must be unique, ...) run once every field is
+  // valid on its own, so they can rely on the shape.
+  const errors = def.check ? def.check(result.data) : [];
+  return errors.length ? { success: false, errors } : { success: true, data: result.data };
 }
 
 const displayShapes = new WeakMap();

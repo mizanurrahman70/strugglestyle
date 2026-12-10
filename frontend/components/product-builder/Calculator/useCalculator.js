@@ -8,7 +8,7 @@ export function useCalculator(cat, state) {
   const { sel, inputs } = state;
   const garments = worn(cat, sel);
   const fabric = fabricOf(cat, sel);
-  const ship = cat.pricing.shipping.find((s) => s.id === inputs.ship);
+  const ship = cat.pricing.shipping.find((s) => s.id === inputs.ship) ?? cat.pricing.shipping[0];
   const wash = washOf(cat, sel);
   const size = sizeOf(cat, sel);
   const quoteUrl = garments.find((g) => g.quote)?.quote ?? cat.quoteUrl; // the first worn garment's link, else the default

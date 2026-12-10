@@ -1,9 +1,12 @@
 import { ChipText } from './ChipText';
 import { cn } from '@/utils/cn';
+import { useBuilderText, useFieldPaths } from '../BuilderText';
 
 // The three glass chips floating around the avatar at different depths: look name and code, MOQ, fabric.
 // `info` carries the display strings, `animate` is true once the look has been changed.
 export function InfoChips({ info, animate, swatchSmall }) {
+  const t = useBuilderText();
+  const { wording } = useFieldPaths();
   return (
     <>
       <div
@@ -31,7 +34,7 @@ export function InfoChips({ info, animate, swatchSmall }) {
         aria-hidden="true"
       >
         <div>
-          <span>MOQ</span>
+          <span {...wording('moq')}>{t.moq}</span>
           <b>
             <ChipText text={info.moq} animate={animate} />
           </b>

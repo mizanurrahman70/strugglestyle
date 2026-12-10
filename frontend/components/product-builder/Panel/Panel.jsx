@@ -1,3 +1,4 @@
+import { useBuilderText, useFieldPaths } from '../BuilderText';
 import { colourSummary, fabricOf, lookCode, lookName, worn } from '../utils';
 import { ColourRows } from './ColourRows';
 import { Crumbs } from './Crumbs';
@@ -12,6 +13,8 @@ import { OptionGroup } from './OptionGroup';
 export function Panel({ cat, state, actions, children }) {
   const { sel } = state;
   const fabric = fabricOf(cat, sel);
+  const t = useBuilderText();
+  const { wording } = useFieldPaths();
   return (
     <section
       className="pt-8 pr-[clamp(24px,4vw,64px)] pb-12 pl-[clamp(24px,4vw,64px)] lt-760:px-4 lt-760:pt-5 lt-760:pb-10"
@@ -20,17 +23,18 @@ export function Panel({ cat, state, actions, children }) {
       <Crumbs name={cat.name} />
       <LookTitle name={lookName(cat, sel)} code={lookCode(cat, sel)} />
       <OptionGroup
-        title="Garments"
+        title={t.garments}
+        titleAttr={wording('garments')}
         value={worn(cat, sel)
           .map((g) => g.label)
           .join(' + ')}
       >
         <GarmentPicker cat={cat} sel={sel} onPick={actions.pickGarment} />
       </OptionGroup>
-      <OptionGroup title="Fabric" value={`${fabric.label} · ${fabric.gsm}`}>
+      <OptionGroup title={t.fabric} titleAttr={wording('fabric')} value={`${fabric.label} · ${fabric.gsm}`}>
         <FabricPicker cat={cat} sel={sel} onPick={actions.pickFabric} />
       </OptionGroup>
-      <OptionGroup title="Colours" value={colourSummary(cat, sel)}>
+      <OptionGroup title={t.colours} titleAttr={wording('colours')} value={colourSummary(cat, sel)}>
         <ColourRows cat={cat} sel={sel} onPick={actions.pickColour} />
       </OptionGroup>
       {children}

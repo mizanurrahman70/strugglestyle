@@ -9,6 +9,7 @@ import { Rail } from './Rail';
 import { RailFlyout } from './RailFlyout';
 import { SwatchCard } from './SwatchCard';
 import { ZoomControls } from './ZoomControls';
+import { useFieldPaths } from '../BuilderText';
 import { useTilt } from '../useTilt';
 import { useWarmCache } from './useWarmCache';
 import { useZoomPan } from './useZoomPan';
@@ -45,6 +46,10 @@ export function Showcase({ cat, state, actions, hasStyleBar }) {
   const summary = colourSummary(cat, sel);
   const firstColour = colourOf(cat, sel, worn(cat, sel)[0].id);
   const url = currentLookUrl(cat, sel);
+  // Editor: the avatar opens its uploaded picture, or the tab's "Avatar pictures" list when it has none.
+  const { field } = useFieldPaths();
+  const picture = cat.pictureAt?.[url];
+  const pictureAttr = field(picture === undefined ? 'pictures' : `pictures[${picture}].image`);
   const alt = `${name} in ${summary.toLowerCase()} on the 3D avatar`;
   const [initial] = useState(() => ({ url, alt }));
   const info = {
@@ -65,6 +70,7 @@ export function Showcase({ cat, state, actions, hasStyleBar }) {
           'top-[calc(var(--hdr)+60px)] h-[calc(100vh-var(--hdr)-60px)] lt-760:top-0 lt-760:h-auto lt-760:min-h-0 gt-760:h-[calc(100svh-var(--hdr)-60px)] gt-760:min-h-[460px]',
       )}
       id="show"
+      data-bar={hasStyleBar ? '' : undefined}
       aria-label="Look showcase"
       data-view={view}
       data-zoomed={zoom.zoom > 1}
@@ -103,6 +109,7 @@ export function Showcase({ cat, state, actions, hasStyleBar }) {
           initial={initial}
           pose={zoom}
           anim={zoom.anim}
+          fieldAttr={pictureAttr}
         />
         <SwatchCard swatch={swatchUrl(cat, fabric.id, firstColour)} />
         <InfoChips info={info} animate={mode !== undefined} swatchSmall={swatchSmallUrl(cat, fabric.id, firstColour)} />

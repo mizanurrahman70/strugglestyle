@@ -3,6 +3,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { defaultItem, fieldLabel, formatPath } from '@strugglestyle/sections';
 import { FieldList } from './FieldList';
+import { useOpenPath } from '../fieldPaths';
 import { EditorScope, announceOpen, useEditorSelect } from '../sync';
 
 const BTN = 'rounded border border-[#d8d2c4] px-2 py-0.5 text-[12px] hover:bg-[#f4efe4] disabled:opacity-40';
@@ -25,6 +26,8 @@ export function RepeaterField({ name, field, value, onChange, path, errors }) {
     if (open >= 0) announceOpen(name, scope, { index: open });
   }, [open, name, scope]);
   useEditorSelect(name, scope, ({ index }) => index < items.length && setOpen(index));
+  // A click on the page that names a field inside one of the items opens that item.
+  useOpenPath(formatPath(path), (index) => index < items.length && setOpen(index));
   const move = (i, to) => {
     const next = [...items];
     next.splice(to, 0, next.splice(i, 1)[0]);

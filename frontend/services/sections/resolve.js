@@ -198,3 +198,6 @@ export const resolveLookbook = (props, { looks }) => ({
     pieces: e.data.pieces.map((p) => ({ swatch: image(p.swatch)?.url ?? '', name: p.name, detail: p.detail, moq: p.moq })),
   })),
 });
+
+// The product pages' resolvers (look builder, related cards) live in their own file.
+export * from './resolveProduct.js';

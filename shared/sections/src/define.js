@@ -18,9 +18,11 @@ const FIELD_KEY = /^[A-Za-z][A-Za-z0-9]*$/;
  * @param {boolean} [def.linkable] True when other pages may link to this section (design D13).
  * @param {Record<string, object>} [def.display] Layout settings that belong to the page showing the section, not to
  *   its content (for example the process flow's `mode`). A linked section keeps these locally (design D13).
+ * @param {(props: object) => { path: string, message: string }[]} [def.check] Rules between fields, run by
+ *   validateProps() once every field is valid on its own (for example: a picture must name a garment the tab has).
  */
 export function defineSection(def) {
-  const { type, label, version, pages, fields, defaults, migrations = {}, linkable = false, display = {}, ...rest } = def ?? {};
+  const { type, label, version, pages, fields, defaults, migrations = {}, linkable = false, display = {}, check, ...rest } = def ?? {};
   const where = `defineSection(${typeof type === 'string' ? type : '?'})`;
   const fail = (message) => {
     throw new TypeError(`${where}: ${message}`);
@@ -48,6 +50,7 @@ export function defineSection(def) {
   }
   if (defaults !== undefined && typeof defaults !== 'function') fail('defaults must be a function');
   if (typeof linkable !== 'boolean') fail('linkable must be true or false');
+  if (check !== undefined && typeof check !== 'function') fail('check must be a function');
 
   // A change of shape needs a migration for every version after 1, and none beyond the current version.
   for (let v = 2; v <= version; v += 1) {
@@ -68,5 +71,6 @@ export function defineSection(def) {
     migrations: Object.freeze({ ...migrations }),
     linkable,
     display: Object.freeze({ ...display }),
+    check: check ?? null,
   });
 }
