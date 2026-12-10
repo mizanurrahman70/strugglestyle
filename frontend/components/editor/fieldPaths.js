@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
+export { elementsFor, itemOf } from './fieldPathMatch.js';
+
 // Exact links between the panel's fields and what they show on the page, by field path (`collections[0].garments[1].label`,
 // the format of validation errors). A page element names its field with `data-field`; every panel field sits in a
 // wrapper with `data-path` (FieldRenderer). Used where text matching cannot work: values inside collapsed lists, and
@@ -12,12 +14,6 @@ import { useEffect, useRef } from 'react';
 const PANEL = 'aside[aria-label="Section settings"]';
 const OPEN = 'editor:open-path';
 let pending = { path: '', at: 0 }; // the last request: lists that mount later (nested ones) still follow it
-
-/** The list item a path belongs to: `collections[0].garments[1].moq` -> `collections[0].garments[1]` ('' for none). */
-export const itemOf = (path) => {
-  const end = path.lastIndexOf(']');
-  return end < 0 ? '' : path.slice(0, end + 1);
-};
 
 /** Open the panel field at `path` (from a page click), focusing it once its lists are open. */
 export function openPath(path) {
@@ -58,15 +54,4 @@ export function useOpenPath(listPath, setOpen) {
     window.addEventListener(OPEN, handler);
     return () => window.removeEventListener(OPEN, handler);
   }, [listPath]);
-}
-
-/** The page elements that show the field at `path`, or another field of the same list item. Empty when none. */
-export function elementsFor(path, root) {
-  if (!path || !root) return [];
-  const item = itemOf(path);
-  return [...root.querySelectorAll('[data-field]')].filter((el) => {
-    const field = el.dataset.field;
-    if (field === path) return true;
-    return item !== '' && itemOf(field) === item;
-  });
 }

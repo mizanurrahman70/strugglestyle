@@ -1,4 +1,4 @@
-import { elementsFor } from './fieldPaths';
+import { elementsFor } from './fieldPathMatch';
 
 const norm = (t) => (t ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 const PANEL = 'aside[aria-label="Section settings"]';

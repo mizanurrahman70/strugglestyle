@@ -14,6 +14,17 @@ export const SELECT = 'editor:page-select';
 /** The id of the section whose panel is open, so the lists inside it can say which section they belong to. */
 export const EditorScope = createContext(null);
 
+// The last event of each kind, so a component that mounts a moment later (the panel opening, the carousel redrawn
+// with a new card) still follows it.
+const last = { [OPEN]: { detail: null, at: 0 }, [SELECT]: { detail: null, at: 0 } };
+const send = (type, detail) => {
+  last[type] = { detail, at: Date.now() };
+  window.dispatchEvent(new CustomEvent(type, { detail }));
+};
+
+/** The panel's last opened item of list `name`, if it was opened within `ms`; else null. */
+export const recentOpen = (name, ms = 4000) => (last[OPEN].detail?.name === name && Date.now() - last[OPEN].at < ms ? last[OPEN].detail : null);
+
 const sectionOf = (el) => el?.closest?.('[data-section-id]')?.dataset.sectionId ?? null;
 const same = (a, b) => !a || !b || a === b;
 
@@ -35,7 +46,7 @@ export function useEditorOpen(ref, name, onOpen) {
 
 /** Page side: tell the panel the visitor-style controls chose an item. Call it from clicks, not from autoplay. */
 export function announceSelect(ref, name, detail) {
-  window.dispatchEvent(new CustomEvent(SELECT, { detail: { name, sectionId: sectionOf(ref.current), ...detail } }));
+  send(SELECT, { name, sectionId: sectionOf(ref?.current ?? ref), ...detail });
 }
 
 /** Panel side: run `onSelect(detail)` when the page chose an item of list `name` (in the section `scope`, when known). */
@@ -45,14 +56,16 @@ export function useEditorSelect(name, scope, onSelect) {
     latest.current = onSelect;
   });
   useEffect(() => {
-    const handler = (e) => {
-      if (e.detail?.name === name && same(e.detail.sectionId, scope)) latest.current(e.detail);
+    const follow = (detail) => {
+      if (detail?.name === name && same(detail.sectionId, scope)) latest.current(detail);
     };
+    // A page click that also opened the panel: this list mounted just after it was sent.
+    if (Date.now() - last[SELECT].at < 1500) follow(last[SELECT].detail);
+    const handler = (e) => follow(e.detail);
     window.addEventListener(SELECT, handler);
     return () => window.removeEventListener(SELECT, handler);
   }, [name, scope]);
 }
 
 /** Panel side: tell the page which item was opened. */
-export const announceOpen = (name, scope, detail) =>
-  window.dispatchEvent(new CustomEvent(OPEN, { detail: { name, sectionId: scope, ...detail } }));
+export const announceOpen = (name, scope, detail) => send(OPEN, { name, sectionId: scope, ...detail });

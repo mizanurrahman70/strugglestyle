@@ -2,7 +2,7 @@
 // Section contents are validated against the section registry by the content services, not by Mongoose,
 // so `sections` is stored as-is (Mixed).
 import mongoose from 'mongoose';
-import { PAGE_KEYS } from '@strugglestyle/sections';
+import { isPageKey } from '@strugglestyle/sections';
 
 const { Schema } = mongoose;
 
@@ -28,7 +28,8 @@ const published = new Schema(
 
 const pageSchema = new Schema(
   {
-    key: { type: String, required: true, enum: PAGE_KEYS },
+    // A fixed page key, or a product page's (`product-<slug>`), which exists for every product category.
+    key: { type: String, required: true, validate: { validator: isPageKey, message: 'Unknown page key' } },
     draft: { type: draft, required: true },
     // null until the page is first published; public reads answer 404 until then.
     published: { type: published, default: null },

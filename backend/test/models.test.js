@@ -45,7 +45,8 @@ describe('models and indexes (in-memory replica set)', () => {
     const draft = { sections: [{ id: 'a', type: 'hero', props: {} }] };
     await Page.create({ key: 'home', draft });
     await assert.rejects(Page.create({ key: 'home', draft }), (e) => e.code === 11000);
-    await assert.rejects(Page.create({ key: 'secret', draft }), /not a valid enum value/);
+    await assert.rejects(Page.create({ key: 'secret', draft }), /Unknown page key/);
+    await Page.create({ key: 'product-swimwear', draft }); // a product page, one per product category
     const home = await Page.findOne({ key: 'home' }).lean();
     assert.equal(home.draft.rev, 1);
     assert.equal(home.published, null);

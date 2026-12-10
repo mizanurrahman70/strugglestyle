@@ -1,7 +1,7 @@
-import { slugify } from '../src/collection.js';
+import { slugify, SLUG_PATTERN } from '../src/collection.js';
 import { defineSection } from '../src/define.js';
 import { f } from '../src/fields.js';
-import { PRODUCT_PAGE_KEYS } from '../src/pages.js';
+import { PRODUCT_PAGES } from '../src/pages.js';
 import { exampleTab, exampleTabs } from '../src/productExample.js';
 import { HEX, HEX_MESSAGE } from '../collections/_common.js';
 
@@ -141,13 +141,15 @@ export default defineSection({
   type: 'productBuilder',
   label: 'Look builder',
   version: 2,
-  pages: [...PRODUCT_PAGE_KEYS],
+  pages: [PRODUCT_PAGES],
   fields: {
-    product: f.select({
+    product: f.text({
       label: 'Product',
-      help: 'The product this page shows. Its name, card photo and summary are edited under "Product categories", shared with the Home and Products carousels.',
+      help: 'The category this page shows, by its address name (denim, woven, ...). Its name, card photo and summary are edited under "Product categories", shared with the Home and Products carousels.',
       required: true,
-      options: PRODUCT_SLUGS.map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) })),
+      max: 80,
+      pattern: SLUG_PATTERN,
+      patternMessage: 'Use the category\'s address name: lowercase letters, digits and single hyphens',
     }),
     collections: f.repeater({
       label: 'Collections',

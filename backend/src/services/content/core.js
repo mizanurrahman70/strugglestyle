@@ -76,6 +76,9 @@ export function createCore({ revalidate = async () => true, now = () => new Date
     async saveDraft(adapter, ref, payload, { baseRev, userId, extra } = {}) {
       if (!Number.isInteger(baseRev) || baseRev < 1) throw new HttpError(400, 'invalid_request', 'baseRev must be the revision this edit is based on');
       const current = await findDoc(adapter, ref);
+      // An editor tab opened before a section type was upgraded still sends the old version: bring it up to date
+      // (as reads do) instead of refusing the save.
+      payload = adapter.upgrade ? adapter.upgrade(payload) : payload;
       const errors = await adapter.validate(payload, ref);
       if (errors.length) throw validationFailed(errors);
       await adapter.beforeWrite?.(payload, ref);

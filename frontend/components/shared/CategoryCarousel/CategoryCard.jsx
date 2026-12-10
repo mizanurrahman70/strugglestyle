@@ -1,4 +1,9 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { productPageKey } from '@strugglestyle/sections';
+import { announceSelect } from '@/components/editor/sync';
 import { ArrowRightIcon } from '@/components/ui/icons/ArrowRightIcon';
 import { Photo } from '@/components/ui/Photo';
 import { mediaUrl } from '@/utils/media';
@@ -9,18 +14,30 @@ import { mediaUrl } from '@/utils/media';
 // the category's product photo when it has one; Home always shows the category image.
 export function CategoryCard({ category, hidden = false, variant = 'home' }) {
   const { name, summary, href, image, productImage, clip, holdIntro } = category;
+  // In the editor a click on a side card centres it and opens it in the panel; a click on the centred card opens its product page.
+  const editing = usePathname().startsWith('/edit');
   const photo = variant === 'products' ? (productImage ?? image) : image;
   return (
     <Link
       href={href}
       className="cat group/cat absolute top-1/2 left-1/2 w-[var(--cw)] [transform:translate(calc(-50%_+_var(--x)_*_(var(--cw)_+_var(--gap))),-50%)] text-text [transition:transform_.7s_var(--ease),opacity_.4s] [&.far]:pointer-events-none [&.far]:opacity-0 [&.jump]:[transition:none]"
+      data-slug={category.slug}
       data-clip={clip ? mediaUrl(clip.url) : ''}
       data-hold={holdIntro ? '' : undefined}
       aria-hidden={hidden ? 'true' : undefined}
       tabIndex={hidden ? -1 : undefined}
       draggable={false}
       // Editor: on the Products page a click anywhere on the card opens its detail page, as it does on the site.
-      data-editor-live={variant === 'products' && !hidden ? '' : undefined}
+      data-editor-live=""
+      onClick={(e) => {
+        if (!editing) return;
+        e.preventDefault();
+        // The centred card leads on to its product page (still in the editor); any other card comes to the centre
+        // and opens in the panel.
+        if (Number(e.currentTarget.style.getPropertyValue('--x')) === 0) {
+          window.dispatchEvent(new CustomEvent('editor:go', { detail: productPageKey(category.slug) }));
+        } else announceSelect(e.currentTarget, 'categories', { slug: category.slug });
+      }}
     >
       <div
         className={

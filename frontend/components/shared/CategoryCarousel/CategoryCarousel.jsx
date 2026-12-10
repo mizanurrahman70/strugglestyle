@@ -15,7 +15,7 @@ export function CategoryCarousel({ categories, variant = 'home' }) {
   const track = useRef(null);
   const prev = useRef(null);
   const next = useRef(null);
-  useCarousel({ trackRef: track, prevRef: prev, nextRef: next });
+  useCarousel({ trackRef: track, prevRef: prev, nextRef: next, ids: categories.map((c) => c.id).join('|') });
   return (
     <>
       <div
@@ -32,6 +32,7 @@ export function CategoryCarousel({ categories, variant = 'home' }) {
         <button
           type="button"
           className="grid size-[50px] place-items-center rounded-full border-0 bg-green-100 text-green-800 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white tablet-short:size-[42px] [&_svg]:size-[18px]"
+          data-editor-live=""
           id="catPrev"
           aria-label="Previous category"
           ref={prev}
@@ -41,6 +42,7 @@ export function CategoryCarousel({ categories, variant = 'home' }) {
         <button
           type="button"
           className="grid size-[50px] place-items-center rounded-full border-0 bg-green-100 text-green-800 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white tablet-short:size-[42px] [&_svg]:size-[18px]"
+          data-editor-live=""
           id="catNext"
           aria-label="Next category"
           ref={next}

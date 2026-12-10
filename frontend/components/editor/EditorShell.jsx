@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PAGES, PAGE_KEYS, editPathFor, registry, validateProps } from '@strugglestyle/sections';
+import { editPathFor, isProductPageKey, pageKeyForPath, pageOf, registry, validateProps } from '@strugglestyle/sections';
 import { openPath } from './fieldPaths';
 import { clickedText, focusField } from './focusField';
 import { discardDraft, publishPage } from './api';
@@ -67,12 +67,15 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
     if (initialSelectedId) document.querySelector(`[data-section-id="${initialSelectedId}"]`)?.scrollIntoView({ block: 'start' });
   }, [initialSelectedId]);
 
+  // Every page with a public path, and every product page (products added under "Product categories" included).
+  const canEdit = (key) => editable.includes(key) || isProductPageKey(key);
+
   // A linked section is edited on its source page: save here first, then go straight there.
   const select = async (id, clicked, fieldPath = null) => {
     const section = sections.find((s) => s.id === id);
     if (section?.link) {
       if (!(await autosave.flush())) return;
-      const from = pageKey === 'home' ? '/' : PAGES[pageKey].path;
+      const from = pageKey === 'home' ? '/' : pageOf(pageKey).path;
       const target = editPathFor(section.link.page);
       if (target) {
         router.push(`${target}?section=${encodeURIComponent(section.link.sectionId)}&from=${encodeURIComponent(from)}`);
@@ -80,10 +83,10 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
       }
     }
     // Latest news is the News page's content: a click anywhere on it goes to that page's editor (with the story open if one was clicked).
-    if (section?.type === 'latestNews' && editable.includes('news')) {
+    if (section?.type === 'latestNews' && canEdit('news')) {
       const story = clicked?.closest?.('a[href^="/news/"]')?.getAttribute('href')?.split('/').filter(Boolean)[1];
       if (!(await autosave.flush())) return;
-      const from = pageKey === 'home' ? '/' : PAGES[pageKey].path;
+      const from = pageKey === 'home' ? '/' : pageOf(pageKey).path;
       router.push(`${editPathFor('news')}?type=newsGrid${story ? `&story=${encodeURIComponent(story)}` : ''}&from=${encodeURIComponent(from)}`);
       return;
     }
@@ -113,15 +116,21 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin || url.pathname.startsWith('/edit')) return;
       const path = url.pathname.replace(/\/$/, '') || '/';
-      const key = PAGE_KEYS.find((k) => PAGES[k].path === path);
-      if (!key || !editable.includes(key)) return;
+      const key = pageKeyForPath(path);
+      if (!key || !canEdit(key)) return;
       e.preventDefault();
       e.stopPropagation(); // keep next/link from also navigating to the public page
       if (await flushRef.current()) router.push(editPathFor(key));
     };
+    // The panel asks to open another page's editor (a product category's page): save this one first.
+    const onGo = async (e) => {
+      if (canEdit(e.detail) && (await flushRef.current())) router.push(editPathFor(e.detail));
+    };
     // Capture phase: next/link has already called preventDefault by the time a bubbling listener runs.
     document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
+    window.addEventListener('editor:go', onGo);
+    return () => [document.removeEventListener('click', onClick, true), window.removeEventListener('editor:go', onGo)];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- canEdit only reads `editable`
   }, [editable, router]);
 
   // The site footer is edited in place, in its own panel (its content belongs to the settings page).
@@ -198,7 +207,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
               key={section.id}
               id={section.id}
               label={registry.get(section.type)?.label ?? section.type}
-              badge={section.link ? `From ${PAGES[section.link.page]?.label ?? section.link.page}` : null}
+              badge={section.link ? `From ${pageOf(section.link.page)?.label ?? section.link.page}` : null}
               hidden={section.hidden}
               selected={!preview && section.id === selectedId}
               preview={preview}
@@ -233,7 +242,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
         collectionNames={selected ? manages[selected.type] ?? [] : []}
         onChange={setProps}
         onClose={() => setSelectedId(null)}
-        source={selected?.link ? { label: PAGES[selected.link.page]?.label ?? selected.link.page, href: PAGES[selected.link.page]?.path } : null}
+        source={selected?.link ? { label: pageOf(selected.link.page)?.label ?? selected.link.page, href: pageOf(selected.link.page)?.path } : null}
       />}
     </>
   );

@@ -2,7 +2,7 @@
 // that tab offers.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { exampleTabs, migrate, PAGES, productPageKey, registry } from '../index.js';
+import { editPathFor, exampleTabs, isPageKey, migrate, PAGES, pageKeyForPath, pageOf, productPageKey, productPageSections, productSlugOf, registry, validateProps } from '../index.js';
 import { bad, ok } from './helpers.js';
 
 const def = registry.get('productBuilder');
@@ -71,13 +71,25 @@ describe('product builder section', () => {
     assert.deepEqual([v2.collections[0].label, v2.collections[0].thumb.url, v2.collections[0].initial.top, v2.collections[0].initial.bottom], ['Everyday knit', '/k.webp', 'shirt', '']);
   });
 
-  test('lives on the five product pages, one per product', () => {
+  test('lives on every product page: the first five and any product added under "Product categories"', () => {
     for (const slug of ['woven', 'denim', 'lingerie', 'sweater', 'knit']) {
       const key = productPageKey(slug);
       assert.equal(PAGES[key].path, `/products/${slug}`);
-      assert.ok(def.pages.includes(key));
-      assert.ok(registry.get('relatedLooks').pages.includes(key));
+      assert.equal(productSlugOf(key), slug);
+      assert.deepEqual(registry.forPage(key).map((d) => d.type), ['productBuilder', 'relatedLooks']);
     }
-    assert.equal(productPageKey('nope'), null);
+    assert.equal(productPageKey('swim-wear'), 'product-swim-wear');
+    assert.equal(productSlugOf('product-swim-wear'), 'swim-wear');
+    assert.equal(productSlugOf('product-denim'), null, 'a first product has one key only');
+    assert.equal(pageKeyForPath('/products/swim-wear'), 'product-swim-wear');
+    assert.deepEqual(pageOf('product-swim-wear'), { label: 'Swim Wear', path: '/products/swim-wear' });
+    assert.equal(editPathFor('product-swim-wear'), '/edit/products/swim-wear');
+    assert.deepEqual(registry.forPage('product-swim-wear').map((d) => d.type), ['productBuilder', 'relatedLooks']);
+    assert.equal(registry.forPage('about').some((d) => d.type === 'productBuilder'), false);
+    assert.equal(isPageKey('product-'), false);
+    const sections = productPageSections('swim-wear');
+    assert.equal(sections[0].props.product, 'swim-wear');
+    for (const s of sections) assert.equal(validateProps(registry.get(s.type), s.props).success, true, s.type);
+    assert.equal(productPageKey('Bad Slug'), null);
   });
 });

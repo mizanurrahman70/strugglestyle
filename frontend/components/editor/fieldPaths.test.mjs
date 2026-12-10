@@ -1,7 +1,7 @@
 // Which page elements a focused panel field outlines: its own path, or another field of the same list item.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { elementsFor, itemOf } from './fieldPaths.js';
+import { elementsFor, itemOf } from './fieldPathMatch.js';
 
 test('itemOf: the list item a path belongs to', () => {
   assert.equal(itemOf('collections[0].garments[1].moq'), 'collections[0].garments[1]');

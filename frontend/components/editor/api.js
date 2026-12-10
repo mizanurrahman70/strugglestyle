@@ -22,7 +22,7 @@ export const publishPage = (key) => call(`/pages/${key}/publish`, { method: 'POS
 export const discardDraft = (key) => call(`/pages/${key}/discard`, { method: 'POST' });
 
 export const listEntries = (collection) => call(`/collections/${collection}/_list`);
-export const createEntry = (collection) => call(`/collections/${collection}`, { method: 'POST', body: JSON.stringify({}) });
+export const createEntry = (collection, body = {}) => call(`/collections/${collection}`, { method: 'POST', body: JSON.stringify(body) });
 export const deleteEntry = (collection, slug) => call(`/collections/${collection}/${slug}`, { method: 'DELETE' });
 export const getEntryDraft = (collection, slug) => call(`/collections/${collection}/${slug}/draft`);
 export const saveEntryDraft = (collection, slug, data, baseRev) => call(`/collections/${collection}/${slug}/draft`, { method: 'PATCH', body: JSON.stringify({ data, baseRev }) });

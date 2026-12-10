@@ -1,5 +1,6 @@
 // The registry is the set of all section definitions. The server validates a section by looking up its type here,
 // the editor lists the types allowed on a page, and the website checks every type has a component (design D3).
+import { allowsPage } from './pages.js';
 
 /**
  * @param {ReadonlyArray<object>} definitions Results of defineSection() (keyed by `type`) or defineCollection() (by `name`).
@@ -22,6 +23,6 @@ export function createRegistry(definitions, key = 'type') {
     keys: () => all.map((def) => def[key]),
     all: () => all,
     /** The definitions that may be added to `page`. */
-    forPage: (page) => all.filter((def) => def.pages.includes(page)),
+    forPage: (page) => all.filter((def) => Array.isArray(def.pages) && allowsPage(def, page)),
   });
 }

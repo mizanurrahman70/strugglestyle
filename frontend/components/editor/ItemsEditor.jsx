@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { collections, validateProps } from '@strugglestyle/sections';
+import { collections, defaultEntry, productPageKey, validateProps } from '@strugglestyle/sections';
 import { FieldList } from './fields/FieldList';
 import { entryMatch, findField, focusField } from './focusField';
 import { announceOpen, useEditorSelect } from './sync';
@@ -54,9 +54,16 @@ function Collection({ name, click, openSlug }) {
 
   const BTN = 'rounded-md border border-[#d8d2c4] px-3 py-1.5 text-[13px] hover:bg-white disabled:opacity-40';
   const add = async () => {
+    // A locked slug is made from the name once and never changes (a category's is its page address), so ask first.
+    let body = {};
+    if (def.slug.locked) {
+      const title = window.prompt(`Name of the new item in ${def.label}:`, '')?.trim();
+      if (!title) return;
+      body = { data: { ...defaultEntry(def), [def.itemLabel]: title.slice(0, def.fields[def.itemLabel].max ?? 300) } };
+    }
     setState({ busy: true, message: null });
     try {
-      const made = await createEntry(name);
+      const made = await createEntry(name, body);
       const out = await publishEntry(name, made.slug);
       setList((await listEntries(name)).entries);
       router.refresh();
@@ -164,6 +171,15 @@ function Collection({ name, click, openSlug }) {
                 {state.busy ? 'Saving…' : 'Save item'}
               </button>
               {state.message && <span className="ml-3 text-[13px] text-muted" role="status">{state.message}</span>}
+              {name === 'categories' && (
+                <button
+                  type="button"
+                  className={`${BTN} mt-3 block`}
+                  onClick={() => window.dispatchEvent(new CustomEvent('editor:go', { detail: productPageKey(slug) }))}
+                >
+                  Edit its product page →
+                </button>
+              )}
             </>
           )}
         </div>

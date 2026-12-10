@@ -1,8 +1,9 @@
 // The content service the HTTP routes call (mounted in task 3.6 behind admin authentication).
 // It validates against the registries, keeps drafts and published copies apart, and refreshes the website on publish.
-import { collections as defaultCollections, defaultEntry, isValidSlug, registry as defaultRegistry } from '@strugglestyle/sections';
+import { collections as defaultCollections, defaultEntry, isValidSlug, productPageKey, registry as defaultRegistry } from '@strugglestyle/sections';
 import { HttpError } from '../../lib/http-error.js';
 import { Entry } from '../../models/entry.js';
+import { Page } from '../../models/page.js';
 import { Version } from '../../models/version.js';
 import { entryAdapter, pageAdapter } from './adapters.js';
 import { createCore, validationFailed } from './core.js';
@@ -56,6 +57,8 @@ export function createContentService({ registry = defaultRegistry, collections =
           if (err.code === 11000) throw new HttpError(409, 'slug_taken', `The slug "${slug}" is already used in ${def.label}`, { slug });
           throw err;
         }
+        // A product category comes with its product page, starting from the example builder.
+        if (def.name === 'categories') await pages.ensure({ key: productPageKey(slug) });
         return core.getDraft(entries, { collection: def.name, slug });
       },
 
@@ -93,7 +96,11 @@ export function createContentService({ registry = defaultRegistry, collections =
         const doc = await core.findDoc(entries, { collection, slug });
         await Version.deleteMany({ docType: 'entry', docId: doc._id });
         await Entry.deleteOne({ _id: doc._id });
-        const revalidated = doc.published ? await (revalidate?.(entries.tags({ collection: def.name, slug })) ?? true) : true;
+        // A product category takes its product page with it.
+        const page = def.name === 'categories' ? await Page.findOneAndDelete({ key: productPageKey(slug) }, { projection: { _id: 1 } }).lean() : null;
+        if (page) await Version.deleteMany({ docType: 'page', docId: page._id });
+        const tags = [...entries.tags({ collection: def.name, slug }), ...(page ? [`page:${productPageKey(slug)}`] : [])];
+        const revalidated = doc.published || page ? await (revalidate?.(tags) ?? true) : true;
         return { deleted: true, revalidated };
       },
     },

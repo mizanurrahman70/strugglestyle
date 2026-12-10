@@ -1,13 +1,13 @@
 import { defineSection } from '../src/define.js';
 import { f } from '../src/fields.js';
-import { PRODUCT_PAGE_KEYS } from '../src/pages.js';
+import { PRODUCT_PAGES } from '../src/pages.js';
 
 // "You may also like": cards for other products under the look builder. Each product page has its own list.
 export default defineSection({
   type: 'relatedLooks',
   label: 'You may also like',
   version: 1,
-  pages: [...PRODUCT_PAGE_KEYS],
+  pages: [PRODUCT_PAGES],
   fields: {
     eyebrow: f.text({ label: 'Small heading', required: true, max: 40 }),
     title: f.text({ label: 'Heading', required: true, max: 80 }),

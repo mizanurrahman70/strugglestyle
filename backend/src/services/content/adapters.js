@@ -1,5 +1,14 @@
 // How pages and collection entries plug into the shared draft and publish core.
-import { collections as defaultCollections, entryChangeErrors, isPageKey, isValidSlug, registry as defaultRegistry, validateProps } from '@strugglestyle/sections';
+import {
+  collections as defaultCollections,
+  entryChangeErrors,
+  isPageKey,
+  isValidSlug,
+  productPageSections,
+  productSlugOf,
+  registry as defaultRegistry,
+  validateProps,
+} from '@strugglestyle/sections';
 import { HttpError } from '../../lib/http-error.js';
 import { Entry } from '../../models/entry.js';
 import { Page } from '../../models/page.js';
@@ -20,6 +29,8 @@ export function pageAdapter({ registry = defaultRegistry, now = () => new Date()
       return validateSections(registry, sections, key, { sources, requirePublished: forPublish });
     },
     read: (sections) => migrateSections(registry, sections),
+    /** Sections sent by an editor that was opened before a type was upgraded are migrated before they are checked. */
+    upgrade: (sections) => (Array.isArray(sections) ? migrateSections(registry, sections) : sections),
     /** Extra fields for the editor's draft read: the sections with linked content filled in from the source drafts. */
     async draftView(sections) {
       return { resolvedSections: await resolveLinks(registry, sections, { copy: 'draft' }) };
@@ -28,13 +39,19 @@ export function pageAdapter({ registry = defaultRegistry, now = () => new Date()
     beforeWrite: (sections, { key }) => assertLinkedSectionsKept(key, sections),
     /** The page itself, and every page that currently shows content from it. */
     tags: async ({ key }) => [`page:${key}`, ...(await pagesShowing(key)).map((page) => `page:${page}`)],
-    /** A page that has never been touched is created empty on first use (and only for known page keys). */
+    /**
+     * A page that has never been touched is created on first use (and only for known page keys): empty, or for a
+     * product page, which exists for every product category, with the example builder (Denim's collections).
+     */
     async ensure({ key }) {
       if (!isPageKey(key)) throw new HttpError(404, 'not_found', 'Page not found');
+      const product = productSlugOf(key);
+      if (product && !(await Entry.exists({ collection: 'categories', slug: product }))) throw new HttpError(404, 'not_found', 'Page not found');
+      const sections = product ? productPageSections(product) : [];
       try {
         await Page.collection.updateOne(
           { key },
-          { $setOnInsert: { key, draft: { sections: [], rev: 1, updatedAt: now(), updatedBy: null }, published: null, draftRefs: [], publishedRefs: [], mediaRefs: [] } },
+          { $setOnInsert: { key, draft: { sections, rev: 1, updatedAt: now(), updatedBy: null }, published: null, draftRefs: [], publishedRefs: [], mediaRefs: [] } },
           { upsert: true },
         );
       } catch (err) {

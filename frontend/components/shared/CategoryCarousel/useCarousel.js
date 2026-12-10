@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { announceSelect, recentOpen, useEditorOpen } from '@/components/editor/sync';
 import { attachClipLoader } from './clipLoader';
 import { START_INDEX, cardWidth, slotOf, stepIndex, swipeStep, usedHeight, visibleCount } from './utils';
 
@@ -8,14 +9,19 @@ import { START_INDEX, cardWidth, slotOf, stepIndex, swipeStep, usedHeight, visib
 // with the arrows or a swipe, and plays the clip of the centred (or hovered) card while it is in view.
 // It writes classes, styles and videos on nodes React rendered once and never re-renders (the
 // component holds no state), so the two never fight.
-export function useCarousel({ trackRef, prevRef, nextRef }) {
+export function useCarousel({ trackRef, prevRef, nextRef, ids }) {
+  // The controller is rebuilt when the categories change (one added or removed), so the centred card is kept outside it.
+  const centre = useRef(START_INDEX);
+  const goTo = useRef(null);
+  // Editor: a category chosen in the panel (or just added) moves to the centre.
+  useEditorOpen(trackRef, 'categories', ({ slug }) => goTo.current?.(slug));
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return undefined;
     const cards = [...track.querySelectorAll('.cat')];
     const N = cards.length;
     const cleanups = [];
-    let cur = START_INDEX;
+    let cur = ((centre.current % N) + N) % N;
     let hovered = null;
     let inView = false;
     // Photo first; the clip plays only while a card is hovered. Touch screens have no hover, so there
@@ -96,6 +102,16 @@ export function useCarousel({ trackRef, prevRef, nextRef }) {
     };
     const step = (d) => {
       cur = stepIndex(cur, d, N);
+      centre.current = cur;
+      layout();
+      // Editor: the panel follows the card that is now in the middle (nothing listens on the public site).
+      announceSelect(track, 'categories', { slug: cards[cur].dataset.slug });
+    };
+    goTo.current = (slug) => {
+      const i = cards.findIndex((c) => c.dataset.slug === slug);
+      if (i < 0 || i === cur) return;
+      cur = i;
+      centre.current = cur;
       layout();
     };
 
@@ -144,6 +160,9 @@ export function useCarousel({ trackRef, prevRef, nextRef }) {
 
     cards.forEach((c) => c.classList.add('jump'));
     layout();
+    // A category that was just opened in the panel (the one just added) is already waiting: show it.
+    const opened = recentOpen('categories');
+    if (opened?.slug) goTo.current(opened.slug);
     on(window, 'resize', layout);
     on(window, 'load', layout); // fonts and images settled: re-fit to the screen
     const io = new IntersectionObserver(
@@ -157,11 +176,12 @@ export function useCarousel({ trackRef, prevRef, nextRef }) {
     cleanups.push(() => io.disconnect());
 
     return () => {
+      goTo.current = null;
       cleanups.forEach((fn) => fn());
       cards.forEach((c) => {
         c.clip?.pause?.();
         c.classList.remove('active', 'playing', 'far', 'jump');
       });
     };
-  }, [trackRef, prevRef, nextRef]);
+  }, [trackRef, prevRef, nextRef, ids]);
 }

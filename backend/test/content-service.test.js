@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
-import { createRegistry, defineSection, f, registry } from '@strugglestyle/sections';
+import { createRegistry, defineSection, exampleTabs, f, registry } from '@strugglestyle/sections';
 import mongoose from 'mongoose';
 import { Entry, Page, Version } from '../src/models/index.js';
 import { createContentService } from '../src/services/content/index.js';
@@ -103,7 +103,7 @@ describe('content service', () => {
       assert.deepEqual(wrongPage, { 'sections[0].type': 'Hero cannot be used on the about page' });
       const dup = await errorsOf(content.pages.saveDraft('home', { sections: [hero('a', 'x'), hero('a', 'y')], baseRev: 1 }));
       assert.deepEqual(dup, { 'sections[1].id': 'Duplicate section id "a"' });
-      const old = { ...hero('a', 'x'), v: 0 };
+      const old = { ...hero('a', 'x'), v: 99 }; // saved by newer code: cannot be upgraded, so it is refused
       assert.match((await errorsOf(content.pages.saveDraft('home', { sections: [old], baseRev: 1 })))['sections[0].v'], /Out of date/);
       const odd = { ...hero('a', 'x'), colour: 'red', id: 'bad id!' };
       assert.deepEqual(await errorsOf(content.pages.saveDraft('home', { sections: [odd], baseRev: 1 })), {
@@ -352,9 +352,38 @@ describe('content service', () => {
         return true;
       });
       assert.equal((await content.entries.saveDraft('categories', 'denim', { data: { ...category, name: 'Denim 2' }, baseRev: 1 })).rev, 2, 'editing other fields is fine');
-      await assert.rejects(content.entries.create('categories', { slug: 'new', data: category }), { status: 405 });
-      await assert.rejects(content.entries.delete('categories', 'denim'), { status: 405 });
+      await assert.rejects(content.entries.create('markets', { slug: 'new', data: {} }), { status: 405 });
+      await assert.rejects(content.entries.delete('markets', 'eu'), { status: 405 });
       await assert.rejects(content.entries.create('nope', { slug: 'a', data: {} }), { status: 404 });
+    });
+
+    test('a save from an editor opened before a section type was upgraded is migrated, not refused', async () => {
+      const page = await content.pages.getDraft('products');
+      const { ring: _r, panel: _p, ...v1 } = registry.get('lookbook').defaults();
+      const stale = [{ id: 'lookbook', type: 'lookbook', v: 1, hidden: false, props: v1 }];
+      const saved = await content.pages.saveDraft('products', { sections: stale, baseRev: page.rev });
+      const after = await content.pages.getDraft('products');
+      assert.equal(after.sections.find((s) => s.type === 'lookbook').v, 2);
+      assert.ok(saved.rev > page.rev);
+    });
+
+    test('adding a product category creates its product page with the example builder; removing it removes the page', async () => {
+      await assert.rejects(content.pages.getDraft('product-swimwear'), { status: 404 }, 'no category, no page');
+      const card = (name) => ({ name, summary: 'S', image: { url: '/a.jpg', alt: '' }, clip: null });
+      await content.entries.create('categories', { data: card('Denim') });
+      await content.entries.create('categories', { data: card('Swimwear') }); // the slug comes from the name
+      const page = await content.pages.getDraft('product-swimwear');
+      assert.deepEqual(page.sections.map((s) => s.type), ['productBuilder', 'relatedLooks']);
+      assert.equal(page.sections[0].props.product, 'swimwear');
+      assert.deepEqual(page.sections[0].props.collections, exampleTabs(), 'the example (Denim) collections');
+      await content.pages.publish('product-swimwear');
+      calls.length = 0;
+      await content.entries.delete('categories', 'swimwear');
+      assert.equal(await Page.countDocuments({ key: 'product-swimwear' }), 0);
+      assert.ok(calls[0].includes('page:product-swimwear'), 'the page is refreshed away');
+      await assert.rejects(getPublishedPage('product-swimwear'), { status: 404 });
+      await assert.rejects(content.entries.delete('categories', 'denim'), { status: 409 }, 'the last category stays');
+      assert.equal(await Page.countDocuments({ key: 'productDenim' }), 1, 'the first products keep their page keys');
     });
 
     test('deleting an entry removes its history and refreshes the site when it was live', async () => {

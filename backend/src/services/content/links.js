@@ -1,6 +1,6 @@
 // Linked sections (design D13): a section on one page that shows a section owned by another page, so the content
 // is edited in one place. "Which pages link to this page?" is an indexed lookup over the sections themselves.
-import { isPageKey, PAGES } from '@strugglestyle/sections';
+import { isPageKey, pageOf } from '@strugglestyle/sections';
 import { HttpError } from '../../lib/http-error.js';
 import { Page } from '../../models/page.js';
 import { isLinked, migrateSections } from './sections.js';
@@ -70,7 +70,7 @@ export async function assertLinkedSectionsKept(pageKey, sections) {
   const byId = new Map(sections.map((s) => [s?.id, s]));
   const broken = linkers.filter((l) => !byId.has(l.targetId) || isLinked(byId.get(l.targetId)));
   if (!broken.length) return;
-  const names = [...new Set(broken.map((l) => PAGES[l.page]?.label ?? l.page))];
+  const names = [...new Set(broken.map((l) => pageOf(l.page)?.label ?? l.page))];
   throw new HttpError(
     409,
     'section_linked',

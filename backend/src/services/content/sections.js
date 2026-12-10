@@ -1,7 +1,7 @@
 // Validation and migration of a page's list of sections against the section registry (spec: page-content-store,
 // "Content validated against the section registry" and "Linked sections"; section-registry, "Schema version and
 // migration"). Errors are `{ path, message }` with paths like `sections[0].props.slides[2].titleLines`.
-import { isPageKey, migrate, PAGES, validateDisplay, validateProps } from '@strugglestyle/sections';
+import { allowsPage, isPageKey, migrate, pageOf, validateDisplay, validateProps } from '@strugglestyle/sections';
 
 export const MAX_SECTIONS = 100;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -11,7 +11,7 @@ const LINKED_KEYS = ['id', 'type', 'hidden', 'link', 'display'];
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 /** True for a section that shows another page's content instead of holding props of its own. */
 export const isLinked = (section) => isObject(section) && 'link' in section;
-const pageLabel = (key) => PAGES[key]?.label ?? key;
+const pageLabel = (key) => pageOf(key)?.label ?? key;
 const joinPath = (base, sub) => `${base}${sub ? (sub.startsWith('[') ? '' : '.') + sub : ''}`;
 
 const NO_SOURCES = { draft: new Map(), published: new Map() };
@@ -49,7 +49,7 @@ export function validateSections(registry, sections, pageKey, { sources = NO_SOU
 
     const def = typeof section.type === 'string' ? registry.get(section.type) : null;
     if (!def) return add(`${at}.type`, `Section "${section.id}" has an unknown type "${section.type}"`);
-    if (!def.pages.includes(pageKey)) add(`${at}.type`, `${def.label} cannot be used on the ${pageKey} page`);
+    if (!allowsPage(def, pageKey)) add(`${at}.type`, `${def.label} cannot be used on the ${pageKey} page`);
 
     const display = validateDisplay(def, section.display);
     if (!display.success) for (const error of display.errors) add(joinPath(`${at}.display`, error.path), error.message);

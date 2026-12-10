@@ -1,7 +1,7 @@
 // defineSection: the one definition per section type (spec: section-registry). It checks the definition itself
 // when it is written, so a mistake fails at import time and not when an admin edits a page.
 import { isField } from './fields.js';
-import { isPageKey } from './pages.js';
+import { isPageKey, PRODUCT_PAGES } from './pages.js';
 
 const TYPE = /^[a-z][A-Za-z0-9]*$/;
 const FIELD_KEY = /^[A-Za-z][A-Za-z0-9]*$/;
@@ -11,7 +11,7 @@ const FIELD_KEY = /^[A-Za-z][A-Za-z0-9]*$/;
  * @param {string} def.type camelCase id stored on each section, for example `proofStats`.
  * @param {string} def.label Plain-language name shown in the editor.
  * @param {number} def.version Schema version. Raise it when the shape changes and add a migration.
- * @param {string[]} def.pages Page keys where the section may be added.
+ * @param {string[]} def.pages Page keys where the section may be added; PRODUCT_PAGES ('product') means every product page.
  * @param {Record<string, object>} def.fields Fields built with `f.*`.
  * @param {() => object} [def.defaults] Props that override the generated defaults for a new section.
  * @param {Record<number, (props: object) => object>} [def.migrations] `n: props => props` upgrades version n-1 to n.
@@ -35,7 +35,7 @@ export function defineSection(def) {
   if (!Array.isArray(pages) || pages.length === 0 || pages.some((p) => typeof p !== 'string' || p === '')) {
     fail('pages must list at least one page key');
   }
-  const unknownPage = Array.isArray(pages) ? pages.find((p) => !isPageKey(p)) : undefined;
+  const unknownPage = Array.isArray(pages) ? pages.find((p) => p !== PRODUCT_PAGES && !isPageKey(p)) : undefined;
   if (unknownPage !== undefined) fail(`"${unknownPage}" is not a page key`);
   if (typeof fields !== 'object' || fields === null || Object.keys(fields).length === 0) fail('fields are required');
   for (const [key, field] of Object.entries(fields)) {

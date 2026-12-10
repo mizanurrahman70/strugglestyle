@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { createRegistry, defaultItem, defaultProps, defineSection, f, isPageKey, PAGE_KEYS, registry, validateProps } from '../index.js';
+import { createRegistry, defaultItem, defaultProps, defineSection, f, isPageKey, PAGE_KEYS, PRODUCT_PAGES, registry, validateProps } from '../index.js';
 import { bad } from './helpers.js';
 
 const OTHER = ['pageTitle', 'ceoMessage', 'journey', 'team', 'locations', 'poCta', 'mfgIntro', 'factoryGlance', 'partners', 'sustainabilityIntro', 'contentRow', 'newsGrid', 'quoteRequest', 'lookbook', 'productBuilder', 'relatedLooks', 'siteHeader', 'siteFooter'];
@@ -13,7 +13,7 @@ describe('registry invariants (apply to every section type, now and later)', () 
   });
 
   test('every definition lists only real pages', () => {
-    for (const def of registry.all()) for (const page of def.pages) assert.ok(isPageKey(page), `${def.type}: ${page}`);
+    for (const def of registry.all()) for (const page of def.pages) assert.ok(isPageKey(page) || page === PRODUCT_PAGES, `${def.type}: ${page}`);
   });
 
   test('a new section of every type is valid at once', () => {

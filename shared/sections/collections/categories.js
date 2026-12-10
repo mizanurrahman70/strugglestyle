@@ -1,15 +1,16 @@
 import { defineCollection } from '../src/collection.js';
 import { f } from '../src/fields.js';
+import { PLACEHOLDER_IMAGE } from '../types/_common.js';
 
-// Product categories. The slug is part of the site's URLs (/products/<slug>), so it is locked, and categories
-// cannot be added or removed here.
+// Product categories. Each one is a product: its card on the Home and Products carousels and its page at
+// /products/<slug>, which is created with the example builder (Denim's collections) when the category is added.
+// The slug is part of that URL, so it is set from the name when the category is added and then locked.
 export default defineCollection({
   name: 'categories',
   label: 'Product categories',
   itemLabel: 'name',
   slug: { locked: true },
-  canCreate: false,
-  canDelete: false,
+  min: 1,
   fields: {
     name: f.text({ label: 'Name', required: true, max: 60 }),
     summary: f.text({ label: 'Short description', required: true, max: 120 }),
@@ -30,4 +31,6 @@ export default defineCollection({
     }),
     holdIntro: f.boolean({ label: 'Hold intro', help: 'Keep the card still on first view.' }),
   },
+  // A new category starts as a complete card; its 3D clip is optional, so it starts without one.
+  defaults: () => ({ name: 'New product', summary: 'A short description of the product', image: { ...PLACEHOLDER_IMAGE }, clip: null }),
 });

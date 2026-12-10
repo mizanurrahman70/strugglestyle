@@ -7,10 +7,24 @@ export { validateProps, validateDisplay, formatPath } from './src/validate.js';
 export { migrate } from './src/migrate.js';
 export { defaultProps, defaultValue, defaultItem, defaultEntry } from './src/defaults.js';
 export { isSafeHref, isSafeUrl } from './src/urls.js';
-export { PAGES, PAGE_KEYS, PRODUCT_PAGE_KEYS, isPageKey, editPathFor, productPageKey } from './src/pages.js';
+export {
+  PAGES,
+  PAGE_KEYS,
+  PRODUCT_PAGE_KEYS,
+  PRODUCT_PAGES,
+  allowsPage,
+  isPageKey,
+  isProductPageKey,
+  editPathFor,
+  pageKeyForPath,
+  pageOf,
+  productPageKey,
+  productSlugOf,
+} from './src/pages.js';
 export { RENDER_FABRICS, RENDER_GARMENTS } from './src/renders.js';
 export { exampleBuilder, exampleTab, exampleTabs } from './src/productExample.js';
 export { PRODUCT_SLUGS } from './types/productBuilder.js';
+export { productPageSections } from './src/productPage.js';
 export { createRegistry } from './src/registry.js';
 export { registry, sectionTypes } from './types/index.js';
 export { PLACEHOLDER_IMAGE } from './types/_common.js';
