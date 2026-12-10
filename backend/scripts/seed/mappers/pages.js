@@ -32,7 +32,7 @@ export function pageSections(data) {
       own('cta', 'poCta', o.manufacturing.poCta, { hover: 'green', motion: 'full', compactAt: 'lt-760' }),
     ],
     // The page that owns the category carousel (it comes first on the page).
-    products: [own(IDS.productCategories, 'categories', p.categories, { variant: 'products' }), own('lookbook', 'lookbook', { heading: 'Lookbook' })],
+    products: [own(IDS.productCategories, 'categories', p.categories, { variant: 'products' }), own('lookbook', 'lookbook', registry.get('lookbook').defaults())],
     about: [
       own('title', 'pageTitle', o.about.pageTitle),
       own('ceo-message', 'ceoMessage', o.about.ceoMessage),

@@ -186,4 +186,15 @@ export const resolveNewsGrid = (props, { news }) => ({ ...props, stories: news.m
 
 export const resolveQuoteRequest = (props) => ({ page: { ...props, nextSteps: { ...props.nextSteps, steps: withIds(props.nextSteps.steps) } } });
 
-export const resolveLookbook = (props) => props;
+// The ring turns the looks in their manual order; a swatch is its URL, as the panel's <Img> takes it.
+export const resolveLookbook = (props, { looks }) => ({
+  ...props,
+  looks: looks.map((e) => ({
+    id: e.slug,
+    name: e.data.name,
+    category: e.data.category,
+    code: e.data.code,
+    image: image(e.data.image),
+    pieces: e.data.pieces.map((p) => ({ swatch: image(p.swatch)?.url ?? '', name: p.name, detail: p.detail, moq: p.moq })),
+  })),
+});

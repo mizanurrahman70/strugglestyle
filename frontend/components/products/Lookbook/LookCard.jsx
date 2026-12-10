@@ -7,6 +7,7 @@ export function LookCard({ look, front, cardRef, onSelect }) {
     <div
       className={`look ${'group/look absolute bottom-[9%] left-[var(--cx)] -ml-[100px] w-[200px] origin-[50%_100%] will-change-[transform,opacity] gt-1180:ml-[calc(var(--lw)/-2)] gt-1180:w-[var(--lw)]'}`}
       data-front={front}
+      data-editor-live
       ref={cardRef}
       onClick={onSelect}
     >

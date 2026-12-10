@@ -7,7 +7,7 @@ import { collectionEntries } from '../../../backend/scripts/seed/mappers/collect
 import { homeProps } from '../../../backend/scripts/seed/mappers/home.js';
 import * as r from './resolve.js';
 
-const data = await loadData(['home', 'categories', 'swatches', 'manufacturing', 'certifications', 'brands', 'news']);
+const data = await loadData(['home', 'categories', 'swatches', 'manufacturing', 'certifications', 'brands', 'news', 'lookbook']);
 const entries = collectionEntries(data);
 const props = homeProps(data);
 const urlOf = (m) => (m?.url ? `/${m.url.replace(/^\//, '')}` : null);
@@ -123,4 +123,12 @@ test('a content row is keyed by its section id and an empty anchor becomes none'
 
 test('the call to action takes its hover colour from the page layout settings', () => {
   assert.deepEqual(r.resolvePoCta({ title: 'T' }, {}, { hover: 'green' }), { title: 'T', hover: 'green' });
+});
+
+test('lookbook: the looks resolve to the ring\'s shape, swatches as URLs', () => {
+  const props = r.resolveLookbook({ heading: 'Lookbook' }, { looks: entries.looks });
+  assert.equal(props.looks.length, data.lookbook.looks.length);
+  assert.equal(props.looks[0].name, 'Silk sleep set');
+  assert.equal(props.looks[0].code, 'SS-L01');
+  assert.equal(props.looks[0].pieces[0].swatch, '/images/swatches/ss-s07-lilac-sm.webp');
 });

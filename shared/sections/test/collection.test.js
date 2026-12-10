@@ -111,7 +111,7 @@ describe('text and lines patterns', () => {
 
 describe('the home collections', () => {
   test('are registered', () => {
-    assert.deepEqual(collections.keys(), ['news', 'categories', 'certifications', 'brands', 'markets', 'fabrics', 'processSteps']);
+    assert.deepEqual(collections.keys(), ['news', 'categories', 'certifications', 'brands', 'markets', 'fabrics', 'processSteps', 'looks']);
   });
 
   test('colours and codes only accept safe values', () => {

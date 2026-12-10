@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { announceSelect, useEditorOpen } from '@/components/editor/sync';
 import { ArrowLeftIcon } from '@/components/ui/icons/ArrowLeftIcon';
 import { ArrowRightIcon } from '@/components/ui/icons/ArrowRightIcon';
 import { InLookPanel } from './InLookPanel';
@@ -10,9 +11,24 @@ import { counterParts } from './utils';
 
 // The 360° stage: the ring of looks (drag, swipe, arrows, click), the outlined category word, the counter
 // and the side panel. Everything that moves lives in useLookRing.
-export function LookRing({ looks }) {
+export function LookRing({ looks, ring, panel }) {
   const count = looks.length;
   const { ringRef, spinRef, itemRefs, front, go, selectLook, ringProps } = useLookRing(count);
+  const root = useRef(null);
+  // Editor only: a look opened in the side panel turns to the middle; the arrows and a click on a side look
+  // open that look in the panel. Nothing listens on the public site.
+  useEditorOpen(root, 'looks', ({ slug }) => {
+    const index = looks.findIndex((l) => l.id === slug);
+    if (index >= 0) selectLook(index);
+  });
+  const step = (direction) => {
+    go(direction);
+    announceSelect(root, 'looks', { slug: looks[(front - direction + count) % count].id });
+  };
+  const pick = (index) => {
+    selectLook(index);
+    announceSelect(root, 'looks', { slug: looks[index].id });
+  };
   const look = looks[front];
   const [word, setWord] = useState(looks[0].category);
   const swapping = word !== look.category;
@@ -26,7 +42,7 @@ export function LookRing({ looks }) {
 
   const [current, total] = counterParts(front, count);
   return (
-    <div className="grid h-[680px] rv grid-cols-[minmax(0,1fr)_clamp(380px,26vw,460px)] border-y border-border bg-[radial-gradient(80%_80%_at_50%_30%,#FFFFFF_0%,#F5F1E9_60%,#EAE3D6_100%)] lt-1180:h-auto lt-1180:grid-cols-1 gt-1180:h-[max(500px,calc(100svh-84px))] gt-1180:max-h-[1100px]">
+    <div ref={root} className="grid h-[680px] rv grid-cols-[minmax(0,1fr)_clamp(380px,26vw,460px)] border-y border-border bg-[radial-gradient(80%_80%_at_50%_30%,#FFFFFF_0%,#F5F1E9_60%,#EAE3D6_100%)] lt-1180:h-auto lt-1180:grid-cols-1 gt-1180:h-[max(500px,calc(100svh-84px))] gt-1180:max-h-[1100px]">
       <div className="relative isolate z-0 overflow-hidden [--cx:50%] lt-1180:h-[540px] gt-1180:[--lw:clamp(140px,calc((100svh-84px)*.27),340px)]">
         <div
           className={`${'pointer-events-none absolute inset-x-0 top-[46%] z-0 [transform:translateY(-50%)] text-center font-head text-[clamp(90px,12vw,190px)] leading-[1] font-black tracking-[-.04em] whitespace-nowrap text-transparent [-webkit-text-stroke:1.5px_rgba(43,36,28,.13)] [transition:opacity_.4s]'} ${swapping ? 'opacity-0' : ''}`}
@@ -61,7 +77,7 @@ export function LookRing({ looks }) {
               cardRef={(el) => {
                 itemRefs.current[index] = el;
               }}
-              onSelect={() => selectLook(index)}
+              onSelect={() => pick(index)}
             />
           ))}
         </div>
@@ -75,7 +91,7 @@ export function LookRing({ looks }) {
                   <path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3M18 3v4h-4M6 21v-4h4" />
                 </svg>
               </i>
-              Drag to rotate
+              {ring.dragHint}
             </span>
             <div className="flex items-center gap-[10px]">
               <span className="mr-[6px] font-head text-[15px] font-semibold text-muted [font-variant-numeric:tabular-nums] [&_b]:text-text">
@@ -84,16 +100,18 @@ export function LookRing({ looks }) {
               <button
                 type="button"
                 className="grid size-[50px] place-items-center rounded-full border-0 bg-green-100 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white [&_svg]:size-[18px]"
-                aria-label="Previous look"
-                onClick={() => go(1)}
+                aria-label={ring.prev}
+                data-editor-live
+                onClick={() => step(1)}
               >
                 <ArrowLeftIcon strokeWidth="2" />
               </button>
               <button
                 type="button"
                 className="grid size-[50px] place-items-center rounded-full border-0 bg-green-100 [transition:background_.25s,color_.25s,border-color_.25s] hover:bg-green-700 hover:text-white [&_svg]:size-[18px]"
-                aria-label="Next look"
-                onClick={() => go(-1)}
+                aria-label={ring.next}
+                data-editor-live
+                onClick={() => step(-1)}
               >
                 <ArrowRightIcon />
               </button>
@@ -101,7 +119,7 @@ export function LookRing({ looks }) {
           </div>
         </div>
       </div>
-      <InLookPanel look={look} index={front} count={count} />
+      <InLookPanel look={look} index={front} count={count} panel={panel} />
     </div>
   );
 }

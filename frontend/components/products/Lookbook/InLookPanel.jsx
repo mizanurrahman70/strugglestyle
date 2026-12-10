@@ -5,12 +5,11 @@ import { lookLabel, lowestMoq, pieceMoq, quoteQuery } from './utils';
 
 // The side panel for the front look: number, pieces, MOQ, style code and the quote link.
 // Keyed on the look so the title and the piece rows replay their entrance, like the legacy re-render.
-export function InLookPanel({ look, index, count }) {
+export function InLookPanel({ look, index, count, panel }) {
   const facts = [
-    ['Lowest MOQ', lowestMoq(look.pieces)],
-    ['Style code', look.code],
-    ['Quote reply', 'Within 1 business day'],
-    ['Shipping', 'FOB Chattogram or to your port'],
+    [panel.lowestMoqLabel, lowestMoq(look.pieces)],
+    [panel.styleCodeLabel, look.code],
+    ...panel.facts.map((fact) => [fact.label, fact.value]),
   ];
   return (
     <aside
@@ -22,7 +21,7 @@ export function InLookPanel({ look, index, count }) {
           {lookLabel(index, count)}
         </span>
         <span className="rounded-[999px] bg-green-100 px-[11px] py-[5px] text-[12px] font-semibold text-green-700">
-          {look.pieces.length} pieces
+          {look.pieces.length} {panel.piecesUnit}
         </span>
       </div>
       <h3
@@ -32,13 +31,13 @@ export function InLookPanel({ look, index, count }) {
         {look.name}
       </h3>
       <p className="mt-[6px] mb-[18px] text-[14px] text-muted wide-short-700:mt-[2px] wide-short-700:mb-[6px] [&_b]:text-text">
-        Category · <b>{look.category}</b>
+        {panel.categoryLabel} · <b>{look.category}</b>
       </p>
-      <h4 className="mb-[6px] font-body text-[12.5px] font-semibold text-muted">Pieces in this look</h4>
+      <h4 className="mb-[6px] font-body text-[12.5px] font-semibold text-muted">{panel.piecesTitle}</h4>
       <ul key={`pieces-${look.id}`} className="mb-[18px] list-none border-t border-border wide-short-700:mb-2">
         {look.pieces.map((piece, k) => (
           <li
-            key={piece.name}
+            key={`${k}-${piece.name}`}
             className="grid [animation:pieceIn_.45s_var(--ease)_both] grid-cols-[44px_1fr_auto] items-center gap-3 border-b border-border py-[10px] [animation-delay:calc(var(--k)*.06s)] wide-short-700:gap-[10px] wide-short-700:py-1"
             style={{ '--k': k }}
           >
@@ -52,7 +51,7 @@ export function InLookPanel({ look, index, count }) {
               <span className="mt-[2px] block text-[12.5px] text-muted">{piece.detail}</span>
             </div>
             <em className="text-right text-[11.5px] leading-[1.3] font-semibold whitespace-nowrap text-muted not-italic">
-              MOQ<strong className="block text-[13.5px] text-text">{pieceMoq(piece.moq)}</strong>
+              {panel.moqLabel}<strong className="block text-[13.5px] text-text">{pieceMoq(piece.moq)}</strong>
             </em>
           </li>
         ))}
@@ -61,7 +60,7 @@ export function InLookPanel({ look, index, count }) {
         href={withQuery('/quote', quoteQuery(look))}
         className="w-full wide-short-700:py-[10px] wide-mid-820:py-3"
       >
-        Request a quote for this look
+        {panel.quoteButton}
       </Button>
       <dl className="mt-[18px] border-t border-border wide-short-700:mt-[6px]">
         {facts.map(([label, value]) => (

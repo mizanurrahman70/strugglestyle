@@ -150,35 +150,8 @@ function Collection({ name, click, openSlug }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new edit should restart the timer
   }, [edits]);
 
-  return (
-    <section data-items className="mt-6 border-t border-[#d8d2c4] pt-4">
-      <h3 className="m-0 mb-2 text-[14px] font-semibold">{def.label}</h3>
-      {!list ? <p className="text-[13px] text-muted">{state.message ?? 'Loading…'}</p> : (
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          {list.map((item) => (
-            <li key={item.slug}>
-              <button
-                type="button"
-                onClick={() => open(item.slug)}
-                className={`w-full rounded-md border px-3 py-2 text-left text-[13px] ${item.slug === slug ? 'border-green-700 bg-white' : 'border-[#d8d2c4] hover:bg-white'}`}
-              >
-                {item.title}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {list && (def.canCreate || def.canDelete) && (
-        <div className="mt-2 flex gap-2">
-          {def.canCreate && <button type="button" className={BTN} disabled={state.busy} onClick={add}>+ Add</button>}
-          {def.canDelete && slug && (
-            <button type="button" className={BTN} disabled={state.busy || list.length <= def.min} onClick={remove}>Remove selected</button>
-          )}
-        </div>
-      )}
-      {!entry && state.message && list && <p className="mt-2 text-[13px] text-red-600" role="alert">{state.message}</p>}
-      {slug && (
-        <div className="mt-4">
+  const form = (
+      <div className="mt-2 mb-1 rounded-md border border-[#d8d2c4] bg-white/60 p-3">
           {!entry ? <p className="text-[13px] text-muted">{state.message ?? 'Loading…'}</p> : (
             <>
               <FieldList fields={def.fields} value={entry.data} onChange={(data) => { setEntry({ ...entry, data }); setEdits((n) => n + 1); }} path={[]} errors={errors} />
@@ -194,7 +167,37 @@ function Collection({ name, click, openSlug }) {
             </>
           )}
         </div>
+  );
+
+  return (
+    <section data-items className="mt-6 border-t border-[#d8d2c4] pt-4">
+      <h3 className="m-0 mb-2 text-[14px] font-semibold">{def.label}</h3>
+      {!list ? <p className="text-[13px] text-muted">{state.message ?? 'Loading…'}</p> : (
+        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          {list.map((item) => (
+            <li key={item.slug}>
+              <button
+                type="button"
+                aria-expanded={item.slug === slug}
+                onClick={() => (item.slug === slug ? setSlug(null) : open(item.slug))}
+                className={`w-full rounded-md border px-3 py-2 text-left text-[13px] ${item.slug === slug ? 'border-green-700 bg-white' : 'border-[#d8d2c4] hover:bg-white'}`}
+              >
+                {item.title}
+              </button>
+              {item.slug === slug && form}
+            </li>
+          ))}
+        </ul>
       )}
+      {list && (def.canCreate || def.canDelete) && (
+        <div className="mt-2 flex gap-2">
+          {def.canCreate && <button type="button" className={BTN} disabled={state.busy} onClick={add}>+ Add</button>}
+          {def.canDelete && slug && (
+            <button type="button" className={BTN} disabled={state.busy || list.length <= def.min} onClick={remove}>Remove selected</button>
+          )}
+        </div>
+      )}
+      {!entry && state.message && list && <p className="mt-2 text-[13px] text-red-600" role="alert">{state.message}</p>}
     </section>
   );
 }

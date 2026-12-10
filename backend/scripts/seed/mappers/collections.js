@@ -4,7 +4,7 @@ import { slugify } from '@strugglestyle/sections';
 import { blocksToHtml } from '../lib/html.js';
 import { image } from '../lib/images.js';
 
-export const COLLECTION_DATA_FILES = ['news', 'categories', 'certifications', 'brands', 'swatches', 'manufacturing'];
+export const COLLECTION_DATA_FILES = ['news', 'categories', 'certifications', 'brands', 'swatches', 'manufacturing', 'lookbook'];
 
 const PHASES = { 1: 'preProduction', 2: 'production', 3: 'delivery' };
 
@@ -25,7 +25,7 @@ function uniqueSlugs(collection, entries) {
 const omitNull = (object) => Object.fromEntries(Object.entries(object).filter(([, value]) => value != null));
 
 /** @param {Record<string, object>} data Result of loadData(COLLECTION_DATA_FILES + 'brands' markets). */
-export function collectionEntries({ news, categories, certifications, brands, swatches, manufacturing }) {
+export function collectionEntries({ news, categories, certifications, brands, swatches, manufacturing, lookbook }) {
   const manufacturingImages = manufacturing.manufacturingProcessImages ?? {};
   return {
     news: uniqueSlugs(
@@ -110,6 +110,20 @@ export function collectionEntries({ news, categories, certifications, brands, sw
           hand: f.hand,
           uses: [...f.uses],
           colours: f.colors.map(([name, colour, backing]) => ({ name, colour, backing: backing ?? '' })),
+        },
+      })),
+    ),
+
+    looks: uniqueSlugs(
+      'looks',
+      numbered(lookbook.looks, (l) => ({
+        slug: slugify(l.name),
+        data: {
+          name: l.name,
+          category: l.category,
+          code: l.code,
+          image: image(l.image),
+          pieces: l.pieces.map((p) => ({ swatch: image({ url: p.swatch, alt: '' }), name: p.name, detail: p.detail, moq: p.moq })),
         },
       })),
     ),

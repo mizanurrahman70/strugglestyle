@@ -124,6 +124,6 @@ export const SECTION_VIEWS = {
     extra: async () => ({ settings: await getSiteSettings() }),
     render: (props, { settings }) => <SiteFooter variant="base" settings={withFooter(settings, props)} />,
   },
-  // Products: the looks are product data kept in the site; the 360° ring streams in behind its own skeleton.
-  lookbook: { needs: [], resolve: r.resolveLookbook, defer: 'Loading lookbook', fallback: <LookbookSkeleton />, render: (p) => <Lookbook heading={p.heading} /> },
+  // Products: the looks come from the `looks` collection; the 360° ring streams in behind its own skeleton.
+  lookbook: { needs: ['looks'], resolve: r.resolveLookbook, defer: 'Loading lookbook', fallback: <LookbookSkeleton />, render: (p) => <Lookbook {...p} /> },
 };
