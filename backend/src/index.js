@@ -4,7 +4,7 @@ import { createApp } from './app.js';
 import { ConfigError, loadConfig } from '#config/env.js';
 import './models/index.js';
 import { createAuthService } from './services/auth/index.js';
-import { createContentService } from './services/content/index.js';
+import { createContentService } from '#modules/content/content.service.js';
 import { createRevalidator } from '#integrations/revalidate.js';
 import { createStorage } from '#integrations/storage/index.js';
 import { connectDatabase, DatabaseError, disconnectDatabase, isDatabaseReady } from '#database/connect.js';

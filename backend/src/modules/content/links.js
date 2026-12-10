@@ -2,7 +2,7 @@
 // is edited in one place. "Which pages link to this page?" is an indexed lookup over the sections themselves.
 import { isPageKey, pageOf } from '@strugglestyle/sections';
 import { HttpError } from '#common/errors/http-error.js';
-import { Page } from '../../models/page.js';
+import { Page } from '#modules/pages/page.model.js';
 import { isLinked, migrateSections } from './sections.js';
 
 const keyOf = (page, sectionId) => `${page}#${sectionId}`;

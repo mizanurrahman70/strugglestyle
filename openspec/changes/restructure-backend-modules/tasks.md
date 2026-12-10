@@ -16,13 +16,13 @@
 
 ## 3. Content module
 
-- [ ] 3.1 Create `modules/content/`: move `services/content/*` (with `index.js` → `content.service.js`, `core.js` → `content.core.js`, `adapters.js` → `content.adapters.js`), `services/public-content.js` → `public-content.service.js` and `models/version.js` → `version.model.js`, and add `index.js` with the module's public API (design D1, D5); verify `npm test` is green
-- [ ] 3.2 Move `models/page.js` → `modules/pages/page.model.js` and `models/entry.js` → `modules/collections/entry.model.js`, and point the content engine at them through those modules' model files; verify no file imports another module's internals except through `index.js` or `*.model.js` (`grep -rn "modules/[a-z]*/" src` shows only those) and `npm test` is green
+- [x] 3.1 Create `modules/content/`: move `services/content/*` (with `index.js` → `content.service.js`, `core.js` → `content.core.js`, `adapters.js` → `content.adapters.js`), `services/public-content.js` → `public-content.service.js` and `models/version.js` → `version.model.js`, and add `index.js` with the module's public API (design D1, D5); verify `npm test` is green
+- [x] 3.2 Move `models/page.js` → `modules/pages/page.model.js` and `models/entry.js` → `modules/collections/entry.model.js`, and point the content engine at them through those modules' model files; verify no file imports another module's internals except through `index.js` or `*.model.js` (`grep -rn "modules/[a-z]*/" src` shows only those) and `npm test` is green
 
 ## 4. Pages and collections modules
 
-- [ ] 4.1 Build `modules/pages/` with `pages.schemas.js`, `pages.controller.js`, `pages.routes.js` (admin routes before the public `GET /:key`, guards on each route) and `index.js`, replacing `routes/pages.js` and `routes/admin-pages.js`; verify the 1.2 contract tests, `admin-pages.test.js` and `public-api.test.js` pass unchanged
-- [ ] 4.2 Build `modules/collections/` the same way, replacing `routes/collections.js` and `routes/admin-collections.js`; verify the 1.2 contract tests and the collection cases in `public-api.test.js` pass unchanged
+- [x] 4.1 Build `modules/pages/` with `pages.schemas.js`, `pages.controller.js`, `pages.routes.js` (admin routes before the public `GET /:key`, guards on each route) and `index.js`, replacing `routes/pages.js` and `routes/admin-pages.js`; verify the 1.2 contract tests, `admin-pages.test.js` and `public-api.test.js` pass unchanged
+- [x] 4.2 Build `modules/collections/` the same way, replacing `routes/collections.js` and `routes/admin-collections.js`; verify the 1.2 contract tests and the collection cases in `public-api.test.js` pass unchanged
 
 ## 5. Auth, media and health modules
 

@@ -7,10 +7,8 @@ import { requireAdmin, requireCsrf } from './middleware/auth.js';
 import { rejectUnsafeKeys } from '#common/middleware/reject-unsafe-keys.js';
 import { errorHandler, notFound } from '#common/middleware/error-handler.js';
 import { authRouter } from './routes/auth.js';
-import { collectionsRouter } from './routes/collections.js';
-import { adminCollectionsRouter } from './routes/admin-collections.js';
-import { adminPagesRouter } from './routes/admin-pages.js';
-import { pagesRouter } from './routes/pages.js';
+import { createCollectionsRouter } from '#modules/collections/index.js';
+import { createPagesRouter } from '#modules/pages/index.js';
 import { healthRouter } from './routes/health.js';
 
 export const JSON_LIMIT = '1mb';
@@ -20,7 +18,7 @@ export const JSON_LIMIT = '1mb';
  * @param {ReturnType<import('#config/env.js').loadConfig>} options.config
  * @param {{ handler?: import('express').RequestHandler }} [options.storage] Storage driver; its files are served at /uploads.
  * @param {() => boolean} [options.dbReady] Reports whether MongoDB is connected, for /health.
- * @param {ReturnType<import('./services/content/index.js').createContentService>} [options.content] The content service the admin routes use (they are mounted when `auth` is also given).
+ * @param {ReturnType<import('#modules/content/content.service.js').createContentService>} [options.content] The content service the admin routes use (they are mounted when `auth` is also given).
  * @param {ReturnType<import('./services/auth/index.js').createAuthService>} [options.auth] Mounts /auth when given.
  * @param {{ limit?: number, windowMs?: number }} [options.rateLimit] Login rate limit (tests shorten it).
  * @param {Pick<Console, 'error'>} [options.log]
@@ -52,14 +50,10 @@ export function createApp({ config, dbReady, storage, content, auth, rateLimit, 
 
   app.use(healthRouter({ dbReady }));
   if (auth) app.use('/auth', authRouter({ auth, config, rateLimit }));
-  // Admin routes come first so `/pages/:key/draft` is not taken by the public `/pages/:key`.
-  if (auth && content) {
-    const guard = [requireAdmin(auth), requireCsrf(config)];
-    app.use('/pages', adminPagesRouter(content, guard));
-    app.use('/collections', adminCollectionsRouter(content, guard));
-  }
-  app.use('/pages', pagesRouter());
-  app.use('/collections', collectionsRouter());
+  // Admin routes are part of /pages and /collections, and are added only when there is an admin to guard them.
+  const admin = auth && content ? { content, guard: [requireAdmin(auth), requireCsrf(config)] } : undefined;
+  app.use('/pages', createPagesRouter({ admin }));
+  app.use('/collections', createCollectionsRouter({ admin }));
   mount?.(app);
 
   app.use(notFound);

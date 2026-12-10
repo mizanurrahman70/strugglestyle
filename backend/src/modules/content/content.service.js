@@ -8,11 +8,11 @@ import {
   registry as defaultRegistry,
 } from '@strugglestyle/sections';
 import { HttpError } from '#common/errors/http-error.js';
-import { Entry } from '../../models/entry.js';
-import { Page } from '../../models/page.js';
-import { Version } from '../../models/version.js';
-import { entryAdapter, pageAdapter } from './adapters.js';
-import { createCore, validationFailed } from './core.js';
+import { Entry } from '#modules/collections/entry.model.js';
+import { Page } from '#modules/pages/page.model.js';
+import { Version } from './version.model.js';
+import { entryAdapter, pageAdapter } from './content.adapters.js';
+import { createCore, validationFailed } from './content.core.js';
 
 /**
  * @param {object} [options]

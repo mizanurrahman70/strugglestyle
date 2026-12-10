@@ -3,9 +3,9 @@
 // unless `reset` is set, which writes the seed content over them. Everything goes through the content service,
 // so what is stored has passed registry validation and has a version record.
 import { collections, registry, validateProps } from '@strugglestyle/sections';
-import { Entry } from '../../src/models/entry.js';
-import { Page } from '../../src/models/page.js';
-import { createContentService } from '../../src/services/content/index.js';
+import { Entry } from '#modules/collections/entry.model.js';
+import { Page } from '#modules/pages/page.model.js';
+import { createContentService } from '#modules/content/content.service.js';
 import { createMediaStore } from '../../src/services/media/store.js';
 import { createMediaLinker } from './lib/link-media.js';
 import { collectionEntries, COLLECTION_DATA_FILES } from './mappers/collections.js';

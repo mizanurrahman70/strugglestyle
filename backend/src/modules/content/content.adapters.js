@@ -10,8 +10,8 @@ import {
   validateProps,
 } from '@strugglestyle/sections';
 import { HttpError } from '#common/errors/http-error.js';
-import { Entry } from '../../models/entry.js';
-import { Page } from '../../models/page.js';
+import { Entry } from '#modules/collections/entry.model.js';
+import { Page } from '#modules/pages/page.model.js';
 import { assertLinkedSectionsKept, loadLinkSources, pagesShowing, resolveLinks } from './links.js';
 import { migrateSections, validateSections } from './sections.js';
 

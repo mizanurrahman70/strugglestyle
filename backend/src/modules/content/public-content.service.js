@@ -3,10 +3,10 @@
 // 404 whether a page does not exist or has never been published, so a visitor cannot tell the two apart.
 import { collections, isPageKey, isValidSlug, registry } from '@strugglestyle/sections';
 import { HttpError } from '#common/errors/http-error.js';
-import { Entry } from '../models/entry.js';
-import { Page } from '../models/page.js';
-import { resolveLinks } from './content/links.js';
-import { migrateSections } from './content/sections.js';
+import { Entry } from '#modules/collections/entry.model.js';
+import { Page } from '#modules/pages/page.model.js';
+import { resolveLinks } from './links.js';
+import { migrateSections } from './sections.js';
 
 const notFound = (what) => new HttpError(404, 'not_found', `${what} not found`);
 

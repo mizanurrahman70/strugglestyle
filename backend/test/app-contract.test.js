@@ -6,7 +6,7 @@ import { createApp } from '../src/app.js';
 import { loadConfig } from '#config/env.js';
 import { isDatabaseReady } from '#database/connect.js';
 import { createAuthService } from '../src/services/auth/index.js';
-import { createContentService } from '../src/services/content/index.js';
+import { createContentService } from '#modules/content/content.service.js';
 import { startTestDatabase } from './helpers/db.js';
 import { testEnv } from './helpers/env.js';
 import { serve } from './helpers/http.js';

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { createRegistry, defineSection, f } from '@strugglestyle/sections';
-import { migrateSections, validateSections } from '../src/services/content/sections.js';
-import { collectMediaRefs } from '../src/services/content/media-refs.js';
+import { migrateSections, validateSections } from '#modules/content/sections.js';
+import { collectMediaRefs } from '#modules/content/media-refs.js';
 
 const note = defineSection({
   type: 'note',

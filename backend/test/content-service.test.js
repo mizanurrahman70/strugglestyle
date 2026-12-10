@@ -3,8 +3,8 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { createRegistry, defineSection, exampleTabs, f, registry } from '@strugglestyle/sections';
 import mongoose from 'mongoose';
 import { Entry, Page, Version } from '../src/models/index.js';
-import { createContentService } from '../src/services/content/index.js';
-import { getPublishedEntry, getPublishedPage } from '../src/services/public-content.js';
+import { createContentService } from '#modules/content/content.service.js';
+import { getPublishedEntry, getPublishedPage } from '#modules/content/public-content.service.js';
 import { startTestDatabase, steppingClock } from './helpers/db.js';
 
 const slide = (title, extra = {}) => ({

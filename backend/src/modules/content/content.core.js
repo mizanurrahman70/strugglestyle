@@ -8,7 +8,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import mongoose from 'mongoose';
 import { HttpError } from '#common/errors/http-error.js';
-import { Version } from '../../models/version.js';
+import { Version } from './version.model.js';
 import { collectMediaRefs } from './media-refs.js';
 
 export const MAX_VERSIONS = 20;
