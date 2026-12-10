@@ -4,7 +4,7 @@ import { EditPill } from './EditPill';
 
 // Wraps one section on the canvas: an outline on hover, a label, selection on click. Links and buttons inside do
 // not navigate while editing (the click is caught before they see it), except the controls marked data-editor-live.
-export function EditableSection({ id, label, badge, selected, hidden, preview, onSelect, children }) {
+export function EditableSection({ id, label, badge, pillClass, selected, hidden, preview, onSelect, children }) {
   if (preview) return <div data-section-id={id} className={hidden ? 'hidden' : ''}>{children}</div>;
   return (
     <div
@@ -34,7 +34,7 @@ export function EditableSection({ id, label, badge, selected, hidden, preview, o
         {badge && <em className="ml-2 not-italic opacity-80">{badge}</em>}
         {hidden && <em className="ml-2 not-italic opacity-80">Hidden</em>}
       </span>
-      {!selected && <EditPill label={label} />}
+      {!selected && <EditPill label={label} className={pillClass} />}
       {children}
     </div>
   );

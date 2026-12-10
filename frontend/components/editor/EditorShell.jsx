@@ -7,6 +7,7 @@ import { clickedText, focusField } from './focusField';
 import { discardDraft, publishPage } from './api';
 import { EditableSection } from './EditableSection';
 import { EditPill } from './EditPill';
+import { FooterPanel } from './FooterPanel';
 import { SidePanel } from './SidePanel';
 import { Toolbar } from './Toolbar';
 import { useAutosave } from './useAutosave';
@@ -34,6 +35,8 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
   const sections = history.value;
   const [selectedId, setSelectedId] = useState(initialSelectedId);
   const [preview, setPreview] = useState(false);
+  const [footerOpen, setFooterOpen] = useState(false); // the site footer's panel (its content is the settings page's)
+  const [footerEdited, setFooterEdited] = useState(false);
   const [click, setClick] = useState({ text: '', n: 0 }); // the text last clicked on the canvas
   // A notice (Publishing…, Published) belongs to the content it was shown for: the next edit clears it.
   const [noticeFor, setNoticeFor] = useState({ text: null, sections: null });
@@ -75,6 +78,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
       router.push(`${editPathFor('news')}?type=newsGrid${story ? `&story=${encodeURIComponent(story)}` : ''}&from=${encodeURIComponent(from)}`);
       return;
     }
+    setFooterOpen(false);
     setSelectedId(id);
     const text = clickedText(clicked);
     setClick((c) => ({ text, n: c.n + 1 }));
@@ -106,11 +110,11 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
     return () => document.removeEventListener('click', onClick, true);
   }, [editable, router]);
 
-  // The header and footer wording is edited on the settings page: save here first, then go there (like a linked section).
-  const editSiteSection = async (id) => {
-    if (!(await autosave.flush())) return;
-    const from = pageKey === 'home' ? '/' : PAGES[pageKey].path;
-    router.push(`/edit/settings?section=${id}&from=${encodeURIComponent(from)}`);
+  // The site footer is edited in place, in its own panel (its content belongs to the settings page).
+  const openFooter = (clicked) => {
+    setSelectedId(null);
+    setClick((c) => ({ text: clickedText(clicked), n: c.n + 1 }));
+    setFooterOpen(true);
   };
 
   const publish = async () => {
@@ -118,6 +122,10 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
     try {
       if (!(await autosave.flush())) return setNotice(null);
       await publishPage(pageKey);
+      if (footerEdited) {
+        await publishPage('settings');
+        setFooterEdited(false);
+      }
       setPublishedSections(sections);
       setNotice('published');
     } catch (error) {
@@ -139,10 +147,10 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
   return (
     <>
       {/* The site header is fixed to the viewport: move it below the toolbar and stop it at the side panel. */}
-      <style>{`${preview ? '' : '[data-selected] [class*="animation:mq_"]{animation:none!important;transform:none!important}'}${isSettings ? '#hdr{display:none!important}' : ''}#hdr{top:56px!important;right:${selected && !preview ? 380 : 0}px!important;left:0!important}`}</style>
+      <style>{`${preview ? '' : '[data-selected] [class*="animation:mq_"]{animation:none!important;transform:none!important}'}${isSettings ? '#hdr{display:none!important}' : ''}#hdr{top:56px!important;right:${(selected || footerOpen) && !preview ? 380 : 0}px!important;left:0!important}`}</style>
       <Toolbar
         status={notice ?? autosave.status}
-        hasChanges={sections !== publishedSections}
+        hasChanges={sections !== publishedSections || footerEdited}
         canUndo={history.canUndo}
         canRedo={history.canRedo}
         onUndo={history.undo}
@@ -154,7 +162,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
         preview={preview}
         onTogglePreview={() => setPreview((p) => !p)}
       />
-      <div className={`${isSettings ? 'pt-14' : 'pt-[calc(56px+var(--hdr,85px))]'} ${selected && !preview ? 'mr-[380px]' : ''}`}>
+      <div className={`${isSettings ? 'pt-14' : 'pt-[calc(56px+var(--hdr,85px))]'} ${(selected || footerOpen) && !preview ? 'mr-[380px]' : ''}`}>
         <main data-headings="500">
           {sections.map((section) => (
             <EditableSection
@@ -165,6 +173,7 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
               hidden={section.hidden}
               selected={!preview && section.id === selectedId}
               preview={preview}
+              pillClass={isSettings ? 'absolute bottom-0 left-1/2 z-[70] -translate-x-1/2 translate-y-1/2' : undefined}
               onSelect={select}
             >
               {nodeById[section.id]}
@@ -172,13 +181,22 @@ export function EditorShell({ pageKey, initialSections, rev, canvas, hasUnpublis
           ))}
         </main>
         {children && (
-          <div className="relative">
-            {!preview && !isSettings && <EditPill label="Edit footer" className="absolute top-4 left-1/2 z-[70] -translate-x-1/2" onClick={() => editSiteSection('footer')} />}
+          <div
+            className="relative"
+            onClickCapture={(e) => {
+              if (preview || isSettings) return;
+              e.preventDefault();
+              e.stopPropagation();
+              openFooter(e.target.closest?.('[data-editor-edit]') ? null : e.target);
+            }}
+          >
+            {!preview && !isSettings && <EditPill label="Edit footer" className="absolute bottom-3 left-1/2 z-[70] -translate-x-1/2" />}
             {children}
           </div>
         )}
       </div>
-      {!preview && <SidePanel
+      {!preview && footerOpen && !isSettings && <FooterPanel click={click} onClose={() => setFooterOpen(false)} onEdited={() => setFooterEdited(true)} />}
+      {!preview && !footerOpen && <SidePanel
         section={selected}
         errors={errors}
         click={click}

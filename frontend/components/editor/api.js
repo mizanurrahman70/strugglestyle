@@ -16,6 +16,7 @@ async function call(path, options) {
   return body;
 }
 
+export const getDraft = (key) => call(`/pages/${key}/draft`);
 export const saveDraft = (key, sections, baseRev) => call(`/pages/${key}/draft`, { method: 'PATCH', body: JSON.stringify({ sections, baseRev }) });
 export const publishPage = (key) => call(`/pages/${key}/publish`, { method: 'POST' });
 export const discardDraft = (key) => call(`/pages/${key}/discard`, { method: 'POST' });

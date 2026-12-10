@@ -5,6 +5,8 @@ import { SiteFooter } from '@/components/layout/Footer/SiteFooter';
 import { Resolved } from '@/components/sections/Resolved';
 import { SECTION_VIEWS } from '@/components/sections/registry';
 import { cmsUrl } from '@/services/cms/api';
+import { getSiteSettings } from '@/services/settings';
+import { applySiteContent } from '@/services/settings/siteContent';
 
 // The inline editor (spec: inline-page-editor). Always drawn fresh from the draft, never cached, never indexed.
 export const dynamic = 'force-dynamic';
@@ -42,12 +44,18 @@ async function ensureSettingsDraft(draft) {
   return loadDraft('settings');
 }
 
+// Sections saved before a field existed get its default, so the form shows what the site shows.
+const withNewFields = (draft) => ({
+  ...draft,
+  sections: draft.sections.map((s) => (registry.get(s.type) ? { ...s, props: { ...defaultProps(registry.get(s.type)), ...s.props } } : s)),
+});
+
 export default async function EditPage({ params, searchParams }) {
   const { path } = await params;
   const { section, from, story, type } = await searchParams;
   const key = keyFor(path);
   if (!key || !(ENABLED.includes(key) || key === 'settings') || !cmsUrl()) notFound();
-  const draft = key === 'settings' ? await ensureSettingsDraft(await loadDraft(key)) : await loadDraft(key);
+  const draft = key === 'settings' ? withNewFields(await ensureSettingsDraft(await loadDraft(key))) : await loadDraft(key);
   // Linked sections are drawn from their source's draft content (resolvedSections); the editor edits the stored sections.
   const canvas = draft.resolvedSections.map((section) => {
     const view = SECTION_VIEWS[section.type];
@@ -62,6 +70,8 @@ export default async function EditPage({ params, searchParams }) {
   const back = backKey ? { label: PAGES[backKey].label, href: editPathFor(backKey) } : null;
   // The collections each section type shows, for its "Manage items" lists.
   const manages = Object.fromEntries(Object.entries(SECTION_VIEWS).map(([type, v]) => [type, (v.needs ?? []).filter((n) => collections.get(n))]));
+  // The footer on every page shows the settings page's draft, so edits made in the footer panel appear straight away.
+  const footerSettings = key === 'settings' ? undefined : applySiteContent(await getSiteSettings(), (await loadDraft('settings').catch(() => ({ sections: [] }))).sections);
   return (
     <EditorShell
       key={`${key}:${selectId}:${storySlug}`}
@@ -78,7 +88,7 @@ export default async function EditPage({ params, searchParams }) {
       exitHref={PAGES[key].path ?? (typeof from === 'string' && from.startsWith('/') ? from : '/')}
       isSettings={key === 'settings'}
     >
-      {key !== 'settings' && <SiteFooter variant={FOOTERS[key] ?? 'base'} />}
+      {key !== 'settings' && <SiteFooter variant={FOOTERS[key] ?? 'base'} settings={footerSettings} />}
     </EditorShell>
   );
 }

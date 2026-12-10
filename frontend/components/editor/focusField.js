@@ -66,7 +66,7 @@ function place() {
 /** Outlines whatever on the page shows `field`'s value (cleared with `unhighlight`). */
 export function highlight(field) {
   clearBoxes();
-  const root = document.querySelector('[data-selected]');
+  const root = document.querySelector('[data-selected]') ?? document.querySelector('footer');
   const els = findOnPage(field.value, root);
   if (!els.length) return;
   boxes = els.map((el) => {
