@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { collections, defaultEntry, productPageKey, validateProps } from '@strugglestyle/sections';
+import { collections, defaultEntry, productPageKey, slugify, validateProps } from '@strugglestyle/sections';
+import { Dialog } from './Dialog';
 import { FieldList } from './fields/FieldList';
 import { entryMatch, findField, focusField } from './focusField';
 import { announceOpen, useEditorSelect } from './sync';
@@ -21,6 +22,7 @@ function Collection({ name, click, openSlug }) {
   const [entry, setEntry] = useState(null); // { data, rev }
   const [state, setState] = useState({ busy: false, message: null });
   const [serverErrors, setServerErrors] = useState({});
+  const [ask, setAsk] = useState(null); // 'add' | 'remove': the dialog that is open
 
   useEffect(() => {
     let live = true;
@@ -53,14 +55,12 @@ function Collection({ name, click, openSlug }) {
   }, [click.n, list]);
 
   const BTN = 'rounded-md border border-[#d8d2c4] px-3 py-1.5 text-[13px] hover:bg-white disabled:opacity-40';
-  const add = async () => {
-    // A locked slug is made from the name once and never changes (a category's is its page address), so ask first.
-    let body = {};
-    if (def.slug.locked) {
-      const title = window.prompt(`Name of the new item in ${def.label}:`, '')?.trim();
-      if (!title) return;
-      body = { data: { ...defaultEntry(def), [def.itemLabel]: title.slice(0, def.fields[def.itemLabel].max ?? 300) } };
-    }
+  // Adding to a collection with a locked slug (the categories) asks for a name first: the slug, which is the
+  // product page's address, is made from it once and never changes.
+  const add = async (title) => {
+    const itemField = def.fields[def.itemLabel];
+    const body = def.slug.locked ? { data: { ...defaultEntry(def), [def.itemLabel]: title.slice(0, itemField.max ?? 300) } } : {};
+    setAsk(null);
     setState({ busy: true, message: null });
     try {
       const made = await createEntry(name, body);
@@ -75,8 +75,7 @@ function Collection({ name, click, openSlug }) {
     }
   };
   const remove = async () => {
-    const title = list.find((i) => i.slug === slug)?.title ?? slug;
-    if (!window.confirm(`Remove "${title}"?`)) return;
+    setAsk(null);
     setState({ busy: true, message: null });
     try {
       await deleteEntry(name, slug);
@@ -207,11 +206,37 @@ function Collection({ name, click, openSlug }) {
       )}
       {list && (def.canCreate || def.canDelete) && (
         <div className="mt-2 flex gap-2">
-          {def.canCreate && <button type="button" className={BTN} disabled={state.busy} onClick={add}>+ Add</button>}
+          {def.canCreate && <button type="button" className={BTN} disabled={state.busy} onClick={() => (def.slug.locked ? setAsk('add') : add(''))}>+ Add</button>}
           {def.canDelete && slug && (
-            <button type="button" className={BTN} disabled={state.busy || list.length <= def.min} onClick={remove}>Remove selected</button>
+            <button type="button" className={BTN} disabled={state.busy || list.length <= def.min} onClick={() => setAsk('remove')}>Remove selected</button>
           )}
         </div>
+      )}
+      {ask === 'add' && (
+        <Dialog
+          title={`Add to ${def.label}`}
+          message="Its card appears in the slider and its product page is created from the example."
+          field={{
+            label: 'Name',
+            placeholder: 'For example Swimwear',
+            max: def.fields[def.itemLabel].max,
+            validate: (v) => (v && !slugify(v) ? 'Use letters or digits' : list?.some((i) => i.slug === slugify(v)) ? 'A product with this name exists' : null),
+            hint: (v) => (v ? `Page address: /products/${slugify(v)} (cannot be changed later)` : ''),
+          }}
+          confirmLabel="Add"
+          onConfirm={add}
+          onCancel={() => setAsk(null)}
+        />
+      )}
+      {ask === 'remove' && (
+        <Dialog
+          title={`Remove "${list.find((i) => i.slug === slug)?.title ?? slug}"?`}
+          message={name === 'categories' ? 'Its card and its product page are removed from the site. This cannot be undone.' : 'It is removed from the site. This cannot be undone.'}
+          confirmLabel="Remove"
+          danger
+          onConfirm={remove}
+          onCancel={() => setAsk(null)}
+        />
       )}
       {!entry && state.message && list && <p className="mt-2 text-[13px] text-red-600" role="alert">{state.message}</p>}
     </section>
