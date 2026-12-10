@@ -23,11 +23,11 @@ Build the content store end to end for the home page first, including the two se
 
 ## 3. Admin authentication (spec: admin-auth)
 
-- [ ] 3.1 Add the `Admin` and `Session` models and a `create-admin` CLI (bcrypt cost 12, password of at least 12 characters, lowercase email); verify a test that creates an admin and rejects duplicates and short passwords
+- [ ] 3.1 Add the `Admin` and `Session` models and a `create-admin` CLI (bcrypt cost 12, password of at least 12 characters, lowercase username) and an env bootstrap that creates the admin named by `adminUser` with `adminPass` on start if missing (exempt from the minimum, never overwrites an existing password, warns in production when short), plus `server/.env.example` with `adminUser=admin` and `adminPass=admin1234`; verify tests that create an admin and reject duplicates and short CLI passwords, and that starting twice with the env admin creates one account that can sign in
 - [ ] 3.2 Implement `POST /auth/login`, which sets the `ss_at` JWT (15 min), the `ss_rt` opaque refresh token (7 d, hashed in the DB), `ss_csrf` and `ss_admin`, with a generic error on failure; verify tests for correct and wrong credentials and that the cookie flags are httpOnly, SameSite=Strict, and Secure in production
 - [ ] 3.3 Implement `POST /auth/refresh` with rotation and reuse detection (revoke the family and bump `tokenVersion`), `POST /auth/logout`, and `GET /auth/me`; verify tests for rotation, a reused token ending all sessions, and logout clearing the cookies
-- [ ] 3.4 Add `requireAdmin` middleware, CSRF double-submit with an Origin check, login rate limiting (5 per 15 min per IP and per email), and NoSQL key sanitising; verify tests for a 401 write without a token, a 403 without the CSRF header, a 429 on the 6th failure, and a 404 for `/auth/register`
-- [ ] 3.5 Document the auth flow and cookie names in `server/README.md`; verify the documented curl login sequence works
+- [ ] 3.4 Add `requireAdmin` middleware, CSRF double-submit with an Origin check, login rate limiting (5 per 15 min per IP and per username), and NoSQL key sanitising; verify tests for a 401 write without a token, a 403 without the CSRF header, a 429 on the 6th failure, and a 404 for `/auth/register`
+- [ ] 3.5 Document the auth flow, cookie names and the `adminUser` and `adminPass` env variables in `server/README.md`; verify the documented curl login sequence works
 - [ ] 3.6 Mount the admin content routes over the services from 2.6 and 2.7, behind `requireAdmin` and CSRF: `GET /pages/:key/draft`, `PATCH /pages/:key/draft` and the entry equivalents, `publish`, `discard`, `versions` and `restore`; verify tests for a 401 draft read without login, a 409 on a stale rev, a 409 when removing a linked source, a 405 on page delete, and a full home draft → publish → public read round trip as a signed-in admin
 
 ## 4. Remaining pages content and seed (spec: section-registry, page-content-store, cms-default-content)
@@ -57,7 +57,7 @@ Build the content store end to end for the home page first, including the two se
 
 ## 7. Login, route guards and noindex (spec: inline-page-editor, admin-auth)
 
-- [ ] 7.1 Add `app/login/page.js` (form, generic error, `next` redirect, robots noindex metadata); verify a Playwright test that logs in and returns to `?next=` and fails with the generic message
+- [ ] 7.1 Add `app/login/page.js` (username and password form, generic error, `next` redirect, robots noindex metadata, signed-in admins redirected to `/edit`) with no login button or link on any public page, header, footer or admin bar; verify a Playwright test that logs in and returns to `?next=`, fails with the generic message, and finds no link to `/login` on public pages
 - [ ] 7.2 Add `proxy.js` with a matcher for `/edit`, `/edit/:path*`, `/admin/:path*` and `/login`, which verifies the JWT with `jose`, tries one refresh, redirects to `/login?next=`, and sets `X-Robots-Tag: noindex, nofollow, noarchive` and `Cache-Control: no-store`; verify a test that curls `/edit` signed out (302 plus the header) and `/login` (the header)
 - [ ] 7.3 Add `app/robots.js` (Disallow `/edit`, `/admin`, `/login`, `/cms/`) and `app/sitemap.js` (public routes only); verify that `/robots.txt` and `/sitemap.xml` contain the expected lines and no edit URLs
 
@@ -86,7 +86,7 @@ Build and verify every task below on the home page (`/edit`) first. The other pa
 
 ## 10. Admin area
 
-- [ ] 10.1 Add `/admin` (noindex): admins list, create and remove (cannot remove yourself), change your own password, media library page, recent publishes; verify Playwright tests for creating a second admin who can then log in
+- [ ] 10.1 Add `/admin` (noindex): admins list, create and remove (cannot remove yourself), change your own password, media library page, recent publishes; verify Playwright tests for creating a second admin by username who can then log in
 
 ## 11. Integration and cut-over
 

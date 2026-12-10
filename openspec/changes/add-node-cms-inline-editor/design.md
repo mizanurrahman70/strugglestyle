@@ -39,7 +39,7 @@ pages       { _id, key: 'home'|'about'|…|'settings', draft: { sections[], rev,
 entries     { _id, collection: 'news'|'certifications'|…, slug, order, draft: {data, rev, …}, published: {data, …}|null }
 versions    { _id, docType: 'page'|'entry', docId, snapshot, publishedAt, publishedBy }   // capped to 20 per doc in publish service
 media       { _id, key, url, mime, size, width, height, alt, uploadedBy, createdAt }
-admins      { _id, email (unique, lowercased), name, passwordHash, role: 'admin', tokenVersion, lastLoginAt }
+admins      { _id, username (unique, lowercased), name, passwordHash, role: 'admin', tokenVersion, lastLoginAt }
 sessions    { _id, adminId, familyId, tokenHash, expiresAt, revokedAt }               // refresh tokens, TTL index
 section     = { id: nanoid, type, v (schema version), hidden: false, props: {...} }
             | { id: nanoid, type, hidden: false, link: { page, sectionId }, display: {...} }   // linked section, see D13
@@ -101,12 +101,15 @@ Reading `cookies()` in the root layout would make every page dynamic for everyon
 - The Edit link maps the current pathname to `/edit` + pathname. Pages that can't be edited (for example `/fx/*`) hide the button.
 
 ### D8. Security
-- Passwords: bcrypt with cost 12. The create-admin CLI requires at least 12 characters.
+- Passwords: bcrypt with cost 12. The create-admin CLI and `/admin` require at least 12 characters.
+- Env admin: `server/.env` holds `adminUser` and `adminPass` (`.env.example` lists `adminUser=admin`, `adminPass=admin1234`; `.env` is git-ignored). On start, a bootstrap step creates that admin if the username is missing, hashing `adminPass` with bcrypt. It never overwrites an existing admin's password and is exempt from the 12-character minimum. In production it logs a warning when `adminPass` is shorter than 12 characters.
+- Login entry: `/login` is reached only by its route. No public page, header, footer or admin bar links to it, and a signed-in admin who opens it goes to `/edit`.
+- Refresh: the 15-minute `ss_at` is renewed from the 7-day rotating `ss_rt` as described above.
 - Access JWT: HS256, `JWT_ACCESS_SECRET` (at least 32 bytes), claims `{ sub, role, tv: tokenVersion, iss, aud }`, 15 minutes, in cookie `ss_at` (`httpOnly; SameSite=Strict; Secure` in production; `Path=/`).
 - Refresh token: an opaque 256-bit random value in cookie `ss_rt` (`Path=/cms/auth`). Only its SHA-256 hash is stored in `sessions`, with a `familyId`. Each refresh rotates it. If an already-revoked token is reused, the whole family is revoked and `tokenVersion` goes up, which also kills any access tokens still in flight.
 - CSRF: double-submit cookie. `ss_csrf` is readable and random, and every non-GET request must send it as `X-CSRF-Token`. The server also checks that `Origin` (or `Referer`) is in `ALLOWED_ORIGINS`.
 - `proxy.js` (Next) verifies the access JWT with `jose` (frontend server env `JWT_ACCESS_SECRET`) for `/edit/:path*` and `/admin/:path*`. If the token is missing or expired it tries one refresh through the API. If that fails it redirects to `/login?next=…`. The real authorisation is always the API's check.
-- Hardening: `helmet`, a 1 MB JSON body limit, `express-rate-limit` on `/auth/login` (5 attempts per 15 minutes, keyed by both IP and email) and a looser limit on writes, rejection of keys that start with `$` or contain `.` (NoSQL injection), Zod `strict()` on every input, and a central error handler with no stack traces in production.
+- Hardening: `helmet`, a 1 MB JSON body limit, `express-rate-limit` on `/auth/login` (5 attempts per 15 minutes, keyed by both IP and username) and a looser limit on writes, rejection of keys that start with `$` or contain `.` (NoSQL injection), Zod `strict()` on every input, and a central error handler with no stack traces in production.
 - `next.config.js` `images.remotePatterns` allows only the media host.
 
 ### D9. Keeping edit routes out of search engines (spec: inline-page-editor)

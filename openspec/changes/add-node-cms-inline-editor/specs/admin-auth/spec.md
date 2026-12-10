@@ -6,22 +6,52 @@ Lets the client's administrators sign in securely to edit the website, and keeps
 
 ## ADDED Requirements
 
-### Requirement: Admin login with email and password
-The system SHALL let an admin sign in with an email and password on `/login`. Passwords SHALL be stored only as salted, slow hashes. A failed login SHALL return the same generic message whether the email or the password was wrong.
+### Requirement: Admin login with username and password
+The system SHALL let an admin sign in with a username and password on `/login`. Passwords SHALL be stored only as salted, slow hashes. A failed login SHALL return the same generic message whether the username or the password was wrong.
 
 #### Scenario: Correct credentials
-- **WHEN** an admin submits a valid email and password
+- **WHEN** an admin submits a valid username and password
 - **THEN** they are signed in and sent to the page they came from, or to the home page
 
 #### Scenario: Wrong credentials
-- **WHEN** someone submits an unknown email or a wrong password
-- **THEN** the response says "Email or password is incorrect" and no session is created
+- **WHEN** someone submits an unknown username or a wrong password
+- **THEN** the response says "Username or password is incorrect" and no session is created
+
+### Requirement: Login page reached by route only
+Visiting `/login` SHALL open the login page. No public page, header, footer or admin bar SHALL show a login button or link. A signed-in admin who visits `/login` SHALL be sent to `/edit`.
+
+#### Scenario: Visitor on a public page
+- **WHEN** a visitor browses any public page
+- **THEN** no login button or link to `/login` is shown
+
+#### Scenario: Typing the route
+- **WHEN** someone opens `/login` directly
+- **THEN** the login page is shown
+
+#### Scenario: Already signed in
+- **WHEN** a signed-in admin opens `/login`
+- **THEN** they are redirected to `/edit`
+
+### Requirement: Admin created from environment variables
+The server SHALL read the username from the env variable `adminUser` and the password from `adminPass`. On start, if no admin with that username exists, the server SHALL create one with a hashed password. It SHALL NOT store or log the plain password, and SHALL NOT change an existing admin's password.
+
+#### Scenario: First start
+- **WHEN** the server starts on an empty database with `adminUser=admin` and `adminPass=admin1234`
+- **THEN** an admin `admin` exists and can sign in with `admin1234`
+
+#### Scenario: Restart
+- **WHEN** the server starts again
+- **THEN** no second admin is created and the existing password is kept
+
+#### Scenario: Default credentials in production
+- **WHEN** the server starts in production with `adminPass` shorter than 12 characters
+- **THEN** it logs a warning that the password must be changed
 
 ### Requirement: No public sign-up
-Admin accounts SHALL be created only by an existing admin or by a server command run by a developer. There SHALL be no public registration endpoint.
+Admin accounts SHALL be created only from the env variables, by an existing admin, or by a server command run by a developer. There SHALL be no public registration endpoint.
 
 #### Scenario: Creating the first admin
-- **WHEN** a developer runs the create-admin command with an email and password on a fresh database
+- **WHEN** a developer runs the create-admin command with a username and password on a fresh database
 - **THEN** that admin can sign in
 
 #### Scenario: Registration attempt
@@ -69,14 +99,14 @@ Every state-changing request authenticated by cookie SHALL also carry a CSRF tok
 - **THEN** the server responds 403 and nothing is published
 
 ### Requirement: Login rate limiting
-The login endpoint SHALL allow at most 5 failed attempts per email and per IP address in 15 minutes, then refuse further attempts until the window passes.
+The login endpoint SHALL allow at most 5 failed attempts per username and per IP address in 15 minutes, then refuse further attempts until the window passes.
 
 #### Scenario: Brute force
-- **WHEN** a sixth wrong password for the same email arrives within 15 minutes
+- **WHEN** a sixth wrong password for the same username arrives within 15 minutes
 - **THEN** the server responds 429 without checking the password
 
 ### Requirement: Session check for the website
-The website SHALL be able to ask whether the current visitor is a signed-in admin, and get back only the admin's id, name and email.
+The website SHALL be able to ask whether the current visitor is a signed-in admin, and get back only the admin's id, name and username.
 
 #### Scenario: Visitor not signed in
 - **WHEN** a visitor without cookies loads any page
