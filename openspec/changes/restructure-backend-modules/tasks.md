@@ -26,8 +26,8 @@
 
 ## 5. Auth, media and health modules
 
-- [ ] 5.1 Build `modules/auth/`: `services/auth/index.js` → `auth.service.js`, auth parts of `middleware/auth.js` → `auth.middleware.js`, `lib/cookies.js` → `auth.cookies.js`, `admin.model.js`, `session.model.js`, a login body schema, controller, routes and `index.js`; verify `auth.test.js` passes unchanged and nothing outside `modules/auth` imports `auth.cookies.js`
-- [ ] 5.2 Build `modules/media/` (`services/media/store.js` → `media.service.js`, `models/media.js` → `media.model.js`, `index.js`) and `modules/health/` (`health.routes.js`, `index.js`); verify the seed tests and `app.test.js` health cases pass
+- [x] 5.1 Build `modules/auth/`: `services/auth/index.js` → `auth.service.js`, auth parts of `middleware/auth.js` → `auth.middleware.js`, `lib/cookies.js` → `auth.cookies.js`, `admin.model.js`, `session.model.js`, a login body schema, controller, routes and `index.js`; verify `auth.test.js` passes unchanged and nothing outside `modules/auth` imports `auth.cookies.js`
+- [x] 5.2 Build `modules/media/` (`services/media/store.js` → `media.service.js`, `models/media.js` → `media.model.js`, `index.js`) and `modules/health/` (`health.routes.js`, `index.js`); verify the seed tests and `app.test.js` health cases pass
 
 ## 6. App assembly and entry point
 

@@ -6,7 +6,7 @@ import { ConfigError, loadConfig } from '#config/env.js';
 import { connectDatabase, DatabaseError, disconnectDatabase } from '#database/connect.js';
 import { HttpError } from '#common/errors/http-error.js';
 import '../models/index.js';
-import { createAuthService } from '../services/auth/index.js';
+import { createAuthService } from '#modules/auth/index.js';
 
 function parseArgs(argv) {
   const out = { username: undefined, name: '', password: process.env.CREATE_ADMIN_PASSWORD };

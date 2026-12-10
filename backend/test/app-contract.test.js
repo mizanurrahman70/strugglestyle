@@ -5,7 +5,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '#config/env.js';
 import { isDatabaseReady } from '#database/connect.js';
-import { createAuthService } from '../src/services/auth/index.js';
+import { createAuthService } from '#modules/auth/auth.service.js';
 import { createContentService } from '#modules/content/content.service.js';
 import { startTestDatabase } from './helpers/db.js';
 import { testEnv } from './helpers/env.js';

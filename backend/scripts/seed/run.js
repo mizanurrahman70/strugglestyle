@@ -6,7 +6,7 @@ import { collections, registry, validateProps } from '@strugglestyle/sections';
 import { Entry } from '#modules/collections/entry.model.js';
 import { Page } from '#modules/pages/page.model.js';
 import { createContentService } from '#modules/content/content.service.js';
-import { createMediaStore } from '../../src/services/media/store.js';
+import { createMediaStore } from '#modules/media/media.service.js';
 import { createMediaLinker } from './lib/link-media.js';
 import { collectionEntries, COLLECTION_DATA_FILES } from './mappers/collections.js';
 import { HOME_DATA_FILES } from './mappers/home.js';

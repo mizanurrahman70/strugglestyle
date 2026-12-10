@@ -2,7 +2,7 @@
 // The browser reaches the API through the site's /cms rewrite. The refresh cookie is sent on every path (it is httpOnly and
 // SameSite=Strict), because proxy.js on /edit renews an expired access token with it; a path of /cms/auth would hide it there.
 import { randomBytes } from 'node:crypto';
-import { ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS } from '../services/auth/index.js';
+import { ACCESS_TTL_SECONDS, REFRESH_TTL_SECONDS } from './auth.service.js';
 
 export const COOKIES = Object.freeze({ access: 'ss_at', refresh: 'ss_rt', csrf: 'ss_csrf', hint: 'ss_admin' });
 

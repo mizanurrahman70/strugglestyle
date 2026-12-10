@@ -1,7 +1,7 @@
 // requireAdmin, CSRF and origin checks and login rate limiting (spec admin-auth, design D8).
 import { timingSafeEqual } from 'node:crypto';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
-import { COOKIES } from '../lib/cookies.js';
+import { COOKIES } from './auth.cookies.js';
 import { HttpError } from '#common/errors/http-error.js';
 import { originOf, SAFE_METHODS } from '#common/utils/origin.js';
 

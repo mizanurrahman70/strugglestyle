@@ -2,7 +2,7 @@
 import { Router } from 'express';
 
 /** @param {{ dbReady?: () => boolean }} checks */
-export function healthRouter({ dbReady } = {}) {
+export function createHealthRouter({ dbReady } = {}) {
   const router = Router();
   router.get('/health', (_req, res) => {
     const db = dbReady ? (dbReady() ? 'up' : 'down') : 'unchecked';

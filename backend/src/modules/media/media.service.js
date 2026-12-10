@@ -2,7 +2,7 @@
 // The upload route (task 5.1) adds content sniffing, EXIF removal and SVG sanitising in front of this; the seed
 // uses it directly for the pictures that ship with the site.
 import { createHash } from 'node:crypto';
-import { Media } from '../../models/media.js';
+import { Media } from './media.model.js';
 
 const EXTENSIONS = {
   'image/jpeg': 'jpg',

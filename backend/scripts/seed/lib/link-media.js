@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import sharp from 'sharp';
-import { imageValue } from '../../../src/services/media/store.js';
+import { imageValue } from '#modules/media/media.service.js';
 
 const MIME = {
   '.jpg': 'image/jpeg',
@@ -20,7 +20,7 @@ export const publicReader = (publicDir) => (path) => readFile(join(publicDir, pa
 
 /**
  * @param {object} options
- * @param {ReturnType<import('../../../src/services/media/store.js').createMediaStore>} options.store
+ * @param {ReturnType<import('#modules/media/media.service.js').createMediaStore>} options.store
  * @param {(path: string) => Promise<Buffer>} options.read Reads a path inside frontend/public.
  */
 export function createMediaLinker({ store, read }) {

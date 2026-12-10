@@ -3,13 +3,12 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
-import { requireAdmin, requireCsrf } from './middleware/auth.js';
 import { rejectUnsafeKeys } from '#common/middleware/reject-unsafe-keys.js';
 import { errorHandler, notFound } from '#common/middleware/error-handler.js';
-import { authRouter } from './routes/auth.js';
+import { createAuthRouter, requireAdmin, requireCsrf } from '#modules/auth/index.js';
 import { createCollectionsRouter } from '#modules/collections/index.js';
 import { createPagesRouter } from '#modules/pages/index.js';
-import { healthRouter } from './routes/health.js';
+import { createHealthRouter } from '#modules/health/index.js';
 
 export const JSON_LIMIT = '1mb';
 
@@ -19,7 +18,7 @@ export const JSON_LIMIT = '1mb';
  * @param {{ handler?: import('express').RequestHandler }} [options.storage] Storage driver; its files are served at /uploads.
  * @param {() => boolean} [options.dbReady] Reports whether MongoDB is connected, for /health.
  * @param {ReturnType<import('#modules/content/content.service.js').createContentService>} [options.content] The content service the admin routes use (they are mounted when `auth` is also given).
- * @param {ReturnType<import('./services/auth/index.js').createAuthService>} [options.auth] Mounts /auth when given.
+ * @param {ReturnType<import('#modules/auth/auth.service.js').createAuthService>} [options.auth] Mounts /auth when given.
  * @param {{ limit?: number, windowMs?: number }} [options.rateLimit] Login rate limit (tests shorten it).
  * @param {Pick<Console, 'error'>} [options.log]
  * @param {(app: import('express').Express) => void} [options.mount] Adds routes ahead of the 404 handler (tests).
@@ -48,8 +47,8 @@ export function createApp({ config, dbReady, storage, content, auth, rateLimit, 
   app.use(cookieParser());
   app.use(rejectUnsafeKeys());
 
-  app.use(healthRouter({ dbReady }));
-  if (auth) app.use('/auth', authRouter({ auth, config, rateLimit }));
+  app.use(createHealthRouter({ dbReady }));
+  if (auth) app.use('/auth', createAuthRouter({ auth, config, rateLimit }));
   // Admin routes are part of /pages and /collections, and are added only when there is an admin to guard them.
   const admin = auth && content ? { content, guard: [requireAdmin(auth), requireCsrf(config)] } : undefined;
   app.use('/pages', createPagesRouter({ admin }));

@@ -3,7 +3,8 @@ import { createHash, randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { HttpError } from '#common/errors/http-error.js';
-import { Admin, Session } from '../../models/index.js';
+import { Admin } from './admin.model.js';
+import { Session } from './session.model.js';
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;
