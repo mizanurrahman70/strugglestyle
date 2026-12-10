@@ -16,7 +16,6 @@ const BODY_ERRORS = {
 /** @param {{ isProduction: boolean }} config */
 export function errorHandler(config, log = console) {
   // Express recognises an error handler by its four parameters.
-  // eslint-disable-next-line no-unused-vars
   return (err, req, res, _next) => {
     let status;
     let body;

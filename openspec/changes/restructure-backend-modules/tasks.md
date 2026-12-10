@@ -2,10 +2,10 @@
 
 ## 1. Safety net and tooling
 
-- [ ] 1.1 Record the baseline: run `npm test` in `backend/` on the current branch and note the pass count; verify it is all green before any file moves
-- [ ] 1.2 Add characterization tests in `test/app-contract.test.js` for behavior with no test today: 400 `invalid_request` with the current messages for `PATCH /pages/:key/draft` (sections not a list), `POST /collections/:name` and `PATCH /collections/:name/:slug/draft` (data not an object), 405 with `Allow` on `DELETE /pages/:key`, and `GET /pages/:key/draft` reaching the admin route, not the public one; verify they pass against the unchanged code
-- [ ] 1.3 Add the subpath `imports` map (`#config/*`, `#database/*`, `#common/*`, `#integrations/*`, `#modules/*`) to `backend/package.json` (design D4); verify with a scratch import of `#config/env.js` under `node --conditions=react-server -e` that it resolves
-- [ ] 1.4 Add ESLint 9 flat config (`@eslint/js`, `globals`, `argsIgnorePattern: '^_'`), Prettier config (`printWidth: 140`, single quotes, trailing commas) and `lint` / `format` / `format:check` scripts (design D6); verify `npm run lint` runs and lists only real findings, and fix those without changing behavior
+- [x] 1.1 Record the baseline: run `npm test` in `backend/` on the current branch and note the pass count; verify it is all green before any file moves
+- [x] 1.2 Add characterization tests in `test/app-contract.test.js` for behavior with no test today: 400 `invalid_request` with the current messages for `PATCH /pages/:key/draft` (sections not a list), `POST /collections/:name` and `PATCH /collections/:name/:slug/draft` (data not an object), 405 with `Allow` on `DELETE /pages/:key`, and `GET /pages/:key/draft` reaching the admin route, not the public one; verify they pass against the unchanged code
+- [x] 1.3 Add the subpath `imports` map (`#config/*`, `#database/*`, `#common/*`, `#integrations/*`, `#modules/*`) to `backend/package.json` (design D4); verify with a scratch import of `#config/env.js` under `node --conditions=react-server -e` that it resolves
+- [x] 1.4 Add ESLint 9 flat config (`@eslint/js`, `globals`, `argsIgnorePattern: '^_'`), Prettier config (`printWidth: 140`, single quotes, trailing commas) and `lint` / `format` / `format:check` scripts (design D6); verify `npm run lint` runs and lists only real findings, and fix those without changing behavior
 - [ ] 1.5 Run `npm run format` as its own commit with no other edits; verify `npm test` is still green and `npm run format:check` passes
 
 ## 2. Shared foundation (common, config, database, integrations)

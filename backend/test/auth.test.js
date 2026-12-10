@@ -11,7 +11,7 @@ import { requireAdmin, requireCsrf } from '../src/middleware/auth.js';
 import { startTestDatabase } from './helpers/db.js';
 import { testEnv } from './helpers/env.js';
 import { serve } from './helpers/http.js';
-import { client, ORIGIN } from './helpers/session.js';
+import { client } from './helpers/session.js';
 
 const quiet = { error() {}, warn() {}, info() {} };
 const PASSWORD = 'correct horse battery';

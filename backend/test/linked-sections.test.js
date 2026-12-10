@@ -7,7 +7,6 @@ import { createContentService } from '../src/services/content/index.js';
 import { getPublishedPage } from '../src/services/public-content.js';
 import { startTestDatabase, steppingClock } from './helpers/db.js';
 
-const flow = registry.get('processFlow');
 const own = (id, title, type = 'processFlow') => {
   const props = defaultProps(registry.get(type));
   if (type === 'processFlow') props.intro = { ...props.intro, title };

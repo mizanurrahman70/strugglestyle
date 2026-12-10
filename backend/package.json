@@ -4,6 +4,13 @@
   "private": true,
   "description": "Content API for the Struggle Style website (Express + MongoDB).",
   "type": "module",
+  "imports": {
+    "#config/*": "./src/config/*",
+    "#database/*": "./src/database/*",
+    "#common/*": "./src/common/*",
+    "#integrations/*": "./src/integrations/*",
+    "#modules/*": "./src/modules/*"
+  },
   "engines": {
     "node": ">=22"
   },
@@ -12,7 +19,10 @@
     "start": "node --env-file-if-exists=.env src/index.js",
     "test": "node --conditions=react-server --test --test-concurrency=1 \"test/**/*.test.js\"",
     "seed": "node --conditions=react-server --env-file-if-exists=.env scripts/seed.js",
-    "create-admin": "node --env-file-if-exists=.env src/cli/create-admin.js"
+    "create-admin": "node --env-file-if-exists=.env src/cli/create-admin.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@strugglestyle/sections": "file:../shared/sections",
@@ -28,6 +38,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^12.0.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "mongodb-memory-server": "^12.0.0",
+    "prettier": "^3.10.2"
   }
 }
