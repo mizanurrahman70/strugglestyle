@@ -1,25 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { pick } from '@/utils/pick';
 
-// "Log out", shown only to a signed-in admin (spec: admin-auth). Visitors never call the API: the hint cookie
-// `ss_admin` (set at login, holds no secret) says whether a session may exist, and /auth/me confirms it.
-const hasHint = () => document.cookie.split('; ').some((c) => c === 'ss_admin=1');
-
+// "Log out", shown only to a signed-in admin (spec: admin-auth). See useIsAdmin for how that is known.
 export function LogoutButton({ variant, mobile = false }) {
-  const [signedIn, setSignedIn] = useState(false);
-
-  useEffect(() => {
-    if (!hasHint()) return;
-    let live = true;
-    fetch('/cms/auth/me', { cache: 'no-store' })
-      .then((res) => live && setSignedIn(res.ok))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, []);
+  const signedIn = useIsAdmin();
 
   if (!signedIn) return null;
 
@@ -30,7 +16,8 @@ export function LogoutButton({ variant, mobile = false }) {
     window.location.assign('/');
   }
 
-  const base = 'cursor-pointer whitespace-nowrap rounded-[999px] border bg-transparent font-semibold [transition:background_.25s,color_.25s,border-color_.25s]';
+  const base =
+    'cursor-pointer whitespace-nowrap rounded-[999px] border bg-transparent font-semibold [transition:background_.25s,color_.25s,border-color_.25s]';
   const className = mobile
     ? `${base} mt-3 flex h-[52px] w-full items-center justify-center border-green-800/30 font-head text-[15px] text-green-800 hover:bg-green-800/5`
     : `${base} inline-flex h-[44px] items-center justify-center px-5 text-[14px] ${pick(variant, {

@@ -11,14 +11,14 @@ The system SHALL let an admin sign in with a username and password on `/login`. 
 
 #### Scenario: Correct credentials
 - **WHEN** an admin submits a valid username and password
-- **THEN** they are signed in and sent to the page they came from, or to the home page
+- **THEN** they are signed in and sent to the home page, whichever page sent them to `/login`
 
 #### Scenario: Wrong credentials
 - **WHEN** someone submits an unknown username or a wrong password
 - **THEN** the response says "Username or password is incorrect" and no session is created
 
 ### Requirement: Login page reached by route only
-Visiting `/login` SHALL open the login page. No public page, header, footer or admin bar SHALL show a login button or link. A signed-in admin who visits `/login` SHALL be sent to `/edit`.
+Visiting `/login` SHALL open the login page. No public page, header, footer or admin bar SHALL show a login button or link. A signed-in admin who visits `/login` SHALL be sent to the home page.
 
 #### Scenario: Visitor on a public page
 - **WHEN** a visitor browses any public page
@@ -30,7 +30,7 @@ Visiting `/login` SHALL open the login page. No public page, header, footer or a
 
 #### Scenario: Already signed in
 - **WHEN** a signed-in admin opens `/login`
-- **THEN** they are redirected to `/edit`
+- **THEN** they are redirected to the home page
 
 ### Requirement: Admin created from environment variables
 The server SHALL read the username from the env variable `DEV_ADMIN_USERNAME` and the password from `DEV_ADMIN_PASSWORD`. On start, if no admin with that username exists, the server SHALL create one with a hashed password. It SHALL NOT store or log the plain password, and SHALL NOT change an existing admin's password.

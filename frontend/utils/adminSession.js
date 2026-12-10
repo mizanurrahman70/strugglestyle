@@ -11,14 +11,6 @@ export const PRIVATE_HEADERS = Object.freeze({
   'Cache-Control': 'no-store',
 });
 
-/** Where to go after signing in: a path on this site only (never another origin), and never the login page itself. */
-export function safeNext(value, fallback = '/edit') {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return fallback;
-  if (/[\u0000-\u001f]/.test(value)) return fallback;
-  const path = value.split(/[?#]/)[0];
-  return path === '/login' ? fallback : value;
-}
-
 /** Name and value pairs from `Set-Cookie` header lines. A cleared cookie (empty value) has an empty value. */
 export function parseSetCookies(lines) {
   return lines.map((line) => {

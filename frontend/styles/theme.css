@@ -21,6 +21,9 @@
   --color-text: #211c16;
   --color-muted: #6b6357;
   --color-border: #ece4d4;
+  /* Admin sign-in page: underline rule of the form fields, and the error text (a brick red that sits with the gold). */
+  --color-rule: #cdc3ac;
+  --color-error: #9b2c1f;
   --color-bg: #ffffff;
   /* Product pages only (overridden there; harmless defaults elsewhere). */
   --color-line: #e4e7e5;

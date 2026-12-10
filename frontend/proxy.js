@@ -1,7 +1,7 @@
 // Guards the editor and keeps it out of search engines (spec: inline-page-editor, admin-auth).
-//  - /edit and /admin need a signed-in admin; otherwise they redirect to /login?next=<path>.
+//  - /edit and /admin need a signed-in admin; otherwise they redirect to /login (after signing in, the admin goes to the home page).
 //  - A short-lived access token that has expired is renewed once through the API with the refresh cookie.
-//  - /login sends a signed-in admin on to /edit.
+//  - /login sends a signed-in admin to the home page.
 //  - Every response here carries noindex and no-store headers, redirects included.
 // The API stays the authority: this only checks the token's signature and expiry to decide where to send the visitor.
 import { jwtVerify } from 'jose';
@@ -19,7 +19,11 @@ async function hasValidAccessToken(token) {
   const secret = process.env.JWT_ACCESS_SECRET;
   if (!token || !secret) return false;
   try {
-    await jwtVerify(token, new TextEncoder().encode(secret), { algorithms: ['HS256'], issuer: JWT_ISSUER, audience: JWT_AUDIENCE });
+    await jwtVerify(token, new TextEncoder().encode(secret), {
+      algorithms: ['HS256'],
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    });
     return true;
   } catch {
     return false;
@@ -44,7 +48,7 @@ async function refresh(request) {
 }
 
 export async function proxy(request) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   let signedIn = await hasValidAccessToken(request.cookies.get(ACCESS_COOKIE)?.value);
   let setCookies = [];
   let cookieHeader = request.headers.get('cookie');
@@ -59,11 +63,9 @@ export async function proxy(request) {
 
   let response;
   if (pathname === '/login') {
-    response = signedIn ? NextResponse.redirect(new URL('/edit', request.url)) : NextResponse.next();
+    response = signedIn ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
   } else if (!signedIn) {
-    const login = new URL('/login', request.url);
-    login.searchParams.set('next', pathname + search);
-    response = NextResponse.redirect(login);
+    response = NextResponse.redirect(new URL('/login', request.url));
   } else {
     // The page renders with the renewed cookies, so its own API calls are signed in.
     const requestHeaders = new Headers(request.headers);

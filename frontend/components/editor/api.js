@@ -26,9 +26,9 @@ async function call(path, options) {
   if (res.status === 401) {
     if (await renewSession()) res = await request(path, options);
     if (res.status === 401) {
-      // Signed out for good: sign in again and come back to this page. A full navigation, so the proxy sees the cookies.
+      // Signed out for good: sign in again. A full navigation, so the proxy sees the cookies.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- /login is outside the app router's client cache
-      window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      window.location.assign('/login');
     }
   }
   const body = await res.json().catch(() => null);

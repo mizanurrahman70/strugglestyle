@@ -25,11 +25,11 @@ Each editable public page at path `P` SHALL have an edit view at `/edit` + `P` (
 - **THEN** `/edit` opens and shows the home page built from its draft, looking the same as the live page
 
 ### Requirement: Edit routes require sign-in
-Requests for `/edit/*` and `/admin/*` from anyone who is not signed in SHALL redirect to `/login`, with the original path kept so the admin returns there after signing in.
+Requests for `/edit/*` and `/admin/*` from anyone who is not signed in SHALL redirect to `/login`. After signing in the admin goes to the home page and opens the editor from there.
 
 #### Scenario: Visitor guesses the edit URL
 - **WHEN** a visitor opens `/edit/about`
-- **THEN** they are redirected to `/login?next=/edit/about`
+- **THEN** they are redirected to `/login`
 
 ### Requirement: Edit routes not indexed
 `/edit/*`, `/admin/*` and `/login` SHALL respond with an `X-Robots-Tag: noindex, nofollow` header and a robots `noindex, nofollow` meta tag, SHALL be listed as `Disallow` in `robots.txt`, SHALL never appear in the sitemap, and SHALL be sent with `Cache-Control: no-store`.

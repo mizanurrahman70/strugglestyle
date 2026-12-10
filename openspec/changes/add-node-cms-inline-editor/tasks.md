@@ -57,8 +57,8 @@ Build the content store end to end for the home page first, including the two se
 
 ## 7. Login, route guards and noindex (spec: inline-page-editor, admin-auth)
 
-- [ ] 7.1 Add `app/login/page.js` (username and password form, generic error, `next` redirect, robots noindex metadata, signed-in admins redirected to `/edit`) with no login button or link on any public page, header, footer or admin bar; verify a Playwright test that logs in and returns to `?next=`, fails with the generic message, and finds no link to `/login` on public pages
-- [x] 7.2 Add `proxy.js` with a matcher for `/edit`, `/edit/:path*`, `/admin/:path*` and `/login`, which verifies the JWT with `jose`, tries one refresh, redirects to `/login?next=`, and sets `X-Robots-Tag: noindex, nofollow, noarchive` and `Cache-Control: no-store`; verify a test that curls `/edit` signed out (302 plus the header) and `/login` (the header)
+- [ ] 7.1 Add `app/login/page.js` (username and password form, generic error, robots noindex metadata, a successful login and a signed-in admin who opens it both go to the home page) with no login button or link on any public page, header, footer or admin bar; verify a Playwright test that logs in and lands on the home page, fails with the generic message, and finds no link to `/login` on public pages
+- [x] 7.2 Add `proxy.js` with a matcher for `/edit`, `/edit/:path*`, `/admin/:path*` and `/login`, which verifies the JWT with `jose`, tries one refresh, redirects to `/login`, and sets `X-Robots-Tag: noindex, nofollow, noarchive` and `Cache-Control: no-store`; verify a test that curls `/edit` signed out (302 plus the header) and `/login` (the header)
 - [ ] 7.3 Add `app/robots.js` (Disallow `/edit`, `/admin`, `/login`, `/cms/`) and `app/sitemap.js` (public routes only); verify that `/robots.txt` and `/sitemap.xml` contain the expected lines and no edit URLs
 
 ## 8. Admin bar (spec: inline-page-editor)

@@ -2,11 +2,13 @@
 
 import { useId, useState } from 'react';
 
+// Underlined fields on the paper background: no boxes, so the form reads as part of the page.
 const input =
-  'w-full rounded-md border border-[#d8d2c4] bg-white px-3 py-2.5 text-[15px] text-text outline-none focus:border-green-700 focus:ring-2 focus:ring-green-700/20';
+  'w-full rounded-none font-[inherit] border-0 border-b border-rule bg-transparent px-0 pt-1 pb-3 text-[17px] text-text outline-none [transition:border-color_.25s,box-shadow_.25s] focus:border-green-700 focus:shadow-[0_1px_0_0_var(--color-green-700)]';
+const label = 'mb-1 block text-[12px] font-semibold tracking-[.08em] text-muted uppercase';
 
 // Posts to the API through the site's /cms rewrite, so the session cookies stay on this site's origin.
-export function LoginForm({ next }) {
+export function LoginForm() {
   const id = useId();
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -24,11 +26,16 @@ export function LoginForm({ next }) {
       });
       if (res.ok) {
         // A full navigation, so the proxy and the page both see the new cookies.
-        window.location.assign(next);
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the whole page state must reset
+        window.location.assign('/');
         return;
       }
       const body = await res.json().catch(() => null);
-      setError(res.status === 429 ? 'Too many attempts. Try again in a few minutes.' : (body?.error?.message ?? 'Sign-in failed. Try again.'));
+      setError(
+        res.status === 429
+          ? 'Too many attempts. Try again in a few minutes.'
+          : (body?.error?.message ?? 'Sign-in failed. Try again.'),
+      );
     } catch {
       setError('Could not reach the server. Try again.');
     }
@@ -37,15 +44,41 @@ export function LoginForm({ next }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <label htmlFor={`${id}-u`} className="mb-1 block text-[13px] font-medium text-text">Username</label>
-      <input id={`${id}-u`} name="username" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required className={input} />
-      <label htmlFor={`${id}-p`} className="mt-4 mb-1 block text-[13px] font-medium text-text">Password</label>
-      <input id={`${id}-p`} name="password" type="password" autoComplete="current-password" required className={input} />
-      <p role="alert" className="mt-3 mb-0 min-h-[20px] text-[13px] text-[#b3261e]">{error}</p>
+      <label htmlFor={`${id}-u`} className={label}>
+        Username
+      </label>
+      <input
+        id={`${id}-u`}
+        name="username"
+        type="text"
+        autoComplete="username"
+        autoCapitalize="none"
+        spellCheck={false}
+        required
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-e`}
+        className={error ? input.replace('border-rule', 'border-error') : input}
+      />
+      <label htmlFor={`${id}-p`} className={`${label} mt-8`}>
+        Password
+      </label>
+      <input
+        id={`${id}-p`}
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        required
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-e`}
+        className={error ? input.replace('border-rule', 'border-error') : input}
+      />
+      <p id={`${id}-e`} role="alert" className="mt-4 mb-0 min-h-[22px] text-[14px] text-error">
+        {error}
+      </p>
       <button
         type="submit"
         disabled={busy}
-        className="mt-2 w-full cursor-pointer rounded-full bg-green-800 px-5 py-3 text-[15px] font-medium text-white hover:bg-green-700 disabled:cursor-wait disabled:opacity-70"
+        className="mt-3 inline-flex h-[52px] w-full cursor-pointer items-center justify-center gap-[10px] rounded-[999px] border-0 bg-[linear-gradient(180deg,#D6B262,#C49B45)] px-6 text-[15px] font-semibold whitespace-nowrap text-green-900 [transition:box-shadow_.25s,transform_.25s_var(--ease)] hover:shadow-[0_10px_24px_-10px_rgba(140,107,39,.6)] disabled:cursor-wait disabled:opacity-70"
       >
         {busy ? 'Signing in…' : 'Sign in'}
       </button>

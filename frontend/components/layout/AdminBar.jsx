@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
 
-// The "Edit this page" button (spec: inline-page-editor). It opens the editor at `/edit` + the current path
-// (home is `/edit`). For now it shows when NEXT_PUBLIC_ADMIN_BAR=always; the login check replaces that in task 8.1.
+// The "Edit this page" button (spec: inline-page-editor). Only a signed-in admin sees it. It opens the editor at
+// `/edit` + the current path (home is `/edit`), and stays out of the editor, the admin area and the login page.
 export function AdminBar() {
   const pathname = usePathname();
-  if (process.env.NEXT_PUBLIC_ADMIN_BAR !== 'always' || pathname.startsWith('/edit')) return null;
+  const isAdmin = useIsAdmin();
+  if (!isAdmin || /^\/(edit|admin|login)(\/|$)/.test(pathname)) return null;
   const href = pathname === '/' ? '/edit' : `/edit${pathname}`;
   return (
     <Link
